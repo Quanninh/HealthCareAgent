@@ -1,5 +1,3 @@
-{"case_id": "PMC5437444_01__Histoplasmosis", "sample_id": "PMC5437444_01::Histoplasmosis", "status": "failed", "timestamp": "2026-11-26T17:50:39.144138", "error": "Network/Connection error: [Errno 1] Operation not permitted"}
-{"case_id": "PMC5437444_01__Histoplasmosis", "sample_id": "PMC5437444_01::Histoplasmosis", "status": "failed", "timestamp": "2026-11-26T20:14:45.721970", "error": "Request timed out after 120.0s: timed out"}
 {"case_id": "PMC5437444_01__Histoplasmosis", "sample_id": "PMC5437444_01::Histoplasmosis", "status": "done", "timestamp": "2026-11-26T20:36:59.622891", "error": null}
 {"case_id": "PMC10046697_01__Aspergillosis", "sample_id": "PMC10046697_01::Aspergillosis", "status": "done", "timestamp": "2026-11-26T20:55:29.909823", "error": null}
 {"case_id": "PMC10067556_01__Aspergillosis", "sample_id": "PMC10067556_01::Aspergillosis", "status": "done", "timestamp": "2026-11-26T20:57:38.980575", "error": null}
@@ -9,11 +7,9 @@
 {"case_id": "PMC10203767_01__Aspergillosis", "sample_id": "PMC10203767_01::Aspergillosis", "status": "done", "timestamp": "2026-11-26T21:05:09.432252", "error": null}
 {"case_id": "PMC10247956_01__Aspergillosis", "sample_id": "PMC10247956_01::Aspergillosis", "status": "done", "timestamp": "2026-11-26T21:06:16.627177", "error": null}
 {"case_id": "PMC10285082_01__Aspergillosis", "sample_id": "PMC10285082_01::Aspergillosis", "status": "done", "timestamp": "2026-11-26T21:07:33.823160", "error": null}
-{"case_id": "PMC10329271_01__Aspergillosis", "sample_id": "PMC10329271_01::Aspergillosis", "status": "failed", "timestamp": "2026-11-26T21:09:42.225389", "error": "Missing required XML tags: </stitched_reasoning>"}
 {"case_id": "PMC10329462_01__Aspergillosis", "sample_id": "PMC10329462_01::Aspergillosis", "status": "done", "timestamp": "2026-11-26T21:11:08.187040", "error": null}
 {"case_id": "PMC10352806_01__Aspergillosis", "sample_id": "PMC10352806_01::Aspergillosis", "status": "done", "timestamp": "2026-11-26T21:13:12.953654", "error": null}
 {"case_id": "PMC10361833_01__Aspergillosis", "sample_id": "PMC10361833_01::Aspergillosis", "status": "done", "timestamp": "2026-11-26T21:14:51.505872", "error": null}
-{"case_id": "PMC10413186_01__Aspergillosis", "sample_id": "PMC10413186_01::Aspergillosis", "status": "failed", "timestamp": "2026-11-26T21:17:04.205368", "error": "Missing required XML tags: </stitched_reasoning>"}
 {"case_id": "PMC10439794_01__Aspergillosis", "sample_id": "PMC10439794_01::Aspergillosis", "status": "done", "timestamp": "2026-11-26T21:18:57.304539", "error": null}
 {"case_id": "PMC10443690_01__Aspergillosis", "sample_id": "PMC10443690_01::Aspergillosis", "status": "done", "timestamp": "2026-11-26T21:20:13.958982", "error": null}
 {"case_id": "PMC10478782_01__Aspergillosis", "sample_id": "PMC10478782_01::Aspergillosis", "status": "done", "timestamp": "2026-11-26T21:21:38.525364", "error": null}
@@ -24,7 +20,6 @@
 {"case_id": "PMC10601723_01__Aspergillosis", "sample_id": "PMC10601723_01::Aspergillosis", "status": "done", "timestamp": "2026-11-26T21:29:18.606550", "error": null}
 {"case_id": "PMC10681373_01__Aspergillosis", "sample_id": "PMC10681373_01::Aspergillosis", "status": "done", "timestamp": "2026-11-26T21:30:08.232834", "error": null}
 {"case_id": "PMC10714052_01__Aspergillosis", "sample_id": "PMC10714052_01::Aspergillosis", "status": "done", "timestamp": "2026-11-26T21:31:15.537043", "error": null}
-{"case_id": "PMC10771727_01__Aspergillosis", "sample_id": "PMC10771727_01::Aspergillosis", "status": "failed", "timestamp": "2026-11-26T21:33:05.841579", "error": "Missing required XML tags: </stitched_reasoning>"}
 {"case_id": "PMC10787210_01__Aspergillosis", "sample_id": "PMC10787210_01::Aspergillosis", "status": "done", "timestamp": "2026-11-26T21:34:38.937447", "error": null}
 {"case_id": "PMC10869514_01__Aspergillosis", "sample_id": "PMC10869514_01::Aspergillosis", "status": "done", "timestamp": "2026-11-26T21:36:05.649925", "error": null}
 {"case_id": "PMC10905053_01__Aspergillosis", "sample_id": "PMC10905053_01::Aspergillosis", "status": "done", "timestamp": "2026-11-26T21:38:09.202082", "error": null}
@@ -59,7 +54,6 @@
 {"case_id": "PMC3785363_01__Aspergillosis", "sample_id": "PMC3785363_01::Aspergillosis", "status": "done", "timestamp": "2026-11-26T22:29:54.658289", "error": null}
 {"case_id": "PMC3910236_01__Aspergillosis", "sample_id": "PMC3910236_01::Aspergillosis", "status": "done", "timestamp": "2026-11-26T22:32:08.214572", "error": null}
 {"case_id": "PMC3944654_01__Aspergillosis", "sample_id": "PMC3944654_01::Aspergillosis", "status": "done", "timestamp": "2026-11-26T22:34:04.184251", "error": null}
-{"case_id": "PMC3964174_01__Aspergillosis", "sample_id": "PMC3964174_01::Aspergillosis", "status": "failed", "timestamp": "2026-11-26T22:35:44.908600", "error": "Missing required XML tags: </stitched_reasoning>"}
 {"case_id": "PMC3994693_01__Aspergillosis", "sample_id": "PMC3994693_01::Aspergillosis", "status": "done", "timestamp": "2026-11-26T22:36:55.011375", "error": null}
 {"case_id": "PMC4075918_01__Aspergillosis", "sample_id": "PMC4075918_01::Aspergillosis", "status": "done", "timestamp": "2026-11-26T22:39:05.662532", "error": null}
 {"case_id": "PMC4095839_01__Aspergillosis", "sample_id": "PMC4095839_01::Aspergillosis", "status": "done", "timestamp": "2026-11-26T22:40:48.982538", "error": null}
@@ -83,8 +77,6 @@
 {"case_id": "PMC5016814_01__Aspergillosis", "sample_id": "PMC5016814_01::Aspergillosis", "status": "done", "timestamp": "2026-11-26T23:19:16.751952", "error": null}
 {"case_id": "PMC5135745_01__Aspergillosis", "sample_id": "PMC5135745_01::Aspergillosis", "status": "done", "timestamp": "2026-11-26T23:22:15.179699", "error": null}
 {"case_id": "PMC5180434_01__Aspergillosis", "sample_id": "PMC5180434_01::Aspergillosis", "status": "done", "timestamp": "2026-11-26T23:25:40.711695", "error": null}
-{"case_id": "PMC5225690_01__Aspergillosis", "sample_id": "PMC5225690_01::Aspergillosis", "status": "failed", "timestamp": "2026-11-26T23:27:56.855330", "error": "Missing required XML tags: </stitched_reasoning>"}
-{"case_id": "PMC5244732_01__Aspergillosis", "sample_id": "PMC5244732_01::Aspergillosis", "status": "failed", "timestamp": "2026-11-26T23:31:06.543167", "error": "Missing required XML tags: </stitched_reasoning>"}
 {"case_id": "PMC5259602_02__Aspergillosis", "sample_id": "PMC5259602_02::Aspergillosis", "status": "done", "timestamp": "2026-11-26T23:33:26.612990", "error": null}
 {"case_id": "PMC5298528_01__Aspergillosis", "sample_id": "PMC5298528_01::Aspergillosis", "status": "done", "timestamp": "2026-11-26T23:36:33.504704", "error": null}
 {"case_id": "PMC5303735_01__Aspergillosis", "sample_id": "PMC5303735_01::Aspergillosis", "status": "done", "timestamp": "2026-11-26T23:39:51.111112", "error": null}
@@ -107,7 +99,6 @@
 {"case_id": "PMC5957066_01__Aspergillosis", "sample_id": "PMC5957066_01::Aspergillosis", "status": "done", "timestamp": "2026-11-27T00:22:33.852537", "error": null}
 {"case_id": "PMC5986952_01__Aspergillosis", "sample_id": "PMC5986952_01::Aspergillosis", "status": "done", "timestamp": "2026-11-27T00:24:10.651330", "error": null}
 {"case_id": "PMC5996088_01__Aspergillosis", "sample_id": "PMC5996088_01::Aspergillosis", "status": "done", "timestamp": "2026-11-27T00:26:12.392986", "error": null}
-{"case_id": "PMC6062774_01__Aspergillosis", "sample_id": "PMC6062774_01::Aspergillosis", "status": "failed", "timestamp": "2026-11-27T00:27:59.728148", "error": "Missing required XML tags: </stitched_reasoning>"}
 {"case_id": "PMC6159120_01__Aspergillosis", "sample_id": "PMC6159120_01::Aspergillosis", "status": "done", "timestamp": "2026-11-27T00:30:12.656072", "error": null}
 {"case_id": "PMC6252175_01__Aspergillosis", "sample_id": "PMC6252175_01::Aspergillosis", "status": "done", "timestamp": "2026-11-27T00:31:39.948957", "error": null}
 {"case_id": "PMC6304639_01__Aspergillosis", "sample_id": "PMC6304639_01::Aspergillosis", "status": "done", "timestamp": "2026-11-27T00:33:20.011038", "error": null}
@@ -127,7 +118,6 @@
 {"case_id": "PMC6728995_02__Aspergillosis", "sample_id": "PMC6728995_02::Aspergillosis", "status": "done", "timestamp": "2026-11-27T00:58:45.155335", "error": null}
 {"case_id": "PMC6867963_01__Aspergillosis", "sample_id": "PMC6867963_01::Aspergillosis", "status": "done", "timestamp": "2026-11-27T01:00:44.133912", "error": null}
 {"case_id": "PMC6906797_01__Aspergillosis", "sample_id": "PMC6906797_01::Aspergillosis", "status": "done", "timestamp": "2026-11-27T01:02:07.687891", "error": null}
-{"case_id": "PMC6914952_02__Aspergillosis", "sample_id": "PMC6914952_02::Aspergillosis", "status": "failed", "timestamp": "2026-11-27T01:03:19.464557", "error": "Missing required XML tags: </stitched_reasoning>"}
 {"case_id": "PMC6936928_01__Aspergillosis", "sample_id": "PMC6936928_01::Aspergillosis", "status": "done", "timestamp": "2026-11-27T01:05:41.560866", "error": null}
 {"case_id": "PMC6949674_01__Aspergillosis", "sample_id": "PMC6949674_01::Aspergillosis", "status": "done", "timestamp": "2026-11-27T01:07:38.448247", "error": null}
 {"case_id": "PMC7069574_01__Aspergillosis", "sample_id": "PMC7069574_01::Aspergillosis", "status": "done", "timestamp": "2026-11-27T01:09:24.319823", "error": null}
@@ -136,24 +126,20 @@
 {"case_id": "PMC7217256_01__Aspergillosis", "sample_id": "PMC7217256_01::Aspergillosis", "status": "done", "timestamp": "2026-11-27T01:15:27.140830", "error": null}
 {"case_id": "PMC7271229_01__Aspergillosis", "sample_id": "PMC7271229_01::Aspergillosis", "status": "done", "timestamp": "2026-11-27T01:17:21.820208", "error": null}
 {"case_id": "PMC7332714_01__Aspergillosis", "sample_id": "PMC7332714_01::Aspergillosis", "status": "done", "timestamp": "2026-11-27T01:18:43.611129", "error": null}
-{"case_id": "PMC7339070_01__Aspergillosis", "sample_id": "PMC7339070_01::Aspergillosis", "status": "failed", "timestamp": "2026-11-27T01:20:12.830769", "error": "Missing required XML tags: </stitched_reasoning>"}
 {"case_id": "PMC7340235_01__Aspergillosis", "sample_id": "PMC7340235_01::Aspergillosis", "status": "done", "timestamp": "2026-11-27T01:22:48.260707", "error": null}
 {"case_id": "PMC7340251_01__Aspergillosis", "sample_id": "PMC7340251_01::Aspergillosis", "status": "done", "timestamp": "2026-11-27T01:24:23.064100", "error": null}
 {"case_id": "PMC7445495_01__Aspergillosis", "sample_id": "PMC7445495_01::Aspergillosis", "status": "done", "timestamp": "2026-11-27T01:25:30.643423", "error": null}
 {"case_id": "PMC7471810_01__Aspergillosis", "sample_id": "PMC7471810_01::Aspergillosis", "status": "done", "timestamp": "2026-11-27T01:26:59.805628", "error": null}
 {"case_id": "PMC7497822_01__Aspergillosis", "sample_id": "PMC7497822_01::Aspergillosis", "status": "done", "timestamp": "2026-11-27T01:28:58.558344", "error": null}
 {"case_id": "PMC7568121_01__Aspergillosis", "sample_id": "PMC7568121_01::Aspergillosis", "status": "done", "timestamp": "2026-11-27T01:30:03.121243", "error": null}
-{"case_id": "PMC7648562_01__Aspergillosis", "sample_id": "PMC7648562_01::Aspergillosis", "status": "failed", "timestamp": "2026-11-27T01:31:32.461776", "error": "Missing required XML tags: </stitched_reasoning>"}
 {"case_id": "PMC7656190_01__Aspergillosis", "sample_id": "PMC7656190_01::Aspergillosis", "status": "done", "timestamp": "2026-11-27T01:33:20.590439", "error": null}
 {"case_id": "PMC7669275_02__Aspergillosis", "sample_id": "PMC7669275_02::Aspergillosis", "status": "done", "timestamp": "2026-11-27T01:34:41.378050", "error": null}
 {"case_id": "PMC7782315_01__Aspergillosis", "sample_id": "PMC7782315_01::Aspergillosis", "status": "done", "timestamp": "2026-11-27T01:36:04.060413", "error": null}
 {"case_id": "PMC7838496_01__Aspergillosis", "sample_id": "PMC7838496_01::Aspergillosis", "status": "done", "timestamp": "2026-11-27T01:37:15.266033", "error": null}
 {"case_id": "PMC7838496_02__Aspergillosis", "sample_id": "PMC7838496_02::Aspergillosis", "status": "done", "timestamp": "2026-11-27T01:38:53.519991", "error": null}
-{"case_id": "PMC8019250_01__Aspergillosis", "sample_id": "PMC8019250_01::Aspergillosis", "status": "failed", "timestamp": "2026-11-27T01:40:27.187020", "error": "Missing required XML tags: </stitched_reasoning>"}
 {"case_id": "PMC8019250_02__Aspergillosis", "sample_id": "PMC8019250_02::Aspergillosis", "status": "done", "timestamp": "2026-11-27T01:42:06.312021", "error": null}
 {"case_id": "PMC8024464_01__Aspergillosis", "sample_id": "PMC8024464_01::Aspergillosis", "status": "done", "timestamp": "2026-11-27T01:43:49.733971", "error": null}
 {"case_id": "PMC8024638_01__Aspergillosis", "sample_id": "PMC8024638_01::Aspergillosis", "status": "done", "timestamp": "2026-11-27T01:45:41.108719", "error": null}
-{"case_id": "PMC8052165_01__Aspergillosis", "sample_id": "PMC8052165_01::Aspergillosis", "status": "failed", "timestamp": "2026-11-27T01:47:13.941290", "error": "Missing required XML tags: </stitched_reasoning>"}
 {"case_id": "PMC8059039_01__Aspergillosis", "sample_id": "PMC8059039_01::Aspergillosis", "status": "done", "timestamp": "2026-11-27T01:48:48.644133", "error": null}
 {"case_id": "PMC8131528_01__Aspergillosis", "sample_id": "PMC8131528_01::Aspergillosis", "status": "done", "timestamp": "2026-11-27T01:50:28.607138", "error": null}
 {"case_id": "PMC8249845_01__Aspergillosis", "sample_id": "PMC8249845_01::Aspergillosis", "status": "done", "timestamp": "2026-11-27T01:51:55.584667", "error": null}
@@ -184,7 +170,6 @@
 {"case_id": "PMC9073109_01__Aspergillosis", "sample_id": "PMC9073109_01::Aspergillosis", "status": "done", "timestamp": "2026-11-27T02:38:34.333212", "error": null}
 {"case_id": "PMC9114644_01__Aspergillosis", "sample_id": "PMC9114644_01::Aspergillosis", "status": "done", "timestamp": "2026-11-27T02:40:42.393346", "error": null}
 {"case_id": "PMC9196837_01__Aspergillosis", "sample_id": "PMC9196837_01::Aspergillosis", "status": "done", "timestamp": "2026-11-27T02:42:08.712647", "error": null}
-{"case_id": "PMC9199385_01__Aspergillosis", "sample_id": "PMC9199385_01::Aspergillosis", "status": "failed", "timestamp": "2026-11-27T02:43:28.348222", "error": "Missing required XML tags: </stitched_reasoning>"}
 {"case_id": "PMC9208993_01__Aspergillosis", "sample_id": "PMC9208993_01::Aspergillosis", "status": "done", "timestamp": "2026-11-27T02:45:33.986159", "error": null}
 {"case_id": "PMC9234253_02__Aspergillosis", "sample_id": "PMC9234253_02::Aspergillosis", "status": "done", "timestamp": "2026-11-27T02:47:06.419403", "error": null}
 {"case_id": "PMC9374324_01__Aspergillosis", "sample_id": "PMC9374324_01::Aspergillosis", "status": "done", "timestamp": "2026-11-27T02:49:20.994048", "error": null}
@@ -201,7 +186,6 @@
 {"case_id": "PMC9899447_01__Aspergillosis", "sample_id": "PMC9899447_01::Aspergillosis", "status": "done", "timestamp": "2026-11-27T03:07:19.122060", "error": null}
 {"case_id": "PMC9909080_01__Aspergillosis", "sample_id": "PMC9909080_01::Aspergillosis", "status": "done", "timestamp": "2026-11-27T03:08:45.912173", "error": null}
 {"case_id": "PMC9911907_01__Aspergillosis", "sample_id": "PMC9911907_01::Aspergillosis", "status": "done", "timestamp": "2026-11-27T03:10:31.475216", "error": null}
-{"case_id": "PMC10151147_01__Brucellosis", "sample_id": "PMC10151147_01::Brucellosis", "status": "failed", "timestamp": "2026-11-27T03:12:35.552633", "error": "Missing required XML tags: </stitched_reasoning>"}
 {"case_id": "PMC10154083_01__Brucellosis", "sample_id": "PMC10154083_01::Brucellosis", "status": "done", "timestamp": "2026-11-27T03:14:26.202126", "error": null}
 {"case_id": "PMC10159276_01__Brucellosis", "sample_id": "PMC10159276_01::Brucellosis", "status": "done", "timestamp": "2026-11-27T03:16:17.592370", "error": null}
 {"case_id": "PMC10164848_01__Brucellosis", "sample_id": "PMC10164848_01::Brucellosis", "status": "done", "timestamp": "2026-11-27T03:17:49.276987", "error": null}
@@ -259,10 +243,8 @@
 {"case_id": "PMC3323255_03__Brucellosis", "sample_id": "PMC3323255_03::Brucellosis", "status": "done", "timestamp": "2026-11-27T04:40:33.547533", "error": null}
 {"case_id": "PMC3350192_01__Brucellosis", "sample_id": "PMC3350192_01::Brucellosis", "status": "done", "timestamp": "2026-11-27T04:42:19.047472", "error": null}
 {"case_id": "PMC3562647_01__Brucellosis", "sample_id": "PMC3562647_01::Brucellosis", "status": "done", "timestamp": "2026-11-27T04:43:33.471670", "error": null}
-{"case_id": "PMC3617540_01__Brucellosis", "sample_id": "PMC3617540_01::Brucellosis", "status": "failed", "timestamp": "2026-11-27T04:44:42.289622", "error": "Missing required XML tags: </stitched_reasoning>"}
 {"case_id": "PMC3628232_01__Brucellosis", "sample_id": "PMC3628232_01::Brucellosis", "status": "done", "timestamp": "2026-11-27T04:46:11.380909", "error": null}
 {"case_id": "PMC3829087_01__Brucellosis", "sample_id": "PMC3829087_01::Brucellosis", "status": "done", "timestamp": "2026-11-27T04:47:43.313556", "error": null}
-{"case_id": "PMC3884711_01__Brucellosis", "sample_id": "PMC3884711_01::Brucellosis", "status": "failed", "timestamp": "2026-11-27T04:49:14.669286", "error": "Missing required XML tags: </stitched_reasoning>"}
 {"case_id": "PMC3884711_02__Brucellosis", "sample_id": "PMC3884711_02::Brucellosis", "status": "done", "timestamp": "2026-11-27T04:50:39.526724", "error": null}
 {"case_id": "PMC3910236_01__Brucellosis", "sample_id": "PMC3910236_01::Brucellosis", "status": "done", "timestamp": "2026-11-27T04:52:28.269793", "error": null}
 {"case_id": "PMC3914247_01__Brucellosis", "sample_id": "PMC3914247_01::Brucellosis", "status": "done", "timestamp": "2026-11-27T04:54:26.317213", "error": null}
@@ -325,7 +307,6 @@
 {"case_id": "PMC6390555_01__Brucellosis", "sample_id": "PMC6390555_01::Brucellosis", "status": "done", "timestamp": "2026-11-27T06:30:26.896213", "error": null}
 {"case_id": "PMC6497116_01__Brucellosis", "sample_id": "PMC6497116_01::Brucellosis", "status": "done", "timestamp": "2026-11-27T06:32:48.169689", "error": null}
 {"case_id": "PMC6529611_01__Brucellosis", "sample_id": "PMC6529611_01::Brucellosis", "status": "done", "timestamp": "2026-11-27T06:34:18.343858", "error": null}
-{"case_id": "PMC6533445_01__Brucellosis", "sample_id": "PMC6533445_01::Brucellosis", "status": "failed", "timestamp": "2026-11-27T06:35:31.621433", "error": "Missing required XML tags: </stitched_reasoning>"}
 {"case_id": "PMC6535884_01__Brucellosis", "sample_id": "PMC6535884_01::Brucellosis", "status": "done", "timestamp": "2026-11-27T06:37:19.944980", "error": null}
 {"case_id": "PMC6639843_01__Brucellosis", "sample_id": "PMC6639843_01::Brucellosis", "status": "done", "timestamp": "2026-11-27T06:38:59.085948", "error": null}
 {"case_id": "PMC6664600_01__Brucellosis", "sample_id": "PMC6664600_01::Brucellosis", "status": "done", "timestamp": "2026-11-27T06:40:14.471048", "error": null}
@@ -346,7 +327,6 @@
 {"case_id": "PMC7425314_01__Brucellosis", "sample_id": "PMC7425314_01::Brucellosis", "status": "done", "timestamp": "2026-11-27T07:05:39.405881", "error": null}
 {"case_id": "PMC7564992_01__Brucellosis", "sample_id": "PMC7564992_01::Brucellosis", "status": "done", "timestamp": "2026-11-27T07:07:00.430956", "error": null}
 {"case_id": "PMC7666705_01__Brucellosis", "sample_id": "PMC7666705_01::Brucellosis", "status": "done", "timestamp": "2026-11-27T07:08:30.818510", "error": null}
-{"case_id": "PMC7680238_01__Brucellosis", "sample_id": "PMC7680238_01::Brucellosis", "status": "failed", "timestamp": "2026-11-27T07:10:46.715185", "error": "Missing required XML tags: </stitched_reasoning>"}
 {"case_id": "PMC7772024_01__Brucellosis", "sample_id": "PMC7772024_01::Brucellosis", "status": "done", "timestamp": "2026-11-27T07:11:47.653512", "error": null}
 {"case_id": "PMC7772024_02__Brucellosis", "sample_id": "PMC7772024_02::Brucellosis", "status": "done", "timestamp": "2026-11-27T07:13:13.305977", "error": null}
 {"case_id": "PMC7772024_03__Brucellosis", "sample_id": "PMC7772024_03::Brucellosis", "status": "done", "timestamp": "2026-11-27T07:14:48.996844", "error": null}
@@ -356,7 +336,6 @@
 {"case_id": "PMC8266458_01__Brucellosis", "sample_id": "PMC8266458_01::Brucellosis", "status": "done", "timestamp": "2026-11-27T07:20:45.455704", "error": null}
 {"case_id": "PMC8342147_01__Brucellosis", "sample_id": "PMC8342147_01::Brucellosis", "status": "done", "timestamp": "2026-11-27T07:22:17.558286", "error": null}
 {"case_id": "PMC8476800_01__Brucellosis", "sample_id": "PMC8476800_01::Brucellosis", "status": "done", "timestamp": "2026-11-27T07:23:58.329409", "error": null}
-{"case_id": "PMC8486024_03__Brucellosis", "sample_id": "PMC8486024_03::Brucellosis", "status": "failed", "timestamp": "2026-11-27T07:25:28.842795", "error": "Missing required XML tags: </stitched_reasoning>"}
 {"case_id": "PMC8486033_01__Brucellosis", "sample_id": "PMC8486033_01::Brucellosis", "status": "done", "timestamp": "2026-11-27T07:27:04.197477", "error": null}
 {"case_id": "PMC8556118_01__Brucellosis", "sample_id": "PMC8556118_01::Brucellosis", "status": "done", "timestamp": "2026-11-27T07:28:23.268116", "error": null}
 {"case_id": "PMC8559648_01__Brucellosis", "sample_id": "PMC8559648_01::Brucellosis", "status": "done", "timestamp": "2026-11-27T07:30:21.114286", "error": null}
@@ -365,7 +344,6 @@
 {"case_id": "PMC8635719_03__Brucellosis", "sample_id": "PMC8635719_03::Brucellosis", "status": "done", "timestamp": "2026-11-27T07:35:06.426458", "error": null}
 {"case_id": "PMC8639279_01__Brucellosis", "sample_id": "PMC8639279_01::Brucellosis", "status": "done", "timestamp": "2026-11-27T07:36:38.733354", "error": null}
 {"case_id": "PMC8639527_01__Brucellosis", "sample_id": "PMC8639527_01::Brucellosis", "status": "done", "timestamp": "2026-11-27T07:39:00.979690", "error": null}
-{"case_id": "PMC8688766_02__Brucellosis", "sample_id": "PMC8688766_02::Brucellosis", "status": "failed", "timestamp": "2026-11-27T07:40:33.593757", "error": "Missing required XML tags: </stitched_reasoning>"}
 {"case_id": "PMC8710768_01__Brucellosis", "sample_id": "PMC8710768_01::Brucellosis", "status": "done", "timestamp": "2026-11-27T07:42:20.917307", "error": null}
 {"case_id": "PMC9057225_01__Brucellosis", "sample_id": "PMC9057225_01::Brucellosis", "status": "done", "timestamp": "2026-11-27T07:44:20.242558", "error": null}
 {"case_id": "PMC9070060_01__Brucellosis", "sample_id": "PMC9070060_01::Brucellosis", "status": "done", "timestamp": "2026-11-27T07:45:38.285017", "error": null}
@@ -379,7 +357,6 @@
 {"case_id": "PMC9529637_01__Brucellosis", "sample_id": "PMC9529637_01::Brucellosis", "status": "done", "timestamp": "2026-11-27T08:00:13.387999", "error": null}
 {"case_id": "PMC9552184_02__Brucellosis", "sample_id": "PMC9552184_02::Brucellosis", "status": "done", "timestamp": "2026-11-27T08:02:26.566576", "error": null}
 {"case_id": "PMC9553233_01__Brucellosis", "sample_id": "PMC9553233_01::Brucellosis", "status": "done", "timestamp": "2026-11-27T08:04:17.779613", "error": null}
-{"case_id": "PMC9553233_02__Brucellosis", "sample_id": "PMC9553233_02::Brucellosis", "status": "failed", "timestamp": "2026-11-27T08:06:18.883681", "error": "Missing required XML tags: </stitched_reasoning>"}
 {"case_id": "PMC9553233_03__Brucellosis", "sample_id": "PMC9553233_03::Brucellosis", "status": "done", "timestamp": "2026-11-27T08:08:46.623129", "error": null}
 {"case_id": "PMC9610685_01__Brucellosis", "sample_id": "PMC9610685_01::Brucellosis", "status": "done", "timestamp": "2026-11-27T08:11:44.544171", "error": null}
 {"case_id": "PMC9629540_01__Brucellosis", "sample_id": "PMC9629540_01::Brucellosis", "status": "done", "timestamp": "2026-11-27T08:13:39.276148", "error": null}
@@ -387,11 +364,9 @@
 {"case_id": "PMC9651031_01__Brucellosis", "sample_id": "PMC9651031_01::Brucellosis", "status": "done", "timestamp": "2026-11-27T08:16:09.554770", "error": null}
 {"case_id": "PMC9749414_01__Brucellosis", "sample_id": "PMC9749414_01::Brucellosis", "status": "done", "timestamp": "2026-11-27T08:17:08.439061", "error": null}
 {"case_id": "PMC9767972_01__Brucellosis", "sample_id": "PMC9767972_01::Brucellosis", "status": "done", "timestamp": "2026-11-27T08:18:14.739894", "error": null}
-{"case_id": "PMC9813502_01__Brucellosis", "sample_id": "PMC9813502_01::Brucellosis", "status": "failed", "timestamp": "2026-11-27T08:19:12.242261", "error": "Missing required XML tags: </stitched_reasoning>"}
 {"case_id": "PMC9883092_01__Brucellosis", "sample_id": "PMC9883092_01::Brucellosis", "status": "done", "timestamp": "2026-11-27T08:21:04.113121", "error": null}
 {"case_id": "PMC9887028_01__Brucellosis", "sample_id": "PMC9887028_01::Brucellosis", "status": "done", "timestamp": "2026-11-27T08:22:36.574865", "error": null}
 {"case_id": "PMC9969863_01__Brucellosis", "sample_id": "PMC9969863_01::Brucellosis", "status": "done", "timestamp": "2026-11-27T08:24:48.227817", "error": null}
-{"case_id": "PMC10012167_01__COVID-19", "sample_id": "PMC10012167_01::COVID-19", "status": "failed", "timestamp": "2026-11-27T08:26:10.025087", "error": "Missing required XML tags: </stitched_reasoning>"}
 {"case_id": "PMC10050710_01__COVID-19", "sample_id": "PMC10050710_01::COVID-19", "status": "done", "timestamp": "2026-11-27T08:28:03.647230", "error": null}
 {"case_id": "PMC10065002_01__COVID-19", "sample_id": "PMC10065002_01::COVID-19", "status": "done", "timestamp": "2026-11-27T08:29:13.462275", "error": null}
 {"case_id": "PMC10065003_01__COVID-19", "sample_id": "PMC10065003_01::COVID-19", "status": "done", "timestamp": "2026-11-27T08:30:53.712650", "error": null}
@@ -414,7 +389,6 @@
 {"case_id": "PMC10318169_01__COVID-19", "sample_id": "PMC10318169_01::COVID-19", "status": "done", "timestamp": "2026-11-27T08:59:01.994862", "error": null}
 {"case_id": "PMC10321783_01__COVID-19", "sample_id": "PMC10321783_01::COVID-19", "status": "done", "timestamp": "2026-11-27T09:00:43.553214", "error": null}
 {"case_id": "PMC10328099_01__COVID-19", "sample_id": "PMC10328099_01::COVID-19", "status": "done", "timestamp": "2026-11-27T09:02:01.333432", "error": null}
-{"case_id": "PMC10337682_01__COVID-19", "sample_id": "PMC10337682_01::COVID-19", "status": "failed", "timestamp": "2026-11-27T09:03:37.878250", "error": "Missing required XML tags: </stitched_reasoning>"}
 {"case_id": "PMC10337781_01__COVID-19", "sample_id": "PMC10337781_01::COVID-19", "status": "done", "timestamp": "2026-11-27T09:05:42.849618", "error": null}
 {"case_id": "PMC5925015_01__COVID-19", "sample_id": "PMC5925015_01::COVID-19", "status": "done", "timestamp": "2026-11-27T09:07:30.398298", "error": null}
 {"case_id": "PMC7154063_01__COVID-19", "sample_id": "PMC7154063_01::COVID-19", "status": "done", "timestamp": "2026-11-27T09:09:35.758090", "error": null}
@@ -437,7 +411,6 @@
 {"case_id": "PMC7487439_01__COVID-19", "sample_id": "PMC7487439_01::COVID-19", "status": "done", "timestamp": "2026-11-27T09:30:56.215414", "error": null}
 {"case_id": "PMC7511560_01__COVID-19", "sample_id": "PMC7511560_01::COVID-19", "status": "done", "timestamp": "2026-11-27T09:32:08.989909", "error": null}
 {"case_id": "PMC7519825_01__COVID-19", "sample_id": "PMC7519825_01::COVID-19", "status": "done", "timestamp": "2026-11-27T09:33:39.393324", "error": null}
-{"case_id": "PMC7531270_01__COVID-19", "sample_id": "PMC7531270_01::COVID-19", "status": "failed", "timestamp": "2026-11-27T09:34:47.077563", "error": "Missing required XML tags: </stitched_reasoning>"}
 {"case_id": "PMC7532827_01__COVID-19", "sample_id": "PMC7532827_01::COVID-19", "status": "done", "timestamp": "2026-11-27T09:36:06.555632", "error": null}
 {"case_id": "PMC7533056_01__COVID-19", "sample_id": "PMC7533056_01::COVID-19", "status": "done", "timestamp": "2026-11-27T09:37:54.565356", "error": null}
 {"case_id": "PMC7533597_01__COVID-19", "sample_id": "PMC7533597_01::COVID-19", "status": "done", "timestamp": "2026-11-27T09:40:16.591001", "error": null}
@@ -447,7 +420,6 @@
 {"case_id": "PMC7608773_01__COVID-19", "sample_id": "PMC7608773_01::COVID-19", "status": "done", "timestamp": "2026-11-27T09:46:50.228693", "error": null}
 {"case_id": "PMC7653018_01__COVID-19", "sample_id": "PMC7653018_01::COVID-19", "status": "done", "timestamp": "2026-11-27T09:48:24.764903", "error": null}
 {"case_id": "PMC7669217_02__COVID-19", "sample_id": "PMC7669217_02::COVID-19", "status": "done", "timestamp": "2026-11-27T09:50:18.043792", "error": null}
-{"case_id": "PMC7675897_01__COVID-19", "sample_id": "PMC7675897_01::COVID-19", "status": "failed", "timestamp": "2026-11-27T09:52:00.396891", "error": "Missing required XML tags: </stitched_reasoning>"}
 {"case_id": "PMC7687474_02__COVID-19", "sample_id": "PMC7687474_02::COVID-19", "status": "done", "timestamp": "2026-11-27T09:53:44.739412", "error": null}
 {"case_id": "PMC7688468_01__COVID-19", "sample_id": "PMC7688468_01::COVID-19", "status": "done", "timestamp": "2026-11-27T09:55:05.285712", "error": null}
 {"case_id": "PMC7722635_01__COVID-19", "sample_id": "PMC7722635_01::COVID-19", "status": "done", "timestamp": "2026-11-27T09:56:55.493250", "error": null}
@@ -462,7 +434,6 @@
 {"case_id": "PMC7985240_01__COVID-19", "sample_id": "PMC7985240_01::COVID-19", "status": "done", "timestamp": "2026-11-27T10:09:00.491714", "error": null}
 {"case_id": "PMC7996709_01__COVID-19", "sample_id": "PMC7996709_01::COVID-19", "status": "done", "timestamp": "2026-11-27T10:10:06.489570", "error": null}
 {"case_id": "PMC8012864_01__COVID-19", "sample_id": "PMC8012864_01::COVID-19", "status": "done", "timestamp": "2026-11-27T10:11:53.196824", "error": null}
-{"case_id": "PMC8013978_01__COVID-19", "sample_id": "PMC8013978_01::COVID-19", "status": "failed", "timestamp": "2026-11-27T10:13:07.041346", "error": "Missing required XML tags: </stitched_reasoning>"}
 {"case_id": "PMC8020180_01__COVID-19", "sample_id": "PMC8020180_01::COVID-19", "status": "done", "timestamp": "2026-11-27T10:14:17.702724", "error": null}
 {"case_id": "PMC8022589_01__COVID-19", "sample_id": "PMC8022589_01::COVID-19", "status": "done", "timestamp": "2026-11-27T10:15:51.894805", "error": null}
 {"case_id": "PMC8051227_01__COVID-19", "sample_id": "PMC8051227_01::COVID-19", "status": "done", "timestamp": "2026-11-27T10:17:37.704856", "error": null}
@@ -506,7 +477,6 @@
 {"case_id": "PMC8407943_01__COVID-19", "sample_id": "PMC8407943_01::COVID-19", "status": "done", "timestamp": "2026-11-27T11:16:47.299704", "error": null}
 {"case_id": "PMC8407943_02__COVID-19", "sample_id": "PMC8407943_02::COVID-19", "status": "done", "timestamp": "2026-11-27T11:18:21.687219", "error": null}
 {"case_id": "PMC8415739_01__COVID-19", "sample_id": "PMC8415739_01::COVID-19", "status": "done", "timestamp": "2026-11-27T11:19:43.249582", "error": null}
-{"case_id": "PMC8421329_01__COVID-19", "sample_id": "PMC8421329_01::COVID-19", "status": "failed", "timestamp": "2026-11-27T11:21:07.149217", "error": "Missing required XML tags: </stitched_reasoning>"}
 {"case_id": "PMC8425345_01__COVID-19", "sample_id": "PMC8425345_01::COVID-19", "status": "done", "timestamp": "2026-11-27T11:22:36.748071", "error": null}
 {"case_id": "PMC8436184_01__COVID-19", "sample_id": "PMC8436184_01::COVID-19", "status": "done", "timestamp": "2026-11-27T11:23:57.162524", "error": null}
 {"case_id": "PMC8451682_02__COVID-19", "sample_id": "PMC8451682_02::COVID-19", "status": "done", "timestamp": "2026-11-27T11:25:12.199732", "error": null}
@@ -522,7 +492,6 @@
 {"case_id": "PMC8526266_03__COVID-19", "sample_id": "PMC8526266_03::COVID-19", "status": "done", "timestamp": "2026-11-27T11:41:50.383013", "error": null}
 {"case_id": "PMC8531733_01__COVID-19", "sample_id": "PMC8531733_01::COVID-19", "status": "done", "timestamp": "2026-11-27T11:42:44.350382", "error": null}
 {"case_id": "PMC8543013_01__COVID-19", "sample_id": "PMC8543013_01::COVID-19", "status": "done", "timestamp": "2026-11-27T11:43:56.857526", "error": null}
-{"case_id": "PMC8551766_01__COVID-19", "sample_id": "PMC8551766_01::COVID-19", "status": "failed", "timestamp": "2026-11-27T11:45:41.697347", "error": "Missing required XML tags: </stitched_reasoning>"}
 {"case_id": "PMC8554241_01__COVID-19", "sample_id": "PMC8554241_01::COVID-19", "status": "done", "timestamp": "2026-11-27T11:47:45.839203", "error": null}
 {"case_id": "PMC8558796_01__COVID-19", "sample_id": "PMC8558796_01::COVID-19", "status": "done", "timestamp": "2026-11-27T11:50:34.857028", "error": null}
 {"case_id": "PMC8566005_01__COVID-19", "sample_id": "PMC8566005_01::COVID-19", "status": "done", "timestamp": "2026-11-27T11:52:22.020003", "error": null}
@@ -541,12 +510,10 @@
 {"case_id": "PMC8664288_01__COVID-19", "sample_id": "PMC8664288_01::COVID-19", "status": "done", "timestamp": "2026-11-27T12:13:46.160599", "error": null}
 {"case_id": "PMC8664343_01__COVID-19", "sample_id": "PMC8664343_01::COVID-19", "status": "done", "timestamp": "2026-11-27T12:14:49.271857", "error": null}
 {"case_id": "PMC8665776_01__COVID-19", "sample_id": "PMC8665776_01::COVID-19", "status": "done", "timestamp": "2026-11-27T12:16:15.774557", "error": null}
-{"case_id": "PMC8665776_02__COVID-19", "sample_id": "PMC8665776_02::COVID-19", "status": "failed", "timestamp": "2026-11-27T12:17:43.983453", "error": "Missing required XML tags: </stitched_reasoning>"}
 {"case_id": "PMC8671305_01__COVID-19", "sample_id": "PMC8671305_01::COVID-19", "status": "done", "timestamp": "2026-11-27T12:19:02.164639", "error": null}
 {"case_id": "PMC8684605_01__COVID-19", "sample_id": "PMC8684605_01::COVID-19", "status": "done", "timestamp": "2026-11-27T12:20:25.937438", "error": null}
 {"case_id": "PMC8717010_01__COVID-19", "sample_id": "PMC8717010_01::COVID-19", "status": "done", "timestamp": "2026-11-27T12:22:29.975930", "error": null}
 {"case_id": "PMC8795895_01__COVID-19", "sample_id": "PMC8795895_01::COVID-19", "status": "done", "timestamp": "2026-11-27T12:25:15.208106", "error": null}
-{"case_id": "PMC8818743_01__COVID-19", "sample_id": "PMC8818743_01::COVID-19", "status": "failed", "timestamp": "2026-11-27T12:26:20.453429", "error": "Missing required XML tags: </stitched_reasoning>"}
 {"case_id": "PMC8861469_01__COVID-19", "sample_id": "PMC8861469_01::COVID-19", "status": "done", "timestamp": "2026-11-27T12:28:13.755642", "error": null}
 {"case_id": "PMC9037848_01__COVID-19", "sample_id": "PMC9037848_01::COVID-19", "status": "done", "timestamp": "2026-11-27T12:30:41.883237", "error": null}
 {"case_id": "PMC9046988_01__COVID-19", "sample_id": "PMC9046988_01::COVID-19", "status": "done", "timestamp": "2026-11-27T12:32:37.472828", "error": null}
@@ -557,7 +524,6 @@
 {"case_id": "PMC9085217_02__COVID-19", "sample_id": "PMC9085217_02::COVID-19", "status": "done", "timestamp": "2026-11-27T12:40:47.540900", "error": null}
 {"case_id": "PMC9091387_01__COVID-19", "sample_id": "PMC9091387_01::COVID-19", "status": "done", "timestamp": "2026-11-27T12:41:59.154111", "error": null}
 {"case_id": "PMC9124962_02__COVID-19", "sample_id": "PMC9124962_02::COVID-19", "status": "done", "timestamp": "2026-11-27T12:43:10.365918", "error": null}
-{"case_id": "PMC9126225_01__COVID-19", "sample_id": "PMC9126225_01::COVID-19", "status": "failed", "timestamp": "2026-11-27T12:45:24.973680", "error": "Missing required XML tags: </stitched_reasoning>"}
 {"case_id": "PMC9164914_01__COVID-19", "sample_id": "PMC9164914_01::COVID-19", "status": "done", "timestamp": "2026-11-27T12:46:57.749490", "error": null}
 {"case_id": "PMC9167135_01__COVID-19", "sample_id": "PMC9167135_01::COVID-19", "status": "done", "timestamp": "2026-11-27T12:48:09.428725", "error": null}
 {"case_id": "PMC9195086_01__COVID-19", "sample_id": "PMC9195086_01::COVID-19", "status": "done", "timestamp": "2026-11-27T12:49:41.189744", "error": null}
@@ -609,7 +575,6 @@
 {"case_id": "PMC10170374_01__Cryptococcosis", "sample_id": "PMC10170374_01::Cryptococcosis", "status": "done", "timestamp": "2026-11-27T14:01:01.996120", "error": null}
 {"case_id": "PMC10175602_02__Cryptococcosis", "sample_id": "PMC10175602_02::Cryptococcosis", "status": "done", "timestamp": "2026-11-27T14:02:21.176554", "error": null}
 {"case_id": "PMC10288649_01__Cryptococcosis", "sample_id": "PMC10288649_01::Cryptococcosis", "status": "done", "timestamp": "2026-11-27T14:03:54.214806", "error": null}
-{"case_id": "PMC10318169_01__Cryptococcosis", "sample_id": "PMC10318169_01::Cryptococcosis", "status": "failed", "timestamp": "2026-11-27T14:05:11.790061", "error": "Missing required XML tags: </stitched_reasoning>"}
 {"case_id": "PMC10349569_01__Cryptococcosis", "sample_id": "PMC10349569_01::Cryptococcosis", "status": "done", "timestamp": "2026-11-27T14:07:07.019295", "error": null}
 {"case_id": "PMC10352806_01__Cryptococcosis", "sample_id": "PMC10352806_01::Cryptococcosis", "status": "done", "timestamp": "2026-11-27T14:09:23.021805", "error": null}
 {"case_id": "PMC10407201_01__Cryptococcosis", "sample_id": "PMC10407201_01::Cryptococcosis", "status": "done", "timestamp": "2026-11-27T14:10:47.645414", "error": null}
@@ -642,7 +607,6 @@
 {"case_id": "PMC3201606_01__Cryptococcosis", "sample_id": "PMC3201606_01::Cryptococcosis", "status": "done", "timestamp": "2026-11-27T14:53:38.260486", "error": null}
 {"case_id": "PMC3212974_01__Cryptococcosis", "sample_id": "PMC3212974_01::Cryptococcosis", "status": "done", "timestamp": "2026-11-27T14:54:57.464163", "error": null}
 {"case_id": "PMC3295534_01__Cryptococcosis", "sample_id": "PMC3295534_01::Cryptococcosis", "status": "done", "timestamp": "2026-11-27T14:56:38.630642", "error": null}
-{"case_id": "PMC3323847_01__Cryptococcosis", "sample_id": "PMC3323847_01::Cryptococcosis", "status": "failed", "timestamp": "2026-11-27T14:58:01.390726", "error": "Missing required XML tags: </stitched_reasoning>"}
 {"case_id": "PMC3395708_01__Cryptococcosis", "sample_id": "PMC3395708_01::Cryptococcosis", "status": "done", "timestamp": "2026-11-27T14:59:46.913776", "error": null}
 {"case_id": "PMC3505956_01__Cryptococcosis", "sample_id": "PMC3505956_01::Cryptococcosis", "status": "done", "timestamp": "2026-11-27T15:01:30.600342", "error": null}
 {"case_id": "PMC3556306_01__Cryptococcosis", "sample_id": "PMC3556306_01::Cryptococcosis", "status": "done", "timestamp": "2026-11-27T15:02:46.851564", "error": null}
@@ -662,7 +626,6 @@
 {"case_id": "PMC4332984_01__Cryptococcosis", "sample_id": "PMC4332984_01::Cryptococcosis", "status": "done", "timestamp": "2026-11-27T15:24:31.088795", "error": null}
 {"case_id": "PMC4505782_01__Cryptococcosis", "sample_id": "PMC4505782_01::Cryptococcosis", "status": "done", "timestamp": "2026-11-27T15:26:08.232867", "error": null}
 {"case_id": "PMC4515255_01__Cryptococcosis", "sample_id": "PMC4515255_01::Cryptococcosis", "status": "done", "timestamp": "2026-11-27T15:27:54.808247", "error": null}
-{"case_id": "PMC4531620_01__Cryptococcosis", "sample_id": "PMC4531620_01::Cryptococcosis", "status": "failed", "timestamp": "2026-11-27T15:29:52.752526", "error": "Missing required XML tags: </stitched_reasoning>"}
 {"case_id": "PMC4737040_01__Cryptococcosis", "sample_id": "PMC4737040_01::Cryptococcosis", "status": "done", "timestamp": "2026-11-27T15:31:13.522121", "error": null}
 {"case_id": "PMC4857330_01__Cryptococcosis", "sample_id": "PMC4857330_01::Cryptococcosis", "status": "done", "timestamp": "2026-11-27T15:32:53.661844", "error": null}
 {"case_id": "PMC4857362_01__Cryptococcosis", "sample_id": "PMC4857362_01::Cryptococcosis", "status": "done", "timestamp": "2026-11-27T15:35:05.058931", "error": null}
@@ -693,7 +656,6 @@
 {"case_id": "PMC6230718_01__Cryptococcosis", "sample_id": "PMC6230718_01::Cryptococcosis", "status": "done", "timestamp": "2026-11-27T16:16:33.524991", "error": null}
 {"case_id": "PMC6334315_01__Cryptococcosis", "sample_id": "PMC6334315_01::Cryptococcosis", "status": "done", "timestamp": "2026-11-27T16:17:54.105646", "error": null}
 {"case_id": "PMC6348543_01__Cryptococcosis", "sample_id": "PMC6348543_01::Cryptococcosis", "status": "done", "timestamp": "2026-11-27T16:19:20.746565", "error": null}
-{"case_id": "PMC6363242_01__Cryptococcosis", "sample_id": "PMC6363242_01::Cryptococcosis", "status": "failed", "timestamp": "2026-11-27T16:20:55.704030", "error": "Missing required XML tags: </stitched_reasoning>"}
 {"case_id": "PMC6394363_01__Cryptococcosis", "sample_id": "PMC6394363_01::Cryptococcosis", "status": "done", "timestamp": "2026-11-27T16:23:41.962498", "error": null}
 {"case_id": "PMC6399543_01__Cryptococcosis", "sample_id": "PMC6399543_01::Cryptococcosis", "status": "done", "timestamp": "2026-11-27T16:25:27.050919", "error": null}
 {"case_id": "PMC6435483_01__Cryptococcosis", "sample_id": "PMC6435483_01::Cryptococcosis", "status": "done", "timestamp": "2026-11-27T16:26:58.811510", "error": null}
@@ -714,12 +676,10 @@
 {"case_id": "PMC6949674_01__Cryptococcosis", "sample_id": "PMC6949674_01::Cryptococcosis", "status": "done", "timestamp": "2026-11-27T16:54:03.920937", "error": null}
 {"case_id": "PMC7034788_01__Cryptococcosis", "sample_id": "PMC7034788_01::Cryptococcosis", "status": "done", "timestamp": "2026-11-27T16:55:33.554030", "error": null}
 {"case_id": "PMC7178503_01__Cryptococcosis", "sample_id": "PMC7178503_01::Cryptococcosis", "status": "done", "timestamp": "2026-11-27T16:57:22.573436", "error": null}
-{"case_id": "PMC7191395_01__Cryptococcosis", "sample_id": "PMC7191395_01::Cryptococcosis", "status": "failed", "timestamp": "2026-11-27T16:58:50.162625", "error": "Missing required XML tags: </stitched_reasoning>"}
 {"case_id": "PMC7198731_01__Cryptococcosis", "sample_id": "PMC7198731_01::Cryptococcosis", "status": "done", "timestamp": "2026-11-27T17:00:25.145049", "error": null}
 {"case_id": "PMC7266613_01__Cryptococcosis", "sample_id": "PMC7266613_01::Cryptococcosis", "status": "done", "timestamp": "2026-11-27T17:01:52.801501", "error": null}
 {"case_id": "PMC7294955_01__Cryptococcosis", "sample_id": "PMC7294955_01::Cryptococcosis", "status": "done", "timestamp": "2026-11-27T17:03:10.863653", "error": null}
 {"case_id": "PMC7343954_01__Cryptococcosis", "sample_id": "PMC7343954_01::Cryptococcosis", "status": "done", "timestamp": "2026-11-27T17:04:35.809756", "error": null}
-{"case_id": "PMC7392875_01__Cryptococcosis", "sample_id": "PMC7392875_01::Cryptococcosis", "status": "failed", "timestamp": "2026-11-27T17:06:03.756493", "error": "Missing required XML tags: </stitched_reasoning>"}
 {"case_id": "PMC7431457_01__Cryptococcosis", "sample_id": "PMC7431457_01::Cryptococcosis", "status": "done", "timestamp": "2026-11-27T17:08:09.309348", "error": null}
 {"case_id": "PMC7498974_01__Cryptococcosis", "sample_id": "PMC7498974_01::Cryptococcosis", "status": "done", "timestamp": "2026-11-27T17:09:40.872594", "error": null}
 {"case_id": "PMC7512028_01__Cryptococcosis", "sample_id": "PMC7512028_01::Cryptococcosis", "status": "done", "timestamp": "2026-11-27T17:11:06.358099", "error": null}
@@ -791,8 +751,6 @@
 {"case_id": "PMC9773986_01__Cryptococcosis", "sample_id": "PMC9773986_01::Cryptococcosis", "status": "done", "timestamp": "2026-11-27T19:01:05.277272", "error": null}
 {"case_id": "PMC9800931_01__Cryptococcosis", "sample_id": "PMC9800931_01::Cryptococcosis", "status": "done", "timestamp": "2026-11-27T19:02:24.128852", "error": null}
 {"case_id": "PMC9830566_01__Cryptococcosis", "sample_id": "PMC9830566_01::Cryptococcosis", "status": "done", "timestamp": "2026-11-27T19:05:09.693928", "error": null}
-{"case_id": "PMC9834699_01__Cryptococcosis", "sample_id": "PMC9834699_01::Cryptococcosis", "status": "failed", "timestamp": "2026-11-27T19:06:39.374206", "error": "Missing required XML tags: </stitched_reasoning>"}
-{"case_id": "PMC9837467_01__Cryptococcosis", "sample_id": "PMC9837467_01::Cryptococcosis", "status": "failed", "timestamp": "2026-11-27T19:07:40.734790", "error": "Missing required XML tags: </stitched_reasoning>"}
 {"case_id": "PMC9852703_01__Cryptococcosis", "sample_id": "PMC9852703_01::Cryptococcosis", "status": "done", "timestamp": "2026-11-27T19:09:04.953844", "error": null}
 {"case_id": "PMC9899447_01__Cryptococcosis", "sample_id": "PMC9899447_01::Cryptococcosis", "status": "done", "timestamp": "2026-11-27T19:10:43.864911", "error": null}
 {"case_id": "PMC9902066_01__Cryptococcosis", "sample_id": "PMC9902066_01::Cryptococcosis", "status": "done", "timestamp": "2026-11-27T19:12:41.690259", "error": null}
@@ -802,11 +760,9 @@
 {"case_id": "PMC9975338_01__Cryptococcosis", "sample_id": "PMC9975338_01::Cryptococcosis", "status": "done", "timestamp": "2026-11-27T19:18:28.294919", "error": null}
 {"case_id": "PMC9997857_01__Cryptococcosis", "sample_id": "PMC9997857_01::Cryptococcosis", "status": "done", "timestamp": "2026-11-27T19:20:45.543279", "error": null}
 {"case_id": "PMC10032218_01__Cytomegalovirus", "sample_id": "PMC10032218_01::Cytomegalovirus", "status": "done", "timestamp": "2026-11-27T19:23:59.221027", "error": null}
-{"case_id": "PMC10034270_01__Cytomegalovirus", "sample_id": "PMC10034270_01::Cytomegalovirus", "status": "failed", "timestamp": "2026-11-27T19:26:02.216079", "error": "Missing required XML tags: </stitched_reasoning>"}
 {"case_id": "PMC10041989_01__Cytomegalovirus", "sample_id": "PMC10041989_01::Cytomegalovirus", "status": "done", "timestamp": "2026-11-27T19:27:37.798904", "error": null}
 {"case_id": "PMC10103238_01__Cytomegalovirus", "sample_id": "PMC10103238_01::Cytomegalovirus", "status": "done", "timestamp": "2026-11-27T19:29:20.890984", "error": null}
 {"case_id": "PMC10151147_01__Cytomegalovirus", "sample_id": "PMC10151147_01::Cytomegalovirus", "status": "done", "timestamp": "2026-11-27T19:33:01.252547", "error": null}
-{"case_id": "PMC10239645_01__Cytomegalovirus", "sample_id": "PMC10239645_01::Cytomegalovirus", "status": "failed", "timestamp": "2026-11-27T19:34:36.194435", "error": "Missing required XML tags: </stitched_reasoning>"}
 {"case_id": "PMC10244625_01__Cytomegalovirus", "sample_id": "PMC10244625_01::Cytomegalovirus", "status": "done", "timestamp": "2026-11-27T19:36:37.668870", "error": null}
 {"case_id": "PMC10285411_01__Cytomegalovirus", "sample_id": "PMC10285411_01::Cytomegalovirus", "status": "done", "timestamp": "2026-11-27T19:38:34.871335", "error": null}
 {"case_id": "PMC10290533_01__Cytomegalovirus", "sample_id": "PMC10290533_01::Cytomegalovirus", "status": "done", "timestamp": "2026-11-27T19:40:14.489172", "error": null}
@@ -819,7 +775,6 @@
 {"case_id": "PMC10473406_01__Cytomegalovirus", "sample_id": "PMC10473406_01::Cytomegalovirus", "status": "done", "timestamp": "2026-11-27T19:52:46.301650", "error": null}
 {"case_id": "PMC10577281_01__Cytomegalovirus", "sample_id": "PMC10577281_01::Cytomegalovirus", "status": "done", "timestamp": "2026-11-27T19:54:01.902188", "error": null}
 {"case_id": "PMC10601716_01__Cytomegalovirus", "sample_id": "PMC10601716_01::Cytomegalovirus", "status": "done", "timestamp": "2026-11-27T19:55:52.145526", "error": null}
-{"case_id": "PMC10604644_01__Cytomegalovirus", "sample_id": "PMC10604644_01::Cytomegalovirus", "status": "failed", "timestamp": "2026-11-27T19:57:20.515671", "error": "Missing required XML tags: </stitched_reasoning>"}
 {"case_id": "PMC10859473_02__Cytomegalovirus", "sample_id": "PMC10859473_02::Cytomegalovirus", "status": "done", "timestamp": "2026-11-27T19:58:48.994128", "error": null}
 {"case_id": "PMC10864056_01__Cytomegalovirus", "sample_id": "PMC10864056_01::Cytomegalovirus", "status": "done", "timestamp": "2026-11-27T20:00:03.506595", "error": null}
 {"case_id": "PMC1087842_01__Cytomegalovirus", "sample_id": "PMC1087842_01::Cytomegalovirus", "status": "done", "timestamp": "2026-11-27T20:01:41.556175", "error": null}
@@ -837,7 +792,6 @@
 {"case_id": "PMC11825476_01__Cytomegalovirus", "sample_id": "PMC11825476_01::Cytomegalovirus", "status": "done", "timestamp": "2026-11-27T20:23:22.965625", "error": null}
 {"case_id": "PMC11828756_01__Cytomegalovirus", "sample_id": "PMC11828756_01::Cytomegalovirus", "status": "done", "timestamp": "2026-11-27T20:25:50.652601", "error": null}
 {"case_id": "PMC12682801_01__Cytomegalovirus", "sample_id": "PMC12682801_01::Cytomegalovirus", "status": "done", "timestamp": "2026-11-27T20:27:19.181626", "error": null}
-{"case_id": "PMC12758035_01__Cytomegalovirus", "sample_id": "PMC12758035_01::Cytomegalovirus", "status": "failed", "timestamp": "2026-11-27T20:28:21.980072", "error": "Missing required XML tags: </stitched_reasoning>"}
 {"case_id": "PMC12945748_01__Cytomegalovirus", "sample_id": "PMC12945748_01::Cytomegalovirus", "status": "done", "timestamp": "2026-11-27T20:30:14.315560", "error": null}
 {"case_id": "PMC12949321_02__Cytomegalovirus", "sample_id": "PMC12949321_02::Cytomegalovirus", "status": "done", "timestamp": "2026-11-27T20:32:34.647989", "error": null}
 {"case_id": "PMC12962722_01__Cytomegalovirus", "sample_id": "PMC12962722_01::Cytomegalovirus", "status": "done", "timestamp": "2026-11-27T20:34:36.632204", "error": null}
@@ -878,7 +832,6 @@
 {"case_id": "PMC4531948_01__Cytomegalovirus", "sample_id": "PMC4531948_01::Cytomegalovirus", "status": "done", "timestamp": "2026-11-27T21:38:57.822910", "error": null}
 {"case_id": "PMC4703342_01__Cytomegalovirus", "sample_id": "PMC4703342_01::Cytomegalovirus", "status": "done", "timestamp": "2026-11-27T21:41:01.859638", "error": null}
 {"case_id": "PMC4719720_01__Cytomegalovirus", "sample_id": "PMC4719720_01::Cytomegalovirus", "status": "done", "timestamp": "2026-11-27T21:42:19.601754", "error": null}
-{"case_id": "PMC4753742_02__Cytomegalovirus", "sample_id": "PMC4753742_02::Cytomegalovirus", "status": "failed", "timestamp": "2026-11-27T21:44:01.285534", "error": "Missing required XML tags: </stitched_reasoning>"}
 {"case_id": "PMC4759996_01__Cytomegalovirus", "sample_id": "PMC4759996_01::Cytomegalovirus", "status": "done", "timestamp": "2026-11-27T21:45:41.040306", "error": null}
 {"case_id": "PMC4898415_01__Cytomegalovirus", "sample_id": "PMC4898415_01::Cytomegalovirus", "status": "done", "timestamp": "2026-11-27T21:47:11.583512", "error": null}
 {"case_id": "PMC5078781_02__Cytomegalovirus", "sample_id": "PMC5078781_02::Cytomegalovirus", "status": "done", "timestamp": "2026-11-27T21:49:24.077258", "error": null}
@@ -906,7 +859,6 @@
 {"case_id": "PMC6055236_02__Cytomegalovirus", "sample_id": "PMC6055236_02::Cytomegalovirus", "status": "done", "timestamp": "2026-11-27T22:26:50.292215", "error": null}
 {"case_id": "PMC6083534_01__Cytomegalovirus", "sample_id": "PMC6083534_01::Cytomegalovirus", "status": "done", "timestamp": "2026-11-27T22:28:38.541148", "error": null}
 {"case_id": "PMC6174357_01__Cytomegalovirus", "sample_id": "PMC6174357_01::Cytomegalovirus", "status": "done", "timestamp": "2026-11-27T22:31:09.073810", "error": null}
-{"case_id": "PMC6174648_01__Cytomegalovirus", "sample_id": "PMC6174648_01::Cytomegalovirus", "status": "failed", "timestamp": "2026-11-27T22:32:56.365121", "error": "Missing required XML tags: </stitched_reasoning>"}
 {"case_id": "PMC6280303_01__Cytomegalovirus", "sample_id": "PMC6280303_01::Cytomegalovirus", "status": "done", "timestamp": "2026-11-27T22:34:14.236474", "error": null}
 {"case_id": "PMC6304844_01__Cytomegalovirus", "sample_id": "PMC6304844_01::Cytomegalovirus", "status": "done", "timestamp": "2026-11-27T22:36:18.276016", "error": null}
 {"case_id": "PMC6317256_01__Cytomegalovirus", "sample_id": "PMC6317256_01::Cytomegalovirus", "status": "done", "timestamp": "2026-11-27T22:37:40.919884", "error": null}
@@ -916,9 +868,7 @@
 {"case_id": "PMC6413394_01__Cytomegalovirus", "sample_id": "PMC6413394_01::Cytomegalovirus", "status": "done", "timestamp": "2026-11-27T22:45:19.923970", "error": null}
 {"case_id": "PMC6413717_01__Cytomegalovirus", "sample_id": "PMC6413717_01::Cytomegalovirus", "status": "done", "timestamp": "2026-11-27T22:47:21.844317", "error": null}
 {"case_id": "PMC6431471_01__Cytomegalovirus", "sample_id": "PMC6431471_01::Cytomegalovirus", "status": "done", "timestamp": "2026-11-27T22:49:41.924218", "error": null}
-{"case_id": "PMC6433936_01__Cytomegalovirus", "sample_id": "PMC6433936_01::Cytomegalovirus", "status": "failed", "timestamp": "2026-11-27T22:51:46.307584", "error": "Missing required XML tags: </stitched_reasoning>"}
 {"case_id": "PMC6515074_01__Cytomegalovirus", "sample_id": "PMC6515074_01::Cytomegalovirus", "status": "done", "timestamp": "2026-11-27T22:53:08.883965", "error": null}
-{"case_id": "PMC6527778_01__Cytomegalovirus", "sample_id": "PMC6527778_01::Cytomegalovirus", "status": "failed", "timestamp": "2026-11-27T22:54:46.138380", "error": "Missing required XML tags: </stitched_reasoning>"}
 {"case_id": "PMC6533967_01__Cytomegalovirus", "sample_id": "PMC6533967_01::Cytomegalovirus", "status": "done", "timestamp": "2026-11-27T22:56:25.868997", "error": null}
 {"case_id": "PMC6642751_01__Cytomegalovirus", "sample_id": "PMC6642751_01::Cytomegalovirus", "status": "done", "timestamp": "2026-11-27T22:58:29.021611", "error": null}
 {"case_id": "PMC6682634_04__Cytomegalovirus", "sample_id": "PMC6682634_04::Cytomegalovirus", "status": "done", "timestamp": "2026-11-27T22:59:52.946356", "error": null}
@@ -961,24 +911,20 @@
 {"case_id": "PMC8020601_01__Cytomegalovirus", "sample_id": "PMC8020601_01::Cytomegalovirus", "status": "done", "timestamp": "2026-11-28T00:05:39.101378", "error": null}
 {"case_id": "PMC8039302_01__Cytomegalovirus", "sample_id": "PMC8039302_01::Cytomegalovirus", "status": "done", "timestamp": "2026-11-28T00:08:30.939348", "error": null}
 {"case_id": "PMC8081048_01__Cytomegalovirus", "sample_id": "PMC8081048_01::Cytomegalovirus", "status": "done", "timestamp": "2026-11-28T00:10:23.772202", "error": null}
-{"case_id": "PMC8113859_01__Cytomegalovirus", "sample_id": "PMC8113859_01::Cytomegalovirus", "status": "failed", "timestamp": "2026-11-28T00:11:58.433827", "error": "Missing required XML tags: </stitched_reasoning>"}
 {"case_id": "PMC8311846_01__Cytomegalovirus", "sample_id": "PMC8311846_01::Cytomegalovirus", "status": "done", "timestamp": "2026-11-28T00:13:46.613550", "error": null}
 {"case_id": "PMC8392798_01__Cytomegalovirus", "sample_id": "PMC8392798_01::Cytomegalovirus", "status": "done", "timestamp": "2026-11-28T00:15:57.348353", "error": null}
-{"case_id": "PMC8416249_01__Cytomegalovirus", "sample_id": "PMC8416249_01::Cytomegalovirus", "status": "failed", "timestamp": "2026-11-28T00:17:41.379955", "error": "Missing required XML tags: </stitched_reasoning>"}
 {"case_id": "PMC8462861_01__Cytomegalovirus", "sample_id": "PMC8462861_01::Cytomegalovirus", "status": "done", "timestamp": "2026-11-28T00:19:32.346027", "error": null}
 {"case_id": "PMC8519585_01__Cytomegalovirus", "sample_id": "PMC8519585_01::Cytomegalovirus", "status": "done", "timestamp": "2026-11-28T00:21:11.700863", "error": null}
 {"case_id": "PMC8519585_03__Cytomegalovirus", "sample_id": "PMC8519585_03::Cytomegalovirus", "status": "done", "timestamp": "2026-11-28T00:22:30.623129", "error": null}
 {"case_id": "PMC8598330_01__Cytomegalovirus", "sample_id": "PMC8598330_01::Cytomegalovirus", "status": "done", "timestamp": "2026-11-28T00:24:49.824917", "error": null}
 {"case_id": "PMC8604585_01__Cytomegalovirus", "sample_id": "PMC8604585_01::Cytomegalovirus", "status": "done", "timestamp": "2026-11-28T00:26:28.226037", "error": null}
 {"case_id": "PMC8606675_01__Cytomegalovirus", "sample_id": "PMC8606675_01::Cytomegalovirus", "status": "done", "timestamp": "2026-11-28T00:28:41.102809", "error": null}
-{"case_id": "PMC8634327_01__Cytomegalovirus", "sample_id": "PMC8634327_01::Cytomegalovirus", "status": "failed", "timestamp": "2026-11-28T00:30:40.740695", "error": "Missing required XML tags: </stitched_reasoning>"}
 {"case_id": "PMC8660025_01__Cytomegalovirus", "sample_id": "PMC8660025_01::Cytomegalovirus", "status": "done", "timestamp": "2026-11-28T00:33:09.858267", "error": null}
 {"case_id": "PMC8787292_01__Cytomegalovirus", "sample_id": "PMC8787292_01::Cytomegalovirus", "status": "done", "timestamp": "2026-11-28T00:35:15.066405", "error": null}
 {"case_id": "PMC8803643_01__Cytomegalovirus", "sample_id": "PMC8803643_01::Cytomegalovirus", "status": "done", "timestamp": "2026-11-28T00:37:05.701480", "error": null}
 {"case_id": "PMC8864216_01__Cytomegalovirus", "sample_id": "PMC8864216_01::Cytomegalovirus", "status": "done", "timestamp": "2026-11-28T00:39:00.358470", "error": null}
 {"case_id": "PMC9035922_01__Cytomegalovirus", "sample_id": "PMC9035922_01::Cytomegalovirus", "status": "done", "timestamp": "2026-11-28T00:40:38.571166", "error": null}
 {"case_id": "PMC9082142_01__Cytomegalovirus", "sample_id": "PMC9082142_01::Cytomegalovirus", "status": "done", "timestamp": "2026-11-28T00:41:54.389337", "error": null}
-{"case_id": "PMC9109171_01__Cytomegalovirus", "sample_id": "PMC9109171_01::Cytomegalovirus", "status": "failed", "timestamp": "2026-11-28T00:43:43.856216", "error": "Missing required XML tags: </stitched_reasoning>"}
 {"case_id": "PMC9114644_01__Cytomegalovirus", "sample_id": "PMC9114644_01::Cytomegalovirus", "status": "done", "timestamp": "2026-11-28T00:45:52.881536", "error": null}
 {"case_id": "PMC9169891_01__Cytomegalovirus", "sample_id": "PMC9169891_01::Cytomegalovirus", "status": "done", "timestamp": "2026-11-28T00:48:26.515648", "error": null}
 {"case_id": "PMC9197158_01__Cytomegalovirus", "sample_id": "PMC9197158_01::Cytomegalovirus", "status": "done", "timestamp": "2026-11-28T00:50:00.460585", "error": null}
@@ -988,7 +934,6 @@
 {"case_id": "PMC9373146_01__Cytomegalovirus", "sample_id": "PMC9373146_01::Cytomegalovirus", "status": "done", "timestamp": "2026-11-28T00:56:37.248641", "error": null}
 {"case_id": "PMC9421359_01__Cytomegalovirus", "sample_id": "PMC9421359_01::Cytomegalovirus", "status": "done", "timestamp": "2026-11-28T00:58:01.848320", "error": null}
 {"case_id": "PMC9529637_01__Cytomegalovirus", "sample_id": "PMC9529637_01::Cytomegalovirus", "status": "done", "timestamp": "2026-11-28T01:00:09.098312", "error": null}
-{"case_id": "PMC9529659_01__Cytomegalovirus", "sample_id": "PMC9529659_01::Cytomegalovirus", "status": "failed", "timestamp": "2026-11-28T01:02:45.720465", "error": "Missing required XML tags: </stitched_reasoning>"}
 {"case_id": "PMC9548583_01__Cytomegalovirus", "sample_id": "PMC9548583_01::Cytomegalovirus", "status": "done", "timestamp": "2026-11-28T01:04:09.094990", "error": null}
 {"case_id": "PMC9595025_01__Cytomegalovirus", "sample_id": "PMC9595025_01::Cytomegalovirus", "status": "done", "timestamp": "2026-11-28T01:05:48.471197", "error": null}
 {"case_id": "PMC9595572_01__Cytomegalovirus", "sample_id": "PMC9595572_01::Cytomegalovirus", "status": "done", "timestamp": "2026-11-28T01:07:26.210205", "error": null}
@@ -997,7 +942,6 @@
 {"case_id": "PMC9638093_01__Cytomegalovirus", "sample_id": "PMC9638093_01::Cytomegalovirus", "status": "done", "timestamp": "2026-11-28T01:11:49.236043", "error": null}
 {"case_id": "PMC9703518_01__Cytomegalovirus", "sample_id": "PMC9703518_01::Cytomegalovirus", "status": "done", "timestamp": "2026-11-28T01:13:38.898596", "error": null}
 {"case_id": "PMC9716585_01__Cytomegalovirus", "sample_id": "PMC9716585_01::Cytomegalovirus", "status": "done", "timestamp": "2026-11-28T01:15:03.281729", "error": null}
-{"case_id": "PMC9769073_01__Cytomegalovirus", "sample_id": "PMC9769073_01::Cytomegalovirus", "status": "failed", "timestamp": "2026-11-28T01:16:49.208402", "error": "Missing required XML tags: </stitched_reasoning>"}
 {"case_id": "PMC9909330_01__Cytomegalovirus", "sample_id": "PMC9909330_01::Cytomegalovirus", "status": "done", "timestamp": "2026-11-28T01:18:22.545569", "error": null}
 {"case_id": "PMC9946153_01__Cytomegalovirus", "sample_id": "PMC9946153_01::Cytomegalovirus", "status": "done", "timestamp": "2026-11-28T01:19:36.159775", "error": null}
 {"case_id": "PMC9989017_01__Cytomegalovirus", "sample_id": "PMC9989017_01::Cytomegalovirus", "status": "done", "timestamp": "2026-11-28T01:20:46.674957", "error": null}
@@ -1005,7 +949,6 @@
 {"case_id": "PMC10062082_01__Dengue", "sample_id": "PMC10062082_01::Dengue", "status": "done", "timestamp": "2026-11-28T01:23:45.578919", "error": null}
 {"case_id": "PMC10071914_01__Dengue", "sample_id": "PMC10071914_01::Dengue", "status": "done", "timestamp": "2026-11-28T01:25:39.427624", "error": null}
 {"case_id": "PMC10164848_01__Dengue", "sample_id": "PMC10164848_01::Dengue", "status": "done", "timestamp": "2026-11-28T01:27:20.402703", "error": null}
-{"case_id": "PMC10180802_01__Dengue", "sample_id": "PMC10180802_01::Dengue", "status": "failed", "timestamp": "2026-11-28T01:28:25.835925", "error": "Missing required XML tags: </stitched_reasoning>"}
 {"case_id": "PMC10202396_01__Dengue", "sample_id": "PMC10202396_01::Dengue", "status": "done", "timestamp": "2026-11-28T01:30:08.496285", "error": null}
 {"case_id": "PMC10225563_01__Dengue", "sample_id": "PMC10225563_01::Dengue", "status": "done", "timestamp": "2026-11-28T01:31:44.217401", "error": null}
 {"case_id": "PMC10230527_01__Dengue", "sample_id": "PMC10230527_01::Dengue", "status": "done", "timestamp": "2026-11-28T01:33:02.242838", "error": null}
@@ -1056,7 +999,6 @@
 {"case_id": "PMC3350044_01__Dengue", "sample_id": "PMC3350044_01::Dengue", "status": "done", "timestamp": "2026-11-28T02:45:51.547127", "error": null}
 {"case_id": "PMC3361784_01__Dengue", "sample_id": "PMC3361784_01::Dengue", "status": "done", "timestamp": "2026-11-28T02:47:14.830968", "error": null}
 {"case_id": "PMC3371802_01__Dengue", "sample_id": "PMC3371802_01::Dengue", "status": "done", "timestamp": "2026-11-28T02:49:09.219789", "error": null}
-{"case_id": "PMC3425248_01__Dengue", "sample_id": "PMC3425248_01::Dengue", "status": "failed", "timestamp": "2026-11-28T02:50:38.070958", "error": "Missing required XML tags: </stitched_reasoning>"}
 {"case_id": "PMC3560203_01__Dengue", "sample_id": "PMC3560203_01::Dengue", "status": "done", "timestamp": "2026-11-28T02:53:19.388350", "error": null}
 {"case_id": "PMC3568885_01__Dengue", "sample_id": "PMC3568885_01::Dengue", "status": "done", "timestamp": "2026-11-28T02:54:54.187677", "error": null}
 {"case_id": "PMC3625586_01__Dengue", "sample_id": "PMC3625586_01::Dengue", "status": "done", "timestamp": "2026-11-28T02:56:12.898542", "error": null}
@@ -1065,8 +1007,6 @@
 {"case_id": "PMC3738493_01__Dengue", "sample_id": "PMC3738493_01::Dengue", "status": "done", "timestamp": "2026-11-28T03:00:34.916389", "error": null}
 {"case_id": "PMC3738493_02__Dengue", "sample_id": "PMC3738493_02::Dengue", "status": "done", "timestamp": "2026-11-28T03:01:31.570639", "error": null}
 {"case_id": "PMC3776284_01__Dengue", "sample_id": "PMC3776284_01::Dengue", "status": "done", "timestamp": "2026-11-28T03:04:18.053378", "error": null}
-{"case_id": "PMC3800390_01__Dengue", "sample_id": "PMC3800390_01::Dengue", "status": "failed", "timestamp": "2026-11-28T03:05:46.900041", "error": "Missing required XML tags: </stitched_reasoning>"}
-{"case_id": "PMC3825978_01__Dengue", "sample_id": "PMC3825978_01::Dengue", "status": "failed", "timestamp": "2026-11-28T03:06:52.472597", "error": "Missing required XML tags: </stitched_reasoning>"}
 {"case_id": "PMC3927301_01__Dengue", "sample_id": "PMC3927301_01::Dengue", "status": "done", "timestamp": "2026-11-28T03:08:40.843452", "error": null}
 {"case_id": "PMC3931215_01__Dengue", "sample_id": "PMC3931215_01::Dengue", "status": "done", "timestamp": "2026-11-28T03:10:38.393296", "error": null}
 {"case_id": "PMC3987999_02__Dengue", "sample_id": "PMC3987999_02::Dengue", "status": "done", "timestamp": "2026-11-28T03:12:24.073560", "error": null}
@@ -1087,7 +1027,6 @@
 {"case_id": "PMC4366991_01__Dengue", "sample_id": "PMC4366991_01::Dengue", "status": "done", "timestamp": "2026-11-28T03:36:30.293711", "error": null}
 {"case_id": "PMC4421882_01__Dengue", "sample_id": "PMC4421882_01::Dengue", "status": "done", "timestamp": "2026-11-28T03:38:06.848206", "error": null}
 {"case_id": "PMC4516346_01__Dengue", "sample_id": "PMC4516346_01::Dengue", "status": "done", "timestamp": "2026-11-28T03:39:49.631233", "error": null}
-{"case_id": "PMC4662510_01__Dengue", "sample_id": "PMC4662510_01::Dengue", "status": "failed", "timestamp": "2026-11-28T03:41:18.782101", "error": "Missing required XML tags: </stitched_reasoning>"}
 {"case_id": "PMC4696720_01__Dengue", "sample_id": "PMC4696720_01::Dengue", "status": "done", "timestamp": "2026-11-28T03:42:14.656684", "error": null}
 {"case_id": "PMC4704402_01__Dengue", "sample_id": "PMC4704402_01::Dengue", "status": "done", "timestamp": "2026-11-28T03:43:44.269182", "error": null}
 {"case_id": "PMC4712770_01__Dengue", "sample_id": "PMC4712770_01::Dengue", "status": "done", "timestamp": "2026-11-28T03:44:20.377036", "error": null}
@@ -1118,7 +1057,6 @@
 {"case_id": "PMC5388347_01__Dengue", "sample_id": "PMC5388347_01::Dengue", "status": "done", "timestamp": "2026-11-28T04:23:58.964241", "error": null}
 {"case_id": "PMC5408821_01__Dengue", "sample_id": "PMC5408821_01::Dengue", "status": "done", "timestamp": "2026-11-28T04:24:57.065564", "error": null}
 {"case_id": "PMC5408821_02__Dengue", "sample_id": "PMC5408821_02::Dengue", "status": "done", "timestamp": "2026-11-28T04:25:58.833892", "error": null}
-{"case_id": "PMC5408821_03__Dengue", "sample_id": "PMC5408821_03::Dengue", "status": "failed", "timestamp": "2026-11-28T04:27:06.203837", "error": "Missing required XML tags: </stitched_reasoning>"}
 {"case_id": "PMC5436409_01__Dengue", "sample_id": "PMC5436409_01::Dengue", "status": "done", "timestamp": "2026-11-28T04:28:31.846594", "error": null}
 {"case_id": "PMC5437803_01__Dengue", "sample_id": "PMC5437803_01::Dengue", "status": "done", "timestamp": "2026-11-28T04:30:42.635191", "error": null}
 {"case_id": "PMC5467273_01__Dengue", "sample_id": "PMC5467273_01::Dengue", "status": "done", "timestamp": "2026-11-28T04:31:55.228228", "error": null}
@@ -1130,7 +1068,6 @@
 {"case_id": "PMC5629882_01__Dengue", "sample_id": "PMC5629882_01::Dengue", "status": "done", "timestamp": "2026-11-28T04:41:34.723826", "error": null}
 {"case_id": "PMC5779429_01__Dengue", "sample_id": "PMC5779429_01::Dengue", "status": "done", "timestamp": "2026-11-28T04:44:18.693596", "error": null}
 {"case_id": "PMC5820895_01__Dengue", "sample_id": "PMC5820895_01::Dengue", "status": "done", "timestamp": "2026-11-28T04:45:57.295639", "error": null}
-{"case_id": "PMC5832104_01__Dengue", "sample_id": "PMC5832104_01::Dengue", "status": "failed", "timestamp": "2026-11-28T04:47:32.185635", "error": "Missing required XML tags: </stitched_reasoning>"}
 {"case_id": "PMC5850706_01__Dengue", "sample_id": "PMC5850706_01::Dengue", "status": "done", "timestamp": "2026-11-28T04:49:43.530650", "error": null}
 {"case_id": "PMC5928731_04__Dengue", "sample_id": "PMC5928731_04::Dengue", "status": "done", "timestamp": "2026-11-28T04:50:23.205500", "error": null}
 {"case_id": "PMC5933029_01__Dengue", "sample_id": "PMC5933029_01::Dengue", "status": "done", "timestamp": "2026-11-28T04:52:26.662718", "error": null}
@@ -1146,17 +1083,14 @@
 {"case_id": "PMC6417330_01__Dengue", "sample_id": "PMC6417330_01::Dengue", "status": "done", "timestamp": "2026-11-28T05:10:37.475596", "error": null}
 {"case_id": "PMC6417330_02__Dengue", "sample_id": "PMC6417330_02::Dengue", "status": "done", "timestamp": "2026-11-28T05:11:35.522692", "error": null}
 {"case_id": "PMC6417330_03__Dengue", "sample_id": "PMC6417330_03::Dengue", "status": "done", "timestamp": "2026-11-28T05:12:49.124894", "error": null}
-{"case_id": "PMC6417330_04__Dengue", "sample_id": "PMC6417330_04::Dengue", "status": "failed", "timestamp": "2026-11-28T05:14:04.857593", "error": "Missing required XML tags: </stitched_reasoning>"}
 {"case_id": "PMC6587139_01__Dengue", "sample_id": "PMC6587139_01::Dengue", "status": "done", "timestamp": "2026-11-28T05:15:32.123360", "error": null}
 {"case_id": "PMC6721507_01__Dengue", "sample_id": "PMC6721507_01::Dengue", "status": "done", "timestamp": "2026-11-28T05:17:18.235365", "error": null}
-{"case_id": "PMC6739700_01__Dengue", "sample_id": "PMC6739700_01::Dengue", "status": "failed", "timestamp": "2026-11-28T05:18:44.678690", "error": "Missing required XML tags: </stitched_reasoning>"}
 {"case_id": "PMC6884723_01__Dengue", "sample_id": "PMC6884723_01::Dengue", "status": "done", "timestamp": "2026-11-28T05:20:32.064652", "error": null}
 {"case_id": "PMC6884810_01__Dengue", "sample_id": "PMC6884810_01::Dengue", "status": "done", "timestamp": "2026-11-28T05:21:46.986483", "error": null}
 {"case_id": "PMC6942725_02__Dengue", "sample_id": "PMC6942725_02::Dengue", "status": "done", "timestamp": "2026-11-28T05:23:43.050033", "error": null}
 {"case_id": "PMC7020867_01__Dengue", "sample_id": "PMC7020867_01::Dengue", "status": "done", "timestamp": "2026-11-28T05:25:07.823758", "error": null}
 {"case_id": "PMC7081463_01__Dengue", "sample_id": "PMC7081463_01::Dengue", "status": "done", "timestamp": "2026-11-28T05:26:44.059963", "error": null}
 {"case_id": "PMC7092381_01__Dengue", "sample_id": "PMC7092381_01::Dengue", "status": "done", "timestamp": "2026-11-28T05:28:32.998801", "error": null}
-{"case_id": "PMC7098350_01__Dengue", "sample_id": "PMC7098350_01::Dengue", "status": "failed", "timestamp": "2026-11-28T05:30:09.982602", "error": "Missing required XML tags: </stitched_reasoning>"}
 {"case_id": "PMC7204150_01__Dengue", "sample_id": "PMC7204150_01::Dengue", "status": "done", "timestamp": "2026-11-28T05:31:51.143568", "error": null}
 {"case_id": "PMC7226562_01__Dengue", "sample_id": "PMC7226562_01::Dengue", "status": "done", "timestamp": "2026-11-28T05:33:29.682720", "error": null}
 {"case_id": "PMC7233889_01__Dengue", "sample_id": "PMC7233889_01::Dengue", "status": "done", "timestamp": "2026-11-28T05:35:09.736278", "error": null}
@@ -1184,7 +1118,6 @@
 {"case_id": "PMC9341351_01__Dengue", "sample_id": "PMC9341351_01::Dengue", "status": "done", "timestamp": "2026-11-28T06:11:12.710084", "error": null}
 {"case_id": "PMC9373146_01__Dengue", "sample_id": "PMC9373146_01::Dengue", "status": "done", "timestamp": "2026-11-28T06:14:24.621037", "error": null}
 {"case_id": "PMC9386617_01__Dengue", "sample_id": "PMC9386617_01::Dengue", "status": "done", "timestamp": "2026-11-28T06:16:15.261861", "error": null}
-{"case_id": "PMC9396110_01__Dengue", "sample_id": "PMC9396110_01::Dengue", "status": "failed", "timestamp": "2026-11-28T06:17:49.625974", "error": "Missing required XML tags: </stitched_reasoning>"}
 {"case_id": "PMC9499727_01__Dengue", "sample_id": "PMC9499727_01::Dengue", "status": "done", "timestamp": "2026-11-28T06:19:39.004483", "error": null}
 {"case_id": "PMC9561126_01__Dengue", "sample_id": "PMC9561126_01::Dengue", "status": "done", "timestamp": "2026-11-28T06:21:47.391090", "error": null}
 {"case_id": "PMC9577390_01__Dengue", "sample_id": "PMC9577390_01::Dengue", "status": "done", "timestamp": "2026-11-28T06:23:37.419818", "error": null}
@@ -1200,7 +1133,6 @@
 {"case_id": "PMC9894286_01__Dengue", "sample_id": "PMC9894286_01::Dengue", "status": "done", "timestamp": "2026-11-28T06:42:16.441619", "error": null}
 {"case_id": "PMC9897698_01__Dengue", "sample_id": "PMC9897698_01::Dengue", "status": "done", "timestamp": "2026-11-28T06:43:06.707395", "error": null}
 {"case_id": "PMC9957551_01__Dengue", "sample_id": "PMC9957551_01::Dengue", "status": "done", "timestamp": "2026-11-28T06:44:22.525453", "error": null}
-{"case_id": "PMC9972053_01__Dengue", "sample_id": "PMC9972053_01::Dengue", "status": "failed", "timestamp": "2026-11-28T06:45:49.945549", "error": "Missing required XML tags: </stitched_reasoning>"}
 {"case_id": "PMC4662510_01__Ebola_Filovirus", "sample_id": "PMC4662510_01::Ebola_Filovirus", "status": "done", "timestamp": "2026-11-28T06:47:05.625635", "error": null}
 {"case_id": "PMC4695514_01__Ebola_Filovirus", "sample_id": "PMC4695514_01::Ebola_Filovirus", "status": "done", "timestamp": "2026-11-28T06:47:45.995878", "error": null}
 {"case_id": "PMC4696703_01__Ebola_Filovirus", "sample_id": "PMC4696703_01::Ebola_Filovirus", "status": "done", "timestamp": "2026-11-28T06:49:29.234042", "error": null}
@@ -1221,7 +1153,6 @@
 {"case_id": "PMC10883176_01__Echinococcosis", "sample_id": "PMC10883176_01::Echinococcosis", "status": "done", "timestamp": "2026-11-28T07:11:48.719633", "error": null}
 {"case_id": "PMC10883445_01__Echinococcosis", "sample_id": "PMC10883445_01::Echinococcosis", "status": "done", "timestamp": "2026-11-28T07:13:01.424889", "error": null}
 {"case_id": "PMC10883861_01__Echinococcosis", "sample_id": "PMC10883861_01::Echinococcosis", "status": "done", "timestamp": "2026-11-28T07:14:08.385458", "error": null}
-{"case_id": "PMC10908293_01__Echinococcosis", "sample_id": "PMC10908293_01::Echinococcosis", "status": "failed", "timestamp": "2026-11-28T07:15:38.878362", "error": "Missing required XML tags: </stitched_reasoning>"}
 {"case_id": "PMC10927241_01__Echinococcosis", "sample_id": "PMC10927241_01::Echinococcosis", "status": "done", "timestamp": "2026-11-28T07:18:27.933740", "error": null}
 {"case_id": "PMC11001558_01__Echinococcosis", "sample_id": "PMC11001558_01::Echinococcosis", "status": "done", "timestamp": "2026-11-28T07:19:53.099070", "error": null}
 {"case_id": "PMC11021106_01__Echinococcosis", "sample_id": "PMC11021106_01::Echinococcosis", "status": "done", "timestamp": "2026-11-28T07:20:53.906374", "error": null}
@@ -1242,14 +1173,12 @@
 {"case_id": "PMC11804267_01__Echinococcosis", "sample_id": "PMC11804267_01::Echinococcosis", "status": "done", "timestamp": "2026-11-28T07:44:25.674322", "error": null}
 {"case_id": "PMC12313717_01__Echinococcosis", "sample_id": "PMC12313717_01::Echinococcosis", "status": "done", "timestamp": "2026-11-28T07:46:16.594339", "error": null}
 {"case_id": "PMC12382973_01__Echinococcosis", "sample_id": "PMC12382973_01::Echinococcosis", "status": "done", "timestamp": "2026-11-28T07:47:51.128507", "error": null}
-{"case_id": "PMC12494480_01__Echinococcosis", "sample_id": "PMC12494480_01::Echinococcosis", "status": "failed", "timestamp": "2026-11-28T07:49:11.074705", "error": "Missing required XML tags: </stitched_reasoning>"}
 {"case_id": "PMC12508594_01__Echinococcosis", "sample_id": "PMC12508594_01::Echinococcosis", "status": "done", "timestamp": "2026-11-28T07:50:40.025886", "error": null}
 {"case_id": "PMC12557595_01__Echinococcosis", "sample_id": "PMC12557595_01::Echinococcosis", "status": "done", "timestamp": "2026-11-28T07:51:59.869730", "error": null}
 {"case_id": "PMC12721751_01__Echinococcosis", "sample_id": "PMC12721751_01::Echinococcosis", "status": "done", "timestamp": "2026-11-28T07:53:03.155621", "error": null}
 {"case_id": "PMC13002798_01__Echinococcosis", "sample_id": "PMC13002798_01::Echinococcosis", "status": "done", "timestamp": "2026-11-28T07:54:53.420016", "error": null}
 {"case_id": "PMC13006360_02__Echinococcosis", "sample_id": "PMC13006360_02::Echinococcosis", "status": "done", "timestamp": "2026-11-28T07:56:04.058849", "error": null}
 {"case_id": "PMC2248592_01__Echinococcosis", "sample_id": "PMC2248592_01::Echinococcosis", "status": "done", "timestamp": "2026-11-28T07:57:26.159886", "error": null}
-{"case_id": "PMC2259372_01__Echinococcosis", "sample_id": "PMC2259372_01::Echinococcosis", "status": "failed", "timestamp": "2026-11-28T07:58:56.801528", "error": "Missing required XML tags: </stitched_reasoning>"}
 {"case_id": "PMC2526177_01__Echinococcosis", "sample_id": "PMC2526177_01::Echinococcosis", "status": "done", "timestamp": "2026-11-28T08:00:08.679591", "error": null}
 {"case_id": "PMC2640405_01__Echinococcosis", "sample_id": "PMC2640405_01::Echinococcosis", "status": "done", "timestamp": "2026-11-28T08:01:31.958921", "error": null}
 {"case_id": "PMC2640406_03__Echinococcosis", "sample_id": "PMC2640406_03::Echinococcosis", "status": "done", "timestamp": "2026-11-28T08:02:20.200308", "error": null}
@@ -1281,7 +1210,6 @@
 {"case_id": "PMC3814107_02__Echinococcosis", "sample_id": "PMC3814107_02::Echinococcosis", "status": "done", "timestamp": "2026-11-28T08:36:05.884808", "error": null}
 {"case_id": "PMC3959327_01__Echinococcosis", "sample_id": "PMC3959327_01::Echinococcosis", "status": "done", "timestamp": "2026-11-28T08:37:24.809245", "error": null}
 {"case_id": "PMC3964667_01__Echinococcosis", "sample_id": "PMC3964667_01::Echinococcosis", "status": "done", "timestamp": "2026-11-28T08:38:20.108570", "error": null}
-{"case_id": "PMC4131088_01__Echinococcosis", "sample_id": "PMC4131088_01::Echinococcosis", "status": "failed", "timestamp": "2026-11-28T08:39:55.729628", "error": "Missing required XML tags: </stitched_reasoning>"}
 {"case_id": "PMC4153210_01__Echinococcosis", "sample_id": "PMC4153210_01::Echinococcosis", "status": "done", "timestamp": "2026-11-28T08:41:14.725360", "error": null}
 {"case_id": "PMC4160901_01__Echinococcosis", "sample_id": "PMC4160901_01::Echinococcosis", "status": "done", "timestamp": "2026-11-28T08:42:40.844648", "error": null}
 {"case_id": "PMC4218647_01__Echinococcosis", "sample_id": "PMC4218647_01::Echinococcosis", "status": "done", "timestamp": "2026-11-28T08:43:39.248999", "error": null}
@@ -1353,7 +1281,6 @@
 {"case_id": "PMC7881412_01__Echinococcosis", "sample_id": "PMC7881412_01::Echinococcosis", "status": "done", "timestamp": "2026-11-28T10:25:03.553239", "error": null}
 {"case_id": "PMC8182210_01__Echinococcosis", "sample_id": "PMC8182210_01::Echinococcosis", "status": "done", "timestamp": "2026-11-28T10:26:23.838684", "error": null}
 {"case_id": "PMC8203059_01__Echinococcosis", "sample_id": "PMC8203059_01::Echinococcosis", "status": "done", "timestamp": "2026-11-28T10:27:23.432346", "error": null}
-{"case_id": "PMC8213113_01__Echinococcosis", "sample_id": "PMC8213113_01::Echinococcosis", "status": "failed", "timestamp": "2026-11-28T10:28:44.599774", "error": "Missing required XML tags: </stitched_reasoning>"}
 {"case_id": "PMC8249124_01__Echinococcosis", "sample_id": "PMC8249124_01::Echinococcosis", "status": "done", "timestamp": "2026-11-28T10:29:56.084780", "error": null}
 {"case_id": "PMC8279858_01__Echinococcosis", "sample_id": "PMC8279858_01::Echinococcosis", "status": "done", "timestamp": "2026-11-28T10:31:08.366092", "error": null}
 {"case_id": "PMC8299116_01__Echinococcosis", "sample_id": "PMC8299116_01::Echinococcosis", "status": "done", "timestamp": "2026-11-28T10:32:49.534877", "error": null}
@@ -1364,19 +1291,15 @@
 {"case_id": "PMC8571180_01__Echinococcosis", "sample_id": "PMC8571180_01::Echinococcosis", "status": "done", "timestamp": "2026-11-28T10:41:55.484530", "error": null}
 {"case_id": "PMC8590589_02__Echinococcosis", "sample_id": "PMC8590589_02::Echinococcosis", "status": "done", "timestamp": "2026-11-28T10:43:23.320401", "error": null}
 {"case_id": "PMC8661284_01__Echinococcosis", "sample_id": "PMC8661284_01::Echinococcosis", "status": "done", "timestamp": "2026-11-28T10:44:53.807881", "error": null}
-{"case_id": "PMC8674714_01__Echinococcosis", "sample_id": "PMC8674714_01::Echinococcosis", "status": "failed", "timestamp": "2026-11-28T10:46:17.776326", "error": "Missing required XML tags: </stitched_reasoning>"}
 {"case_id": "PMC8718317_01__Echinococcosis", "sample_id": "PMC8718317_01::Echinococcosis", "status": "done", "timestamp": "2026-11-28T10:47:42.701551", "error": null}
 {"case_id": "PMC8847199_01__Echinococcosis", "sample_id": "PMC8847199_01::Echinococcosis", "status": "done", "timestamp": "2026-11-28T10:49:30.000457", "error": null}
-{"case_id": "PMC9164910_01__Echinococcosis", "sample_id": "PMC9164910_01::Echinococcosis", "status": "failed", "timestamp": "2026-11-28T10:51:17.383668", "error": "Missing required XML tags: </stitched_reasoning>"}
 {"case_id": "PMC9206177_02__Echinococcosis", "sample_id": "PMC9206177_02::Echinococcosis", "status": "done", "timestamp": "2026-11-28T10:52:38.140803", "error": null}
 {"case_id": "PMC9252842_01__Echinococcosis", "sample_id": "PMC9252842_01::Echinococcosis", "status": "done", "timestamp": "2026-11-28T10:54:53.510486", "error": null}
-{"case_id": "PMC9375718_01__Echinococcosis", "sample_id": "PMC9375718_01::Echinococcosis", "status": "failed", "timestamp": "2026-11-28T10:56:22.355189", "error": "Missing required XML tags: </stitched_reasoning>"}
 {"case_id": "PMC9469688_01__Echinococcosis", "sample_id": "PMC9469688_01::Echinococcosis", "status": "done", "timestamp": "2026-11-28T10:58:38.300654", "error": null}
 {"case_id": "PMC9482249_02__Echinococcosis", "sample_id": "PMC9482249_02::Echinococcosis", "status": "done", "timestamp": "2026-11-28T11:00:14.912759", "error": null}
 {"case_id": "PMC9500339_01__Echinococcosis", "sample_id": "PMC9500339_01::Echinococcosis", "status": "done", "timestamp": "2026-11-28T11:02:06.688531", "error": null}
 {"case_id": "PMC9519849_01__Echinococcosis", "sample_id": "PMC9519849_01::Echinococcosis", "status": "done", "timestamp": "2026-11-28T11:03:40.933136", "error": null}
 {"case_id": "PMC9556986_01__Echinococcosis", "sample_id": "PMC9556986_01::Echinococcosis", "status": "done", "timestamp": "2026-11-28T11:04:58.674892", "error": null}
-{"case_id": "PMC9650497_01__Echinococcosis", "sample_id": "PMC9650497_01::Echinococcosis", "status": "failed", "timestamp": "2026-11-28T11:07:07.859772", "error": "Missing required XML tags: </stitched_reasoning>"}
 {"case_id": "PMC9795171_01__Echinococcosis", "sample_id": "PMC9795171_01::Echinococcosis", "status": "done", "timestamp": "2026-11-28T11:09:17.822049", "error": null}
 {"case_id": "PMC9871778_02__Echinococcosis", "sample_id": "PMC9871778_02::Echinococcosis", "status": "done", "timestamp": "2026-11-28T11:10:57.274491", "error": null}
 {"case_id": "PMC9973390_01__Echinococcosis", "sample_id": "PMC9973390_01::Echinococcosis", "status": "done", "timestamp": "2026-11-28T11:12:20.744809", "error": null}
@@ -1388,7 +1311,6 @@
 {"case_id": "PMC10203351_01__HIV_AIDS", "sample_id": "PMC10203351_01::HIV_AIDS", "status": "done", "timestamp": "2026-11-28T11:21:25.287293", "error": null}
 {"case_id": "PMC10244715_01__HIV_AIDS", "sample_id": "PMC10244715_01::HIV_AIDS", "status": "done", "timestamp": "2026-11-28T11:23:12.118299", "error": null}
 {"case_id": "PMC10244928_01__HIV_AIDS", "sample_id": "PMC10244928_01::HIV_AIDS", "status": "done", "timestamp": "2026-11-28T11:24:53.587037", "error": null}
-{"case_id": "PMC10321783_01__HIV_AIDS", "sample_id": "PMC10321783_01::HIV_AIDS", "status": "failed", "timestamp": "2026-11-28T11:26:14.528866", "error": "Missing required XML tags: </stitched_reasoning>"}
 {"case_id": "PMC10360453_01__HIV_AIDS", "sample_id": "PMC10360453_01::HIV_AIDS", "status": "done", "timestamp": "2026-11-28T11:27:58.299765", "error": null}
 {"case_id": "PMC10390344_01__HIV_AIDS", "sample_id": "PMC10390344_01::HIV_AIDS", "status": "done", "timestamp": "2026-11-28T11:29:55.334926", "error": null}
 {"case_id": "PMC10423897_01__HIV_AIDS", "sample_id": "PMC10423897_01::HIV_AIDS", "status": "done", "timestamp": "2026-11-28T11:31:08.868161", "error": null}
@@ -1418,11 +1340,8 @@
 {"case_id": "PMC11771136_01__HIV_AIDS", "sample_id": "PMC11771136_01::HIV_AIDS", "status": "done", "timestamp": "2026-11-28T12:09:47.811485", "error": null}
 {"case_id": "PMC11787046_01__HIV_AIDS", "sample_id": "PMC11787046_01::HIV_AIDS", "status": "done", "timestamp": "2026-11-28T12:11:31.508513", "error": null}
 {"case_id": "PMC11798677_01__HIV_AIDS", "sample_id": "PMC11798677_01::HIV_AIDS", "status": "done", "timestamp": "2026-11-28T12:13:14.197038", "error": null}
-{"case_id": "DUMMY_CASE_01__Aspergillosis", "sample_id": "DUMMY_CASE_01::Aspergillosis", "status": "dry_run", "timestamp": "2026-11-28T14:31:51.344248", "error": null}
-{"case_id": "DUMMY_CASE_02__COVID-19", "sample_id": "DUMMY_CASE_02::COVID-19", "status": "dry_run", "timestamp": "2026-11-28T14:31:51.344444", "error": null}
 {"case_id": "PMC10329271_01__Aspergillosis", "sample_id": "PMC10329271_01::Aspergillosis", "status": "done", "timestamp": "2026-11-28T14:18:17.304782", "error": null}
 {"case_id": "PMC10413186_01__Aspergillosis", "sample_id": "PMC10413186_01::Aspergillosis", "status": "done", "timestamp": "2026-11-28T14:18:20.367166", "error": null}
-{"case_id": "PMC10771727_01__Aspergillosis", "sample_id": "PMC10771727_01::Aspergillosis", "status": "failed", "timestamp": "2026-11-28T14:18:22.815159", "error": "Missing required XML tags: </stitched_reasoning>"}
 {"case_id": "PMC3964174_01__Aspergillosis", "sample_id": "PMC3964174_01::Aspergillosis", "status": "done", "timestamp": "2026-11-28T14:18:25.450807", "error": null}
 {"case_id": "PMC5225690_01__Aspergillosis", "sample_id": "PMC5225690_01::Aspergillosis", "status": "done", "timestamp": "2026-11-28T14:18:27.870133", "error": null}
 {"case_id": "PMC5244732_01__Aspergillosis", "sample_id": "PMC5244732_01::Aspergillosis", "status": "done", "timestamp": "2026-11-28T14:18:30.604241", "error": null}
@@ -1434,12 +1353,10 @@
 {"case_id": "PMC8052165_01__Aspergillosis", "sample_id": "PMC8052165_01::Aspergillosis", "status": "done", "timestamp": "2026-11-28T14:18:45.557300", "error": null}
 {"case_id": "PMC9199385_01__Aspergillosis", "sample_id": "PMC9199385_01::Aspergillosis", "status": "done", "timestamp": "2026-11-28T14:18:47.340132", "error": null}
 {"case_id": "PMC10151147_01__Brucellosis", "sample_id": "PMC10151147_01::Brucellosis", "status": "done", "timestamp": "2026-11-28T14:18:50.398484", "error": null}
-{"case_id": "PMC3617540_01__Brucellosis", "sample_id": "PMC3617540_01::Brucellosis", "status": "failed", "timestamp": "2026-11-28T14:18:52.802691", "error": "Missing required XML tags: </stitched_reasoning>"}
 {"case_id": "PMC3884711_01__Brucellosis", "sample_id": "PMC3884711_01::Brucellosis", "status": "done", "timestamp": "2026-11-28T14:18:54.577229", "error": null}
 {"case_id": "PMC6533445_01__Brucellosis", "sample_id": "PMC6533445_01::Brucellosis", "status": "done", "timestamp": "2026-11-28T14:18:56.573783", "error": null}
 {"case_id": "PMC7680238_01__Brucellosis", "sample_id": "PMC7680238_01::Brucellosis", "status": "done", "timestamp": "2026-11-28T14:18:59.790461", "error": null}
 {"case_id": "PMC8486024_03__Brucellosis", "sample_id": "PMC8486024_03::Brucellosis", "status": "done", "timestamp": "2026-11-28T14:19:01.549512", "error": null}
-{"case_id": "PMC8688766_02__Brucellosis", "sample_id": "PMC8688766_02::Brucellosis", "status": "failed", "timestamp": "2026-11-28T14:19:03.645301", "error": "Missing required XML tags: </stitched_reasoning>"}
 {"case_id": "PMC9553233_02__Brucellosis", "sample_id": "PMC9553233_02::Brucellosis", "status": "done", "timestamp": "2026-11-28T14:19:05.896062", "error": null}
 {"case_id": "PMC9813502_01__Brucellosis", "sample_id": "PMC9813502_01::Brucellosis", "status": "done", "timestamp": "2026-11-28T14:19:07.082938", "error": null}
 {"case_id": "PMC10012167_01__COVID-19", "sample_id": "PMC10012167_01::COVID-19", "status": "done", "timestamp": "2026-11-28T14:19:09.180703", "error": null}
@@ -1449,7 +1366,6 @@
 {"case_id": "PMC8013978_01__COVID-19", "sample_id": "PMC8013978_01::COVID-19", "status": "done", "timestamp": "2026-11-28T14:19:15.599077", "error": null}
 {"case_id": "PMC8421329_01__COVID-19", "sample_id": "PMC8421329_01::COVID-19", "status": "done", "timestamp": "2026-11-28T14:19:18.476881", "error": null}
 {"case_id": "PMC8551766_01__COVID-19", "sample_id": "PMC8551766_01::COVID-19", "status": "done", "timestamp": "2026-11-28T14:19:20.505019", "error": null}
-{"case_id": "PMC8665776_02__COVID-19", "sample_id": "PMC8665776_02::COVID-19", "status": "failed", "timestamp": "2026-11-28T14:19:22.828787", "error": "Missing required XML tags: </stitched_reasoning>"}
 {"case_id": "PMC8818743_01__COVID-19", "sample_id": "PMC8818743_01::COVID-19", "status": "done", "timestamp": "2026-11-28T14:19:27.996142", "error": null}
 {"case_id": "PMC9126225_01__COVID-19", "sample_id": "PMC9126225_01::COVID-19", "status": "done", "timestamp": "2026-11-28T14:19:30.380582", "error": null}
 {"case_id": "PMC10318169_01__Cryptococcosis", "sample_id": "PMC10318169_01::Cryptococcosis", "status": "done", "timestamp": "2026-11-28T14:19:32.523512", "error": null}
@@ -1461,9 +1377,7 @@
 {"case_id": "PMC9834699_01__Cryptococcosis", "sample_id": "PMC9834699_01::Cryptococcosis", "status": "done", "timestamp": "2026-11-28T14:19:47.800974", "error": null}
 {"case_id": "PMC9837467_01__Cryptococcosis", "sample_id": "PMC9837467_01::Cryptococcosis", "status": "done", "timestamp": "2026-11-28T14:19:49.595676", "error": null}
 {"case_id": "PMC10034270_01__Cytomegalovirus", "sample_id": "PMC10034270_01::Cytomegalovirus", "status": "done", "timestamp": "2026-11-28T14:19:51.642535", "error": null}
-{"case_id": "PMC10239645_01__Cytomegalovirus", "sample_id": "PMC10239645_01::Cytomegalovirus", "status": "failed", "timestamp": "2026-11-28T14:19:54.107920", "error": "Missing required XML tags: </stitched_reasoning>"}
 {"case_id": "PMC10604644_01__Cytomegalovirus", "sample_id": "PMC10604644_01::Cytomegalovirus", "status": "done", "timestamp": "2026-11-28T14:19:56.228640", "error": null}
-{"case_id": "PMC12758035_01__Cytomegalovirus", "sample_id": "PMC12758035_01::Cytomegalovirus", "status": "failed", "timestamp": "2026-11-28T14:19:58.054758", "error": "Missing required XML tags: </stitched_reasoning>"}
 {"case_id": "PMC4753742_02__Cytomegalovirus", "sample_id": "PMC4753742_02::Cytomegalovirus", "status": "done", "timestamp": "2026-11-28T14:20:00.646661", "error": null}
 {"case_id": "PMC6174648_01__Cytomegalovirus", "sample_id": "PMC6174648_01::Cytomegalovirus", "status": "done", "timestamp": "2026-11-28T14:20:03.470950", "error": null}
 {"case_id": "PMC6433936_01__Cytomegalovirus", "sample_id": "PMC6433936_01::Cytomegalovirus", "status": "done", "timestamp": "2026-11-28T14:20:06.044852", "error": null}
@@ -1485,13 +1399,11 @@
 {"case_id": "PMC6739700_01__Dengue", "sample_id": "PMC6739700_01::Dengue", "status": "done", "timestamp": "2026-11-28T14:20:44.749438", "error": null}
 {"case_id": "PMC7098350_01__Dengue", "sample_id": "PMC7098350_01::Dengue", "status": "done", "timestamp": "2026-11-28T14:20:47.385762", "error": null}
 {"case_id": "PMC9396110_01__Dengue", "sample_id": "PMC9396110_01::Dengue", "status": "done", "timestamp": "2026-11-28T14:20:49.863266", "error": null}
-{"case_id": "PMC9972053_01__Dengue", "sample_id": "PMC9972053_01::Dengue", "status": "failed", "timestamp": "2026-11-28T14:20:52.114441", "error": "Missing required XML tags: </stitched_reasoning>"}
 {"case_id": "PMC10908293_01__Echinococcosis", "sample_id": "PMC10908293_01::Echinococcosis", "status": "done", "timestamp": "2026-11-28T14:20:55.058537", "error": null}
 {"case_id": "PMC12494480_01__Echinococcosis", "sample_id": "PMC12494480_01::Echinococcosis", "status": "done", "timestamp": "2026-11-28T14:20:57.160619", "error": null}
 {"case_id": "PMC2259372_01__Echinococcosis", "sample_id": "PMC2259372_01::Echinococcosis", "status": "done", "timestamp": "2026-11-28T14:20:59.628689", "error": null}
 {"case_id": "PMC4131088_01__Echinococcosis", "sample_id": "PMC4131088_01::Echinococcosis", "status": "done", "timestamp": "2026-11-28T14:21:01.884620", "error": null}
 {"case_id": "PMC8213113_01__Echinococcosis", "sample_id": "PMC8213113_01::Echinococcosis", "status": "done", "timestamp": "2026-11-28T14:21:04.344740", "error": null}
-{"case_id": "PMC8674714_01__Echinococcosis", "sample_id": "PMC8674714_01::Echinococcosis", "status": "failed", "timestamp": "2026-11-28T14:21:06.064263", "error": "Missing required XML tags: </stitched_reasoning>"}
 {"case_id": "PMC9164910_01__Echinococcosis", "sample_id": "PMC9164910_01::Echinococcosis", "status": "done", "timestamp": "2026-11-28T14:21:08.338613", "error": null}
 {"case_id": "PMC9375718_01__Echinococcosis", "sample_id": "PMC9375718_01::Echinococcosis", "status": "done", "timestamp": "2026-11-28T14:21:10.904098", "error": null}
 {"case_id": "PMC9650497_01__Echinococcosis", "sample_id": "PMC9650497_01::Echinococcosis", "status": "done", "timestamp": "2026-11-28T14:21:14.589237", "error": null}
@@ -1507,7 +1419,6 @@
 {"case_id": "PMC12916020_01__HIV_AIDS", "sample_id": "PMC12916020_01::HIV_AIDS", "status": "done", "timestamp": "2026-11-28T14:21:40.194410", "error": null}
 {"case_id": "PMC12962722_01__HIV_AIDS", "sample_id": "PMC12962722_01::HIV_AIDS", "status": "done", "timestamp": "2026-11-28T14:21:47.056822", "error": null}
 {"case_id": "PMC13096707_01__HIV_AIDS", "sample_id": "PMC13096707_01::HIV_AIDS", "status": "done", "timestamp": "2026-11-28T14:21:50.176653", "error": null}
-{"case_id": "PMC2649913_01__HIV_AIDS", "sample_id": "PMC2649913_01::HIV_AIDS", "status": "failed", "timestamp": "2026-11-28T14:21:52.199005", "error": "Missing required XML tags: </stitched_reasoning>"}
 {"case_id": "PMC2730323_01__HIV_AIDS", "sample_id": "PMC2730323_01::HIV_AIDS", "status": "done", "timestamp": "2026-11-28T14:21:55.045004", "error": null}
 {"case_id": "PMC2799960_01__HIV_AIDS", "sample_id": "PMC2799960_01::HIV_AIDS", "status": "done", "timestamp": "2026-11-28T14:21:57.817972", "error": null}
 {"case_id": "PMC2836274_01__HIV_AIDS", "sample_id": "PMC2836274_01::HIV_AIDS", "status": "done", "timestamp": "2026-11-28T14:21:59.899522", "error": null}
@@ -1549,7 +1460,6 @@
 {"case_id": "PMC4418386_01__HIV_AIDS", "sample_id": "PMC4418386_01::HIV_AIDS", "status": "done", "timestamp": "2026-11-28T14:23:24.789205", "error": null}
 {"case_id": "PMC4430640_01__HIV_AIDS", "sample_id": "PMC4430640_01::HIV_AIDS", "status": "done", "timestamp": "2026-11-28T14:23:26.373793", "error": null}
 {"case_id": "PMC4531542_01__HIV_AIDS", "sample_id": "PMC4531542_01::HIV_AIDS", "status": "done", "timestamp": "2026-11-28T14:23:28.464244", "error": null}
-{"case_id": "PMC4555913_01__HIV_AIDS", "sample_id": "PMC4555913_01::HIV_AIDS", "status": "failed", "timestamp": "2026-11-28T14:23:30.525213", "error": "Missing required XML tags: </stitched_reasoning>"}
 {"case_id": "PMC4628689_01__HIV_AIDS", "sample_id": "PMC4628689_01::HIV_AIDS", "status": "done", "timestamp": "2026-11-28T14:23:32.470659", "error": null}
 {"case_id": "PMC4654435_01__HIV_AIDS", "sample_id": "PMC4654435_01::HIV_AIDS", "status": "done", "timestamp": "2026-11-28T14:23:34.469331", "error": null}
 {"case_id": "PMC4677581_01__HIV_AIDS", "sample_id": "PMC4677581_01::HIV_AIDS", "status": "done", "timestamp": "2026-11-28T14:23:36.543963", "error": null}
@@ -1572,7 +1482,6 @@
 {"case_id": "PMC5209553_01__HIV_AIDS", "sample_id": "PMC5209553_01::HIV_AIDS", "status": "done", "timestamp": "2026-11-28T14:24:14.441731", "error": null}
 {"case_id": "PMC5292830_01__HIV_AIDS", "sample_id": "PMC5292830_01::HIV_AIDS", "status": "done", "timestamp": "2026-11-28T14:24:15.910904", "error": null}
 {"case_id": "PMC5346920_01__HIV_AIDS", "sample_id": "PMC5346920_01::HIV_AIDS", "status": "done", "timestamp": "2026-11-28T14:24:17.849923", "error": null}
-{"case_id": "PMC5382901_01__HIV_AIDS", "sample_id": "PMC5382901_01::HIV_AIDS", "status": "failed", "timestamp": "2026-11-28T14:24:19.681729", "error": "Missing required XML tags: </stitched_reasoning>"}
 {"case_id": "PMC5463670_01__HIV_AIDS", "sample_id": "PMC5463670_01::HIV_AIDS", "status": "done", "timestamp": "2026-11-28T14:24:22.248732", "error": null}
 {"case_id": "PMC5465799_01__HIV_AIDS", "sample_id": "PMC5465799_01::HIV_AIDS", "status": "done", "timestamp": "2026-11-28T14:24:24.054297", "error": null}
 {"case_id": "PMC5477132_01__HIV_AIDS", "sample_id": "PMC5477132_01::HIV_AIDS", "status": "done", "timestamp": "2026-11-28T14:24:26.306265", "error": null}
@@ -1598,7 +1507,6 @@
 {"case_id": "PMC6542492_01__HIV_AIDS", "sample_id": "PMC6542492_01::HIV_AIDS", "status": "done", "timestamp": "2026-11-28T14:25:15.851582", "error": null}
 {"case_id": "PMC6547174_01__HIV_AIDS", "sample_id": "PMC6547174_01::HIV_AIDS", "status": "done", "timestamp": "2026-11-28T14:25:18.312250", "error": null}
 {"case_id": "PMC6556212_01__HIV_AIDS", "sample_id": "PMC6556212_01::HIV_AIDS", "status": "done", "timestamp": "2026-11-28T14:25:21.421314", "error": null}
-{"case_id": "PMC6590528_01__HIV_AIDS", "sample_id": "PMC6590528_01::HIV_AIDS", "status": "failed", "timestamp": "2026-11-28T14:25:23.636092", "error": "Missing required XML tags: </stitched_reasoning>"}
 {"case_id": "PMC6670215_01__HIV_AIDS", "sample_id": "PMC6670215_01::HIV_AIDS", "status": "done", "timestamp": "2026-11-28T14:25:24.975908", "error": null}
 {"case_id": "PMC6702861_01__HIV_AIDS", "sample_id": "PMC6702861_01::HIV_AIDS", "status": "done", "timestamp": "2026-11-28T14:25:27.438540", "error": null}
 {"case_id": "PMC6739527_01__HIV_AIDS", "sample_id": "PMC6739527_01::HIV_AIDS", "status": "done", "timestamp": "2026-11-28T14:25:30.313387", "error": null}
@@ -1616,7 +1524,6 @@
 {"case_id": "PMC7339070_01__HIV_AIDS", "sample_id": "PMC7339070_01::HIV_AIDS", "status": "done", "timestamp": "2026-11-28T14:25:56.911540", "error": null}
 {"case_id": "PMC7340235_01__HIV_AIDS", "sample_id": "PMC7340235_01::HIV_AIDS", "status": "done", "timestamp": "2026-11-28T14:25:59.885149", "error": null}
 {"case_id": "PMC7398877_01__HIV_AIDS", "sample_id": "PMC7398877_01::HIV_AIDS", "status": "done", "timestamp": "2026-11-28T14:26:03.016125", "error": null}
-{"case_id": "PMC7479423_01__HIV_AIDS", "sample_id": "PMC7479423_01::HIV_AIDS", "status": "failed", "timestamp": "2026-11-28T14:26:04.963669", "error": "Missing required XML tags: </stitched_reasoning>"}
 {"case_id": "PMC7529156_01__HIV_AIDS", "sample_id": "PMC7529156_01::HIV_AIDS", "status": "done", "timestamp": "2026-11-28T14:26:07.615439", "error": null}
 {"case_id": "PMC7529180_01__HIV_AIDS", "sample_id": "PMC7529180_01::HIV_AIDS", "status": "done", "timestamp": "2026-11-28T14:26:10.050076", "error": null}
 {"case_id": "PMC7530503_02__HIV_AIDS", "sample_id": "PMC7530503_02::HIV_AIDS", "status": "done", "timestamp": "2026-11-28T14:26:13.051255", "error": null}
@@ -1635,7 +1542,6 @@
 {"case_id": "PMC8275113_01__HIV_AIDS", "sample_id": "PMC8275113_01::HIV_AIDS", "status": "done", "timestamp": "2026-11-28T14:26:45.001992", "error": null}
 {"case_id": "PMC8363969_01__HIV_AIDS", "sample_id": "PMC8363969_01::HIV_AIDS", "status": "done", "timestamp": "2026-11-28T14:26:46.951984", "error": null}
 {"case_id": "PMC8377973_01__HIV_AIDS", "sample_id": "PMC8377973_01::HIV_AIDS", "status": "done", "timestamp": "2026-11-28T14:26:50.179654", "error": null}
-{"case_id": "PMC8378191_01__HIV_AIDS", "sample_id": "PMC8378191_01::HIV_AIDS", "status": "failed", "timestamp": "2026-11-28T14:26:53.199476", "error": "Missing required XML tags: </stitched_reasoning>"}
 {"case_id": "PMC8403562_01__HIV_AIDS", "sample_id": "PMC8403562_01::HIV_AIDS", "status": "done", "timestamp": "2026-11-28T14:26:55.053687", "error": null}
 {"case_id": "PMC8420644_01__HIV_AIDS", "sample_id": "PMC8420644_01::HIV_AIDS", "status": "done", "timestamp": "2026-11-28T14:26:57.766370", "error": null}
 {"case_id": "PMC8421329_01__HIV_AIDS", "sample_id": "PMC8421329_01::HIV_AIDS", "status": "done", "timestamp": "2026-11-28T14:27:00.541722", "error": null}
@@ -1659,7 +1565,6 @@
 {"case_id": "PMC9840400_01__HIV_AIDS", "sample_id": "PMC9840400_01::HIV_AIDS", "status": "done", "timestamp": "2026-11-28T14:27:47.304910", "error": null}
 {"case_id": "PMC9902066_01__HIV_AIDS", "sample_id": "PMC9902066_01::HIV_AIDS", "status": "done", "timestamp": "2026-11-28T14:27:50.980763", "error": null}
 {"case_id": "PMC10115450_01__Histoplasmosis", "sample_id": "PMC10115450_01::Histoplasmosis", "status": "done", "timestamp": "2026-11-28T14:27:53.262750", "error": null}
-{"case_id": "PMC10176053_01__Histoplasmosis", "sample_id": "PMC10176053_01::Histoplasmosis", "status": "failed", "timestamp": "2026-11-28T14:27:55.654530", "error": "Missing required XML tags: </stitched_reasoning>"}
 {"case_id": "PMC10199683_01__Histoplasmosis", "sample_id": "PMC10199683_01::Histoplasmosis", "status": "done", "timestamp": "2026-11-28T14:27:57.822963", "error": null}
 {"case_id": "PMC10204149_01__Histoplasmosis", "sample_id": "PMC10204149_01::Histoplasmosis", "status": "done", "timestamp": "2026-11-28T14:27:59.899901", "error": null}
 {"case_id": "PMC10316131_01__Histoplasmosis", "sample_id": "PMC10316131_01::Histoplasmosis", "status": "done", "timestamp": "2026-11-28T14:28:02.439676", "error": null}
@@ -1721,18 +1626,14 @@
 {"case_id": "PMC5817307_01__Histoplasmosis", "sample_id": "PMC5817307_01::Histoplasmosis", "status": "done", "timestamp": "2026-11-28T14:30:30.966609", "error": null}
 {"case_id": "PMC5836235_01__Histoplasmosis", "sample_id": "PMC5836235_01::Histoplasmosis", "status": "done", "timestamp": "2026-11-28T14:30:32.816959", "error": null}
 {"case_id": "PMC5842979_01__Histoplasmosis", "sample_id": "PMC5842979_01::Histoplasmosis", "status": "done", "timestamp": "2026-11-28T14:30:34.871506", "error": null}
-{"case_id": "PMC5926488_01__Histoplasmosis", "sample_id": "PMC5926488_01::Histoplasmosis", "status": "failed", "timestamp": "2026-11-28T14:30:37.849281", "error": "Missing required XML tags: </stitched_reasoning>"}
 {"case_id": "PMC5960510_01__Histoplasmosis", "sample_id": "PMC5960510_01::Histoplasmosis", "status": "done", "timestamp": "2026-11-28T14:30:40.006403", "error": null}
 {"case_id": "PMC6038654_01__Histoplasmosis", "sample_id": "PMC6038654_01::Histoplasmosis", "status": "done", "timestamp": "2026-11-28T14:30:42.413137", "error": null}
 {"case_id": "PMC6039081_01__Histoplasmosis", "sample_id": "PMC6039081_01::Histoplasmosis", "status": "done", "timestamp": "2026-11-28T14:30:44.497731", "error": null}
-{"case_id": "PMC6243347_01__Histoplasmosis", "sample_id": "PMC6243347_01::Histoplasmosis", "status": "failed", "timestamp": "2026-11-28T14:30:46.674242", "error": "Missing required XML tags: </stitched_reasoning>"}
 {"case_id": "PMC6311783_01__Histoplasmosis", "sample_id": "PMC6311783_01::Histoplasmosis", "status": "done", "timestamp": "2026-11-28T14:30:50.494303", "error": null}
 {"case_id": "PMC6323477_01__Histoplasmosis", "sample_id": "PMC6323477_01::Histoplasmosis", "status": "done", "timestamp": "2026-11-28T14:30:52.872442", "error": null}
 {"case_id": "PMC6332972_01__Histoplasmosis", "sample_id": "PMC6332972_01::Histoplasmosis", "status": "done", "timestamp": "2026-11-28T14:30:55.597755", "error": null}
-{"case_id": "PMC6363242_01__Histoplasmosis", "sample_id": "PMC6363242_01::Histoplasmosis", "status": "failed", "timestamp": "2026-11-28T14:30:58.371735", "error": "Missing required XML tags: </stitched_reasoning>"}
 {"case_id": "PMC6374990_01__Histoplasmosis", "sample_id": "PMC6374990_01::Histoplasmosis", "status": "done", "timestamp": "2026-11-28T14:31:01.674733", "error": null}
 {"case_id": "PMC6390234_01__Histoplasmosis", "sample_id": "PMC6390234_01::Histoplasmosis", "status": "done", "timestamp": "2026-11-28T14:31:03.379653", "error": null}
-{"case_id": "PMC6394359_01__Histoplasmosis", "sample_id": "PMC6394359_01::Histoplasmosis", "status": "failed", "timestamp": "2026-11-28T14:31:05.002191", "error": "Missing required XML tags: </stitched_reasoning>"}
 {"case_id": "PMC6399754_01__Histoplasmosis", "sample_id": "PMC6399754_01::Histoplasmosis", "status": "done", "timestamp": "2026-11-28T14:31:07.770132", "error": null}
 {"case_id": "PMC6450135_01__Histoplasmosis", "sample_id": "PMC6450135_01::Histoplasmosis", "status": "done", "timestamp": "2026-11-28T14:31:09.679025", "error": null}
 {"case_id": "PMC6476028_01__Histoplasmosis", "sample_id": "PMC6476028_01::Histoplasmosis", "status": "done", "timestamp": "2026-11-28T14:31:12.382285", "error": null}
@@ -1743,7 +1644,6 @@
 {"case_id": "PMC6587139_01__Histoplasmosis", "sample_id": "PMC6587139_01::Histoplasmosis", "status": "done", "timestamp": "2026-11-28T14:31:24.010269", "error": null}
 {"case_id": "PMC6636506_01__Histoplasmosis", "sample_id": "PMC6636506_01::Histoplasmosis", "status": "done", "timestamp": "2026-11-28T14:31:27.432612", "error": null}
 {"case_id": "PMC6699275_01__Histoplasmosis", "sample_id": "PMC6699275_01::Histoplasmosis", "status": "done", "timestamp": "2026-11-28T14:31:29.509711", "error": null}
-{"case_id": "PMC6699306_01__Histoplasmosis", "sample_id": "PMC6699306_01::Histoplasmosis", "status": "failed", "timestamp": "2026-11-28T14:31:31.892560", "error": "Missing required XML tags: </stitched_reasoning>"}
 {"case_id": "PMC6735301_01__Histoplasmosis", "sample_id": "PMC6735301_01::Histoplasmosis", "status": "done", "timestamp": "2026-11-28T14:31:34.413712", "error": null}
 {"case_id": "PMC6757007_01__Histoplasmosis", "sample_id": "PMC6757007_01::Histoplasmosis", "status": "done", "timestamp": "2026-11-28T14:31:36.716707", "error": null}
 {"case_id": "PMC6815588_01__Histoplasmosis", "sample_id": "PMC6815588_01::Histoplasmosis", "status": "done", "timestamp": "2026-11-28T14:31:39.253756", "error": null}
@@ -1762,7 +1662,6 @@
 {"case_id": "PMC7669275_02__Histoplasmosis", "sample_id": "PMC7669275_02::Histoplasmosis", "status": "done", "timestamp": "2026-11-28T14:32:14.065701", "error": null}
 {"case_id": "PMC7705773_01__Histoplasmosis", "sample_id": "PMC7705773_01::Histoplasmosis", "status": "done", "timestamp": "2026-11-28T14:32:16.937297", "error": null}
 {"case_id": "PMC8064790_01__Histoplasmosis", "sample_id": "PMC8064790_01::Histoplasmosis", "status": "done", "timestamp": "2026-11-28T14:32:19.693055", "error": null}
-{"case_id": "PMC8121373_01__Histoplasmosis", "sample_id": "PMC8121373_01::Histoplasmosis", "status": "failed", "timestamp": "2026-11-28T14:32:21.760160", "error": "Missing required XML tags: </stitched_reasoning>"}
 {"case_id": "PMC8238594_01__Histoplasmosis", "sample_id": "PMC8238594_01::Histoplasmosis", "status": "done", "timestamp": "2026-11-28T14:32:25.376088", "error": null}
 {"case_id": "PMC8320547_01__Histoplasmosis", "sample_id": "PMC8320547_01::Histoplasmosis", "status": "done", "timestamp": "2026-11-28T14:32:27.293723", "error": null}
 {"case_id": "PMC8422457_01__Histoplasmosis", "sample_id": "PMC8422457_01::Histoplasmosis", "status": "done", "timestamp": "2026-11-28T14:32:29.581011", "error": null}
@@ -1797,7 +1696,6 @@
 {"case_id": "PMC10122573_01__Leishmaniasis", "sample_id": "PMC10122573_01::Leishmaniasis", "status": "done", "timestamp": "2026-11-28T14:33:48.624780", "error": null}
 {"case_id": "PMC10122573_02__Leishmaniasis", "sample_id": "PMC10122573_02::Leishmaniasis", "status": "done", "timestamp": "2026-11-28T14:33:50.178731", "error": null}
 {"case_id": "PMC10162717_01__Leishmaniasis", "sample_id": "PMC10162717_01::Leishmaniasis", "status": "done", "timestamp": "2026-11-28T14:33:52.939732", "error": null}
-{"case_id": "PMC10183450_01__Leishmaniasis", "sample_id": "PMC10183450_01::Leishmaniasis", "status": "failed", "timestamp": "2026-11-28T14:33:54.571785", "error": "Missing required XML tags: </stitched_reasoning>"}
 {"case_id": "PMC10188974_02__Leishmaniasis", "sample_id": "PMC10188974_02::Leishmaniasis", "status": "done", "timestamp": "2026-11-28T14:33:57.137975", "error": null}
 {"case_id": "PMC10220448_01__Leishmaniasis", "sample_id": "PMC10220448_01::Leishmaniasis", "status": "done", "timestamp": "2026-11-28T14:33:59.246664", "error": null}
 {"case_id": "PMC10243522_01__Leishmaniasis", "sample_id": "PMC10243522_01::Leishmaniasis", "status": "done", "timestamp": "2026-11-28T14:34:01.946423", "error": null}
@@ -1809,17 +1707,14 @@
 {"case_id": "PMC10586894_01__Leishmaniasis", "sample_id": "PMC10586894_01::Leishmaniasis", "status": "done", "timestamp": "2026-11-28T14:34:17.886900", "error": null}
 {"case_id": "PMC10612464_01__Leishmaniasis", "sample_id": "PMC10612464_01::Leishmaniasis", "status": "done", "timestamp": "2026-11-28T14:34:20.635671", "error": null}
 {"case_id": "PMC10637728_01__Leishmaniasis", "sample_id": "PMC10637728_01::Leishmaniasis", "status": "done", "timestamp": "2026-11-28T14:34:23.421048", "error": null}
-{"case_id": "PMC10637728_02__Leishmaniasis", "sample_id": "PMC10637728_02::Leishmaniasis", "status": "failed", "timestamp": "2026-11-28T14:34:26.030199", "error": "Missing required XML tags: </stitched_reasoning>"}
 {"case_id": "PMC10699217_01__Leishmaniasis", "sample_id": "PMC10699217_01::Leishmaniasis", "status": "done", "timestamp": "2026-11-28T14:34:28.408622", "error": null}
 {"case_id": "PMC10921100_01__Leishmaniasis", "sample_id": "PMC10921100_01::Leishmaniasis", "status": "done", "timestamp": "2026-11-28T14:34:30.778673", "error": null}
 {"case_id": "PMC10953639_01__Leishmaniasis", "sample_id": "PMC10953639_01::Leishmaniasis", "status": "done", "timestamp": "2026-11-28T14:34:33.283908", "error": null}
 {"case_id": "PMC11066154_01__Leishmaniasis", "sample_id": "PMC11066154_01::Leishmaniasis", "status": "done", "timestamp": "2026-11-28T14:34:37.280217", "error": null}
 {"case_id": "PMC11122169_01__Leishmaniasis", "sample_id": "PMC11122169_01::Leishmaniasis", "status": "done", "timestamp": "2026-11-28T14:34:39.409238", "error": null}
-{"case_id": "PMC11152966_01__Leishmaniasis", "sample_id": "PMC11152966_01::Leishmaniasis", "status": "failed", "timestamp": "2026-11-28T14:34:42.177013", "error": "Missing required XML tags: </stitched_reasoning>"}
 {"case_id": "PMC11251414_01__Leishmaniasis", "sample_id": "PMC11251414_01::Leishmaniasis", "status": "done", "timestamp": "2026-11-28T14:34:43.107643", "error": null}
 {"case_id": "PMC11251414_02__Leishmaniasis", "sample_id": "PMC11251414_02::Leishmaniasis", "status": "done", "timestamp": "2026-11-28T14:34:44.654033", "error": null}
 {"case_id": "PMC11268767_01__Leishmaniasis", "sample_id": "PMC11268767_01::Leishmaniasis", "status": "done", "timestamp": "2026-11-28T14:34:47.023921", "error": null}
-{"case_id": "PMC11286409_01__Leishmaniasis", "sample_id": "PMC11286409_01::Leishmaniasis", "status": "failed", "timestamp": "2026-11-28T14:34:49.173746", "error": "Missing required XML tags: </stitched_reasoning>"}
 {"case_id": "PMC11370764_01__Leishmaniasis", "sample_id": "PMC11370764_01::Leishmaniasis", "status": "done", "timestamp": "2026-11-28T14:34:52.031719", "error": null}
 {"case_id": "PMC11382317_01__Leishmaniasis", "sample_id": "PMC11382317_01::Leishmaniasis", "status": "done", "timestamp": "2026-11-28T14:34:54.767913", "error": null}
 {"case_id": "PMC11415944_01__Leishmaniasis", "sample_id": "PMC11415944_01::Leishmaniasis", "status": "done", "timestamp": "2026-11-28T14:34:57.427046", "error": null}
@@ -1899,7 +1794,6 @@
 {"case_id": "PMC5813668_01__Leishmaniasis", "sample_id": "PMC5813668_01::Leishmaniasis", "status": "done", "timestamp": "2026-11-28T14:37:58.319634", "error": null}
 {"case_id": "PMC5857332_01__Leishmaniasis", "sample_id": "PMC5857332_01::Leishmaniasis", "status": "done", "timestamp": "2026-11-28T14:38:00.809660", "error": null}
 {"case_id": "PMC5866856_01__Leishmaniasis", "sample_id": "PMC5866856_01::Leishmaniasis", "status": "done", "timestamp": "2026-11-28T14:38:04.528471", "error": null}
-{"case_id": "PMC5917533_01__Leishmaniasis", "sample_id": "PMC5917533_01::Leishmaniasis", "status": "failed", "timestamp": "2026-11-28T14:38:06.974742", "error": "Missing required XML tags: </stitched_reasoning>"}
 {"case_id": "PMC5958277_01__Leishmaniasis", "sample_id": "PMC5958277_01::Leishmaniasis", "status": "done", "timestamp": "2026-11-28T14:38:08.766701", "error": null}
 {"case_id": "PMC5991039_01__Leishmaniasis", "sample_id": "PMC5991039_01::Leishmaniasis", "status": "done", "timestamp": "2026-11-28T14:38:11.647696", "error": null}
 {"case_id": "PMC6019590_01__Leishmaniasis", "sample_id": "PMC6019590_01::Leishmaniasis", "status": "done", "timestamp": "2026-11-28T14:38:13.611024", "error": null}
@@ -1911,7 +1805,6 @@
 {"case_id": "PMC6378761_01__Leishmaniasis", "sample_id": "PMC6378761_01::Leishmaniasis", "status": "done", "timestamp": "2026-11-28T14:38:28.650087", "error": null}
 {"case_id": "PMC6381853_01__Leishmaniasis", "sample_id": "PMC6381853_01::Leishmaniasis", "status": "done", "timestamp": "2026-11-28T14:38:33.010386", "error": null}
 {"case_id": "PMC6390538_01__Leishmaniasis", "sample_id": "PMC6390538_01::Leishmaniasis", "status": "done", "timestamp": "2026-11-28T14:38:35.652575", "error": null}
-{"case_id": "PMC6399754_01__Leishmaniasis", "sample_id": "PMC6399754_01::Leishmaniasis", "status": "failed", "timestamp": "2026-11-28T14:38:38.120421", "error": "Missing required XML tags: </stitched_reasoning>"}
 {"case_id": "PMC6450598_01__Leishmaniasis", "sample_id": "PMC6450598_01::Leishmaniasis", "status": "done", "timestamp": "2026-11-28T14:38:40.626301", "error": null}
 {"case_id": "PMC6560963_01__Leishmaniasis", "sample_id": "PMC6560963_01::Leishmaniasis", "status": "done", "timestamp": "2026-11-28T14:38:42.812414", "error": null}
 {"case_id": "PMC6587139_01__Leishmaniasis", "sample_id": "PMC6587139_01::Leishmaniasis", "status": "done", "timestamp": "2026-11-28T14:38:45.172679", "error": null}
@@ -1971,7 +1864,6 @@
 {"case_id": "PMC9469688_02__Leishmaniasis", "sample_id": "PMC9469688_02::Leishmaniasis", "status": "done", "timestamp": "2026-11-28T14:40:54.696668", "error": null}
 {"case_id": "PMC9637879_01__Leishmaniasis", "sample_id": "PMC9637879_01::Leishmaniasis", "status": "done", "timestamp": "2026-11-28T14:40:56.584974", "error": null}
 {"case_id": "PMC9650497_01__Leishmaniasis", "sample_id": "PMC9650497_01::Leishmaniasis", "status": "done", "timestamp": "2026-11-28T14:41:01.756700", "error": null}
-{"case_id": "PMC9650497_02__Leishmaniasis", "sample_id": "PMC9650497_02::Leishmaniasis", "status": "failed", "timestamp": "2026-11-28T14:41:05.731719", "error": "Missing required XML tags: </stitched_reasoning>"}
 {"case_id": "PMC9664932_01__Leishmaniasis", "sample_id": "PMC9664932_01::Leishmaniasis", "status": "done", "timestamp": "2026-11-28T14:41:07.871691", "error": null}
 {"case_id": "PMC9755212_01__Leishmaniasis", "sample_id": "PMC9755212_01::Leishmaniasis", "status": "done", "timestamp": "2026-11-28T14:41:11.231378", "error": null}
 {"case_id": "PMC9792245_01__Leishmaniasis", "sample_id": "PMC9792245_01::Leishmaniasis", "status": "done", "timestamp": "2026-11-28T14:41:13.235079", "error": null}
@@ -2000,7 +1892,6 @@
 {"case_id": "PMC11769843_01__Leprosy", "sample_id": "PMC11769843_01::Leprosy", "status": "done", "timestamp": "2026-11-28T14:42:03.852684", "error": null}
 {"case_id": "PMC11786606_01__Leprosy", "sample_id": "PMC11786606_01::Leprosy", "status": "done", "timestamp": "2026-11-28T14:42:07.084667", "error": null}
 {"case_id": "PMC11799367_01__Leprosy", "sample_id": "PMC11799367_01::Leprosy", "status": "done", "timestamp": "2026-11-28T14:42:09.073683", "error": null}
-{"case_id": "PMC11801015_01__Leprosy", "sample_id": "PMC11801015_01::Leprosy", "status": "failed", "timestamp": "2026-11-28T14:42:12.518028", "error": "Missing required XML tags: </stitched_reasoning>"}
 {"case_id": "PMC12481899_01__Leprosy", "sample_id": "PMC12481899_01::Leprosy", "status": "done", "timestamp": "2026-11-28T14:42:15.360179", "error": null}
 {"case_id": "PMC1262717_01__Leprosy", "sample_id": "PMC1262717_01::Leprosy", "status": "done", "timestamp": "2026-11-28T14:42:17.667834", "error": null}
 {"case_id": "PMC12682060_01__Leprosy", "sample_id": "PMC12682060_01::Leprosy", "status": "done", "timestamp": "2026-11-28T14:42:20.842741", "error": null}
@@ -2031,7 +1922,6 @@
 {"case_id": "PMC4447853_01__Leprosy", "sample_id": "PMC4447853_01::Leprosy", "status": "done", "timestamp": "2026-11-28T14:43:22.819932", "error": null}
 {"case_id": "PMC4512596_01__Leprosy", "sample_id": "PMC4512596_01::Leprosy", "status": "done", "timestamp": "2026-11-28T14:43:25.060895", "error": null}
 {"case_id": "PMC4546783_01__Leprosy", "sample_id": "PMC4546783_01::Leprosy", "status": "done", "timestamp": "2026-11-28T14:43:26.531867", "error": null}
-{"case_id": "PMC4591341_01__Leprosy", "sample_id": "PMC4591341_01::Leprosy", "status": "failed", "timestamp": "2026-11-28T14:43:28.178173", "error": "Missing required XML tags: </stitched_reasoning>"}
 {"case_id": "PMC4763575_01__Leprosy", "sample_id": "PMC4763575_01::Leprosy", "status": "done", "timestamp": "2026-11-28T14:43:30.884727", "error": null}
 {"case_id": "PMC4844498_01__Leprosy", "sample_id": "PMC4844498_01::Leprosy", "status": "done", "timestamp": "2026-11-28T14:43:32.903081", "error": null}
 {"case_id": "PMC4926288_01__Leprosy", "sample_id": "PMC4926288_01::Leprosy", "status": "done", "timestamp": "2026-11-28T14:43:35.232672", "error": null}
@@ -2054,7 +1944,6 @@
 {"case_id": "PMC7273538_01__Leprosy", "sample_id": "PMC7273538_01::Leprosy", "status": "done", "timestamp": "2026-11-28T14:44:12.476752", "error": null}
 {"case_id": "PMC7411477_01__Leprosy", "sample_id": "PMC7411477_01::Leprosy", "status": "done", "timestamp": "2026-11-28T14:44:14.562681", "error": null}
 {"case_id": "PMC7470402_01__Leprosy", "sample_id": "PMC7470402_01::Leprosy", "status": "done", "timestamp": "2026-11-28T14:44:16.423741", "error": null}
-{"case_id": "PMC7471781_01__Leprosy", "sample_id": "PMC7471781_01::Leprosy", "status": "failed", "timestamp": "2026-11-28T14:44:18.394750", "error": "Missing required XML tags: </stitched_reasoning>"}
 {"case_id": "PMC7670735_01__Leprosy", "sample_id": "PMC7670735_01::Leprosy", "status": "done", "timestamp": "2026-11-28T14:44:19.835390", "error": null}
 {"case_id": "PMC8184239_01__Leprosy", "sample_id": "PMC8184239_01::Leprosy", "status": "done", "timestamp": "2026-11-28T14:44:22.963663", "error": null}
 {"case_id": "PMC8687500_01__Leprosy", "sample_id": "PMC8687500_01::Leprosy", "status": "done", "timestamp": "2026-11-28T14:44:26.020174", "error": null}
@@ -2073,12 +1962,10 @@
 {"case_id": "PMC10204151_02__Malaria", "sample_id": "PMC10204151_02::Malaria", "status": "done", "timestamp": "2026-11-28T14:44:55.671701", "error": null}
 {"case_id": "PMC10219828_01__Malaria", "sample_id": "PMC10219828_01::Malaria", "status": "done", "timestamp": "2026-11-28T14:44:57.974976", "error": null}
 {"case_id": "PMC10374365_01__Malaria", "sample_id": "PMC10374365_01::Malaria", "status": "done", "timestamp": "2026-11-28T14:44:59.926011", "error": null}
-{"case_id": "PMC10756375_01__Malaria", "sample_id": "PMC10756375_01::Malaria", "status": "failed", "timestamp": "2026-11-28T14:45:02.961332", "error": "Missing required XML tags: </stitched_reasoning>"}
 {"case_id": "PMC10807272_01__Malaria", "sample_id": "PMC10807272_01::Malaria", "status": "done", "timestamp": "2026-11-28T14:45:05.476135", "error": null}
 {"case_id": "PMC10838024_01__Malaria", "sample_id": "PMC10838024_01::Malaria", "status": "done", "timestamp": "2026-11-28T14:45:07.862627", "error": null}
 {"case_id": "PMC10876304_01__Malaria", "sample_id": "PMC10876304_01::Malaria", "status": "done", "timestamp": "2026-11-28T14:45:11.512889", "error": null}
 {"case_id": "PMC10911190_01__Malaria", "sample_id": "PMC10911190_01::Malaria", "status": "done", "timestamp": "2026-11-28T14:45:12.886950", "error": null}
-{"case_id": "PMC10932508_01__Malaria", "sample_id": "PMC10932508_01::Malaria", "status": "failed", "timestamp": "2026-11-28T14:45:15.465680", "error": "Missing required XML tags: </stitched_reasoning>"}
 {"case_id": "PMC10941984_01__Malaria", "sample_id": "PMC10941984_01::Malaria", "status": "done", "timestamp": "2026-11-28T14:45:17.548299", "error": null}
 {"case_id": "PMC11087666_01__Malaria", "sample_id": "PMC11087666_01::Malaria", "status": "done", "timestamp": "2026-11-28T14:45:19.118189", "error": null}
 {"case_id": "PMC11095243_01__Malaria", "sample_id": "PMC11095243_01::Malaria", "status": "done", "timestamp": "2026-11-28T14:45:20.818197", "error": null}
@@ -2093,7 +1980,6 @@
 {"case_id": "PMC11831090_01__Malaria", "sample_id": "PMC11831090_01::Malaria", "status": "done", "timestamp": "2026-11-28T14:45:40.685882", "error": null}
 {"case_id": "PMC1198256_01__Malaria", "sample_id": "PMC1198256_01::Malaria", "status": "done", "timestamp": "2026-11-28T14:45:42.705674", "error": null}
 {"case_id": "PMC12358145_01__Malaria", "sample_id": "PMC12358145_01::Malaria", "status": "done", "timestamp": "2026-11-28T14:45:44.078656", "error": null}
-{"case_id": "PMC12413939_01__Malaria", "sample_id": "PMC12413939_01::Malaria", "status": "failed", "timestamp": "2026-11-28T14:45:45.983867", "error": "Missing required XML tags: </stitched_reasoning>"}
 {"case_id": "PMC2642856_01__Malaria", "sample_id": "PMC2642856_01::Malaria", "status": "done", "timestamp": "2026-11-28T14:45:47.533934", "error": null}
 {"case_id": "PMC2793369_01__Malaria", "sample_id": "PMC2793369_01::Malaria", "status": "done", "timestamp": "2026-11-28T14:45:50.082675", "error": null}
 {"case_id": "PMC2822792_01__Malaria", "sample_id": "PMC2822792_01::Malaria", "status": "done", "timestamp": "2026-11-28T14:45:52.370666", "error": null}
@@ -2106,7 +1992,6 @@
 {"case_id": "PMC3154926_02__Malaria", "sample_id": "PMC3154926_02::Malaria", "status": "done", "timestamp": "2026-11-28T14:46:09.815303", "error": null}
 {"case_id": "PMC3154926_03__Malaria", "sample_id": "PMC3154926_03::Malaria", "status": "done", "timestamp": "2026-11-28T14:46:11.458047", "error": null}
 {"case_id": "PMC3154926_04__Malaria", "sample_id": "PMC3154926_04::Malaria", "status": "done", "timestamp": "2026-11-28T14:46:12.674699", "error": null}
-{"case_id": "PMC3212973_01__Malaria", "sample_id": "PMC3212973_01::Malaria", "status": "failed", "timestamp": "2026-11-28T14:46:15.832082", "error": "Missing required XML tags: </stitched_reasoning>"}
 {"case_id": "PMC3290876_01__Malaria", "sample_id": "PMC3290876_01::Malaria", "status": "done", "timestamp": "2026-11-28T14:46:18.528296", "error": null}
 {"case_id": "PMC3298244_01__Malaria", "sample_id": "PMC3298244_01::Malaria", "status": "done", "timestamp": "2026-11-28T14:46:20.506441", "error": null}
 {"case_id": "PMC3299072_01__Malaria", "sample_id": "PMC3299072_01::Malaria", "status": "done", "timestamp": "2026-11-28T14:46:22.234822", "error": null}
@@ -2132,7 +2017,6 @@
 {"case_id": "PMC3748642_01__Malaria", "sample_id": "PMC3748642_01::Malaria", "status": "done", "timestamp": "2026-11-28T14:47:04.483212", "error": null}
 {"case_id": "PMC3909449_01__Malaria", "sample_id": "PMC3909449_01::Malaria", "status": "done", "timestamp": "2026-11-28T14:47:06.473818", "error": null}
 {"case_id": "PMC3927189_01__Malaria", "sample_id": "PMC3927189_01::Malaria", "status": "done", "timestamp": "2026-11-28T14:47:09.293714", "error": null}
-{"case_id": "PMC3931215_01__Malaria", "sample_id": "PMC3931215_01::Malaria", "status": "failed", "timestamp": "2026-11-28T14:47:12.353303", "error": "Missing required XML tags: </stitched_reasoning>"}
 {"case_id": "PMC3965942_01__Malaria", "sample_id": "PMC3965942_01::Malaria", "status": "done", "timestamp": "2026-11-28T14:47:14.697183", "error": null}
 {"case_id": "PMC3992807_01__Malaria", "sample_id": "PMC3992807_01::Malaria", "status": "done", "timestamp": "2026-11-28T14:47:17.227521", "error": null}
 {"case_id": "PMC4005210_01__Malaria", "sample_id": "PMC4005210_01::Malaria", "status": "done", "timestamp": "2026-11-28T14:47:19.240787", "error": null}
@@ -2147,7 +2031,6 @@
 {"case_id": "PMC4340331_01__Malaria", "sample_id": "PMC4340331_01::Malaria", "status": "done", "timestamp": "2026-11-28T14:47:41.643522", "error": null}
 {"case_id": "PMC4366991_01__Malaria", "sample_id": "PMC4366991_01::Malaria", "status": "done", "timestamp": "2026-11-28T14:47:45.563905", "error": null}
 {"case_id": "PMC4395950_01__Malaria", "sample_id": "PMC4395950_01::Malaria", "status": "done", "timestamp": "2026-11-28T14:47:49.539405", "error": null}
-{"case_id": "PMC4430154_01__Malaria", "sample_id": "PMC4430154_01::Malaria", "status": "failed", "timestamp": "2026-11-28T14:47:51.685460", "error": "Missing required XML tags: </stitched_reasoning>"}
 {"case_id": "PMC4506810_01__Malaria", "sample_id": "PMC4506810_01::Malaria", "status": "done", "timestamp": "2026-11-28T14:47:53.775017", "error": null}
 {"case_id": "PMC4531591_01__Malaria", "sample_id": "PMC4531591_01::Malaria", "status": "done", "timestamp": "2026-11-28T14:47:57.279587", "error": null}
 {"case_id": "PMC4659703_01__Malaria", "sample_id": "PMC4659703_01::Malaria", "status": "done", "timestamp": "2026-11-28T14:47:59.918739", "error": null}
@@ -2155,13 +2038,11 @@
 {"case_id": "PMC4704402_01__Malaria", "sample_id": "PMC4704402_01::Malaria", "status": "done", "timestamp": "2026-11-28T14:48:03.815373", "error": null}
 {"case_id": "PMC4746982_01__Malaria", "sample_id": "PMC4746982_01::Malaria", "status": "done", "timestamp": "2026-11-28T14:48:05.958137", "error": null}
 {"case_id": "PMC4753744_01__Malaria", "sample_id": "PMC4753744_01::Malaria", "status": "done", "timestamp": "2026-11-28T14:48:08.037339", "error": null}
-{"case_id": "PMC4947331_01__Malaria", "sample_id": "PMC4947331_01::Malaria", "status": "failed", "timestamp": "2026-11-28T14:48:10.656783", "error": "Missing required XML tags: </stitched_reasoning>"}
 {"case_id": "PMC5015625_01__Malaria", "sample_id": "PMC5015625_01::Malaria", "status": "done", "timestamp": "2026-11-28T14:48:11.267745", "error": null}
 {"case_id": "PMC5066854_01__Malaria", "sample_id": "PMC5066854_01::Malaria", "status": "done", "timestamp": "2026-11-28T14:48:13.235014", "error": null}
 {"case_id": "PMC5288520_01__Malaria", "sample_id": "PMC5288520_01::Malaria", "status": "done", "timestamp": "2026-11-28T14:48:15.045119", "error": null}
 {"case_id": "PMC5333739_01__Malaria", "sample_id": "PMC5333739_01::Malaria", "status": "done", "timestamp": "2026-11-28T14:48:17.388305", "error": null}
 {"case_id": "PMC5376920_01__Malaria", "sample_id": "PMC5376920_01::Malaria", "status": "done", "timestamp": "2026-11-28T14:48:20.440510", "error": null}
-{"case_id": "PMC5394818_01__Malaria", "sample_id": "PMC5394818_01::Malaria", "status": "failed", "timestamp": "2026-11-28T14:48:22.594190", "error": "Missing required XML tags: </stitched_reasoning>"}
 {"case_id": "PMC5540382_01__Malaria", "sample_id": "PMC5540382_01::Malaria", "status": "done", "timestamp": "2026-11-28T14:48:25.224325", "error": null}
 {"case_id": "PMC5566360_01__Malaria", "sample_id": "PMC5566360_01::Malaria", "status": "done", "timestamp": "2026-11-28T14:48:28.055140", "error": null}
 {"case_id": "PMC5574469_01__Malaria", "sample_id": "PMC5574469_01::Malaria", "status": "done", "timestamp": "2026-11-28T14:48:29.914503", "error": null}
@@ -2174,7 +2055,6 @@
 {"case_id": "PMC5771930_01__Malaria", "sample_id": "PMC5771930_01::Malaria", "status": "done", "timestamp": "2026-11-28T14:48:45.632522", "error": null}
 {"case_id": "PMC5850760_01__Malaria", "sample_id": "PMC5850760_01::Malaria", "status": "done", "timestamp": "2026-11-28T14:48:47.199845", "error": null}
 {"case_id": "PMC5850760_02__Malaria", "sample_id": "PMC5850760_02::Malaria", "status": "done", "timestamp": "2026-11-28T14:48:48.480890", "error": null}
-{"case_id": "PMC5850760_03__Malaria", "sample_id": "PMC5850760_03::Malaria", "status": "failed", "timestamp": "2026-11-28T14:48:50.654552", "error": "Missing required XML tags: </stitched_reasoning>"}
 {"case_id": "PMC5850760_04__Malaria", "sample_id": "PMC5850760_04::Malaria", "status": "done", "timestamp": "2026-11-28T14:48:52.879601", "error": null}
 {"case_id": "PMC5866905_01__Malaria", "sample_id": "PMC5866905_01::Malaria", "status": "done", "timestamp": "2026-11-28T14:48:55.945771", "error": null}
 {"case_id": "PMC6106961_01__Malaria", "sample_id": "PMC6106961_01::Malaria", "status": "done", "timestamp": "2026-11-28T14:48:57.806725", "error": null}
@@ -2186,7 +2066,6 @@
 {"case_id": "PMC6343228_01__Malaria", "sample_id": "PMC6343228_01::Malaria", "status": "done", "timestamp": "2026-11-28T14:49:12.592548", "error": null}
 {"case_id": "PMC6381853_01__Malaria", "sample_id": "PMC6381853_01::Malaria", "status": "done", "timestamp": "2026-11-28T14:49:15.526607", "error": null}
 {"case_id": "PMC6383417_02__Malaria", "sample_id": "PMC6383417_02::Malaria", "status": "done", "timestamp": "2026-11-28T14:49:17.719809", "error": null}
-{"case_id": "PMC6388674_01__Malaria", "sample_id": "PMC6388674_01::Malaria", "status": "failed", "timestamp": "2026-11-28T14:49:20.073079", "error": "Missing required XML tags: </stitched_reasoning>"}
 {"case_id": "PMC6396591_01__Malaria", "sample_id": "PMC6396591_01::Malaria", "status": "done", "timestamp": "2026-11-28T14:49:22.609110", "error": null}
 {"case_id": "PMC6462305_01__Malaria", "sample_id": "PMC6462305_01::Malaria", "status": "done", "timestamp": "2026-11-28T14:49:25.027206", "error": null}
 {"case_id": "PMC6545395_01__Malaria", "sample_id": "PMC6545395_01::Malaria", "status": "done", "timestamp": "2026-11-28T14:49:27.215204", "error": null}
@@ -2208,7 +2087,6 @@
 {"case_id": "PMC7083192_01__Malaria", "sample_id": "PMC7083192_01::Malaria", "status": "done", "timestamp": "2026-11-28T14:50:04.414728", "error": null}
 {"case_id": "PMC7102467_01__Malaria", "sample_id": "PMC7102467_01::Malaria", "status": "done", "timestamp": "2026-11-28T14:50:06.447121", "error": null}
 {"case_id": "PMC7305490_01__Malaria", "sample_id": "PMC7305490_01::Malaria", "status": "done", "timestamp": "2026-11-28T14:50:07.722804", "error": null}
-{"case_id": "PMC7320767_01__Malaria", "sample_id": "PMC7320767_01::Malaria", "status": "failed", "timestamp": "2026-11-28T14:50:09.665687", "error": "Missing required XML tags: </stitched_reasoning>"}
 {"case_id": "PMC7365499_01__Malaria", "sample_id": "PMC7365499_01::Malaria", "status": "done", "timestamp": "2026-11-28T14:50:15.401399", "error": null}
 {"case_id": "PMC7490107_01__Malaria", "sample_id": "PMC7490107_01::Malaria", "status": "done", "timestamp": "2026-11-28T14:50:17.250513", "error": null}
 {"case_id": "PMC7522604_01__Malaria", "sample_id": "PMC7522604_01::Malaria", "status": "done", "timestamp": "2026-11-28T14:50:20.259943", "error": null}
@@ -2239,11 +2117,9 @@
 {"case_id": "PMC8579963_01__Malaria", "sample_id": "PMC8579963_01::Malaria", "status": "done", "timestamp": "2026-11-28T14:51:15.965238", "error": null}
 {"case_id": "PMC8636690_01__Malaria", "sample_id": "PMC8636690_01::Malaria", "status": "done", "timestamp": "2026-11-28T14:51:18.276057", "error": null}
 {"case_id": "PMC8728802_01__Malaria", "sample_id": "PMC8728802_01::Malaria", "status": "done", "timestamp": "2026-11-28T14:51:19.600848", "error": null}
-{"case_id": "PMC8728802_02__Malaria", "sample_id": "PMC8728802_02::Malaria", "status": "failed", "timestamp": "2026-11-28T14:51:21.541452", "error": "Missing required XML tags: </stitched_reasoning>"}
 {"case_id": "PMC8801417_01__Malaria", "sample_id": "PMC8801417_01::Malaria", "status": "done", "timestamp": "2026-11-28T14:51:24.002987", "error": null}
 {"case_id": "PMC9058988_01__Malaria", "sample_id": "PMC9058988_01::Malaria", "status": "done", "timestamp": "2026-11-28T14:51:26.071206", "error": null}
 {"case_id": "PMC9074050_01__Malaria", "sample_id": "PMC9074050_01::Malaria", "status": "done", "timestamp": "2026-11-28T14:51:27.808667", "error": null}
-{"case_id": "PMC9250664_01__Malaria", "sample_id": "PMC9250664_01::Malaria", "status": "failed", "timestamp": "2026-11-28T14:51:30.207685", "error": "Missing required XML tags: </stitched_reasoning>"}
 {"case_id": "PMC9282706_01__Malaria", "sample_id": "PMC9282706_01::Malaria", "status": "done", "timestamp": "2026-11-28T14:51:32.514650", "error": null}
 {"case_id": "PMC9391179_01__Malaria", "sample_id": "PMC9391179_01::Malaria", "status": "done", "timestamp": "2026-11-28T14:51:33.896643", "error": null}
 {"case_id": "PMC9393029_01__Malaria", "sample_id": "PMC9393029_01::Malaria", "status": "done", "timestamp": "2026-11-28T14:51:36.920204", "error": null}
@@ -2254,7 +2130,6 @@
 {"case_id": "PMC9561126_01__Malaria", "sample_id": "PMC9561126_01::Malaria", "status": "done", "timestamp": "2026-11-28T14:51:48.957669", "error": null}
 {"case_id": "PMC9650497_01__Malaria", "sample_id": "PMC9650497_01::Malaria", "status": "done", "timestamp": "2026-11-28T14:51:52.166685", "error": null}
 {"case_id": "PMC9733669_01__Malaria", "sample_id": "PMC9733669_01::Malaria", "status": "done", "timestamp": "2026-11-28T14:51:54.482260", "error": null}
-{"case_id": "PMC9792920_01__Malaria", "sample_id": "PMC9792920_01::Malaria", "status": "failed", "timestamp": "2026-11-28T14:51:56.668965", "error": "Missing required XML tags: </stitched_reasoning>"}
 {"case_id": "PMC9842876_01__Malaria", "sample_id": "PMC9842876_01::Malaria", "status": "done", "timestamp": "2026-11-28T14:52:00.472222", "error": null}
 {"case_id": "PMC9870253_01__Malaria", "sample_id": "PMC9870253_01::Malaria", "status": "done", "timestamp": "2026-11-28T14:52:02.669718", "error": null}
 {"case_id": "PMC9932685_01__Malaria", "sample_id": "PMC9932685_01::Malaria", "status": "done", "timestamp": "2026-11-28T14:52:04.760690", "error": null}
@@ -2319,11 +2194,9 @@
 {"case_id": "PMC5629842_01__Neurocysticercosis", "sample_id": "PMC5629842_01::Neurocysticercosis", "status": "done", "timestamp": "2026-11-28T14:54:18.202653", "error": null}
 {"case_id": "PMC5820875_01__Neurocysticercosis", "sample_id": "PMC5820875_01::Neurocysticercosis", "status": "done", "timestamp": "2026-11-28T14:54:20.175073", "error": null}
 {"case_id": "PMC5880229_01__Neurocysticercosis", "sample_id": "PMC5880229_01::Neurocysticercosis", "status": "done", "timestamp": "2026-11-28T14:54:22.092692", "error": null}
-{"case_id": "PMC5885427_01__Neurocysticercosis", "sample_id": "PMC5885427_01::Neurocysticercosis", "status": "failed", "timestamp": "2026-11-28T14:54:23.698675", "error": "Missing required XML tags: </stitched_reasoning>"}
 {"case_id": "PMC6194729_01__Neurocysticercosis", "sample_id": "PMC6194729_01::Neurocysticercosis", "status": "done", "timestamp": "2026-11-28T14:54:25.581644", "error": null}
 {"case_id": "PMC6243367_01__Neurocysticercosis", "sample_id": "PMC6243367_01::Neurocysticercosis", "status": "done", "timestamp": "2026-11-28T14:54:28.206981", "error": null}
 {"case_id": "PMC6344156_01__Neurocysticercosis", "sample_id": "PMC6344156_01::Neurocysticercosis", "status": "done", "timestamp": "2026-11-28T14:54:31.845676", "error": null}
-{"case_id": "PMC6661782_01__Neurocysticercosis", "sample_id": "PMC6661782_01::Neurocysticercosis", "status": "failed", "timestamp": "2026-11-28T14:54:35.541694", "error": "Missing required XML tags: </stitched_reasoning>"}
 {"case_id": "PMC6744808_01__Neurocysticercosis", "sample_id": "PMC6744808_01::Neurocysticercosis", "status": "done", "timestamp": "2026-11-28T14:54:37.783677", "error": null}
 {"case_id": "PMC6770300_01__Neurocysticercosis", "sample_id": "PMC6770300_01::Neurocysticercosis", "status": "done", "timestamp": "2026-11-28T14:54:40.840667", "error": null}
 {"case_id": "PMC6974620_01__Neurocysticercosis", "sample_id": "PMC6974620_01::Neurocysticercosis", "status": "done", "timestamp": "2026-11-28T14:54:43.877676", "error": null}
@@ -2335,14 +2208,12 @@
 {"case_id": "PMC7749933_01__Neurocysticercosis", "sample_id": "PMC7749933_01::Neurocysticercosis", "status": "done", "timestamp": "2026-11-28T14:54:59.002712", "error": null}
 {"case_id": "PMC7778187_01__Neurocysticercosis", "sample_id": "PMC7778187_01::Neurocysticercosis", "status": "done", "timestamp": "2026-11-28T14:55:02.182746", "error": null}
 {"case_id": "PMC8202357_01__Neurocysticercosis", "sample_id": "PMC8202357_01::Neurocysticercosis", "status": "done", "timestamp": "2026-11-28T14:55:03.833713", "error": null}
-{"case_id": "PMC8216685_01__Neurocysticercosis", "sample_id": "PMC8216685_01::Neurocysticercosis", "status": "failed", "timestamp": "2026-11-28T14:55:06.154020", "error": "Missing required XML tags: </stitched_reasoning>"}
 {"case_id": "PMC8247672_01__Neurocysticercosis", "sample_id": "PMC8247672_01::Neurocysticercosis", "status": "done", "timestamp": "2026-11-28T14:55:09.373742", "error": null}
 {"case_id": "PMC8299116_01__Neurocysticercosis", "sample_id": "PMC8299116_01::Neurocysticercosis", "status": "done", "timestamp": "2026-11-28T14:55:12.186115", "error": null}
 {"case_id": "PMC8406155_01__Neurocysticercosis", "sample_id": "PMC8406155_01::Neurocysticercosis", "status": "done", "timestamp": "2026-11-28T14:55:13.925204", "error": null}
 {"case_id": "PMC8651557_01__Neurocysticercosis", "sample_id": "PMC8651557_01::Neurocysticercosis", "status": "done", "timestamp": "2026-11-28T14:55:16.061457", "error": null}
 {"case_id": "PMC8710892_01__Neurocysticercosis", "sample_id": "PMC8710892_01::Neurocysticercosis", "status": "done", "timestamp": "2026-11-28T14:55:18.529664", "error": null}
 {"case_id": "PMC8720477_01__Neurocysticercosis", "sample_id": "PMC8720477_01::Neurocysticercosis", "status": "done", "timestamp": "2026-11-28T14:55:20.489035", "error": null}
-{"case_id": "PMC9052233_02__Neurocysticercosis", "sample_id": "PMC9052233_02::Neurocysticercosis", "status": "failed", "timestamp": "2026-11-28T14:55:23.407156", "error": "Missing required XML tags: </stitched_reasoning>"}
 {"case_id": "PMC9053524_01__Neurocysticercosis", "sample_id": "PMC9053524_01::Neurocysticercosis", "status": "done", "timestamp": "2026-11-28T14:55:25.121572", "error": null}
 {"case_id": "PMC9125614_01__Neurocysticercosis", "sample_id": "PMC9125614_01::Neurocysticercosis", "status": "done", "timestamp": "2026-11-28T14:55:27.238656", "error": null}
 {"case_id": "PMC9168334_01__Neurocysticercosis", "sample_id": "PMC9168334_01::Neurocysticercosis", "status": "done", "timestamp": "2026-11-28T14:55:29.167145", "error": null}
@@ -2360,12 +2231,10 @@
 {"case_id": "PMC10520695_01__Nocardiosis", "sample_id": "PMC10520695_01::Nocardiosis", "status": "done", "timestamp": "2026-11-28T14:55:59.236957", "error": null}
 {"case_id": "PMC10550213_01__Nocardiosis", "sample_id": "PMC10550213_01::Nocardiosis", "status": "done", "timestamp": "2026-11-28T14:56:01.432680", "error": null}
 {"case_id": "PMC10601863_01__Nocardiosis", "sample_id": "PMC10601863_01::Nocardiosis", "status": "done", "timestamp": "2026-11-28T14:56:04.007038", "error": null}
-{"case_id": "PMC10657549_01__Nocardiosis", "sample_id": "PMC10657549_01::Nocardiosis", "status": "failed", "timestamp": "2026-11-28T14:56:08.336009", "error": "Missing required XML tags: </stitched_reasoning>"}
 {"case_id": "PMC10710253_01__Nocardiosis", "sample_id": "PMC10710253_01::Nocardiosis", "status": "done", "timestamp": "2026-11-28T14:56:10.179842", "error": null}
 {"case_id": "PMC10858340_01__Nocardiosis", "sample_id": "PMC10858340_01::Nocardiosis", "status": "done", "timestamp": "2026-11-28T14:56:12.362661", "error": null}
 {"case_id": "PMC10896460_01__Nocardiosis", "sample_id": "PMC10896460_01::Nocardiosis", "status": "done", "timestamp": "2026-11-28T14:56:14.141044", "error": null}
 {"case_id": "PMC10921472_01__Nocardiosis", "sample_id": "PMC10921472_01::Nocardiosis", "status": "done", "timestamp": "2026-11-28T14:56:16.504212", "error": null}
-{"case_id": "PMC10961017_01__Nocardiosis", "sample_id": "PMC10961017_01::Nocardiosis", "status": "failed", "timestamp": "2026-11-28T14:56:18.363766", "error": "Missing required XML tags: </stitched_reasoning>"}
 {"case_id": "PMC10966995_01__Nocardiosis", "sample_id": "PMC10966995_01::Nocardiosis", "status": "done", "timestamp": "2026-11-28T14:56:21.382054", "error": null}
 {"case_id": "PMC11378987_01__Nocardiosis", "sample_id": "PMC11378987_01::Nocardiosis", "status": "done", "timestamp": "2026-11-28T14:56:24.510964", "error": null}
 {"case_id": "PMC11703450_01__Nocardiosis", "sample_id": "PMC11703450_01::Nocardiosis", "status": "done", "timestamp": "2026-11-28T14:56:26.963361", "error": null}
@@ -2407,7 +2276,6 @@
 {"case_id": "PMC5760871_01__Nocardiosis", "sample_id": "PMC5760871_01::Nocardiosis", "status": "done", "timestamp": "2026-11-28T14:57:57.385067", "error": null}
 {"case_id": "PMC5820550_01__Nocardiosis", "sample_id": "PMC5820550_01::Nocardiosis", "status": "done", "timestamp": "2026-11-28T14:58:00.046886", "error": null}
 {"case_id": "PMC5838848_01__Nocardiosis", "sample_id": "PMC5838848_01::Nocardiosis", "status": "done", "timestamp": "2026-11-28T14:58:02.358120", "error": null}
-{"case_id": "PMC6083539_01__Nocardiosis", "sample_id": "PMC6083539_01::Nocardiosis", "status": "failed", "timestamp": "2026-11-28T14:58:04.244029", "error": "Missing required XML tags: </stitched_reasoning>"}
 {"case_id": "PMC6167885_01__Nocardiosis", "sample_id": "PMC6167885_01::Nocardiosis", "status": "done", "timestamp": "2026-11-28T14:58:06.202462", "error": null}
 {"case_id": "PMC6334373_01__Nocardiosis", "sample_id": "PMC6334373_01::Nocardiosis", "status": "done", "timestamp": "2026-11-28T14:58:07.768005", "error": null}
 {"case_id": "PMC6399552_01__Nocardiosis", "sample_id": "PMC6399552_01::Nocardiosis", "status": "done", "timestamp": "2026-11-28T14:58:10.499137", "error": null}
@@ -2437,10 +2305,8 @@
 {"case_id": "PMC9279908_01__Nocardiosis", "sample_id": "PMC9279908_01::Nocardiosis", "status": "done", "timestamp": "2026-11-28T14:59:04.545655", "error": null}
 {"case_id": "PMC9329676_01__Nocardiosis", "sample_id": "PMC9329676_01::Nocardiosis", "status": "done", "timestamp": "2026-11-28T14:59:09.067250", "error": null}
 {"case_id": "PMC9391167_01__Nocardiosis", "sample_id": "PMC9391167_01::Nocardiosis", "status": "done", "timestamp": "2026-11-28T14:59:11.285513", "error": null}
-{"case_id": "PMC9780257_01__Nocardiosis", "sample_id": "PMC9780257_01::Nocardiosis", "status": "failed", "timestamp": "2026-11-28T14:59:13.677214", "error": "Missing required XML tags: </stitched_reasoning>"}
 {"case_id": "PMC9805727_01__Nocardiosis", "sample_id": "PMC9805727_01::Nocardiosis", "status": "done", "timestamp": "2026-11-28T14:59:16.981364", "error": null}
 {"case_id": "PMC9830566_01__Nocardiosis", "sample_id": "PMC9830566_01::Nocardiosis", "status": "done", "timestamp": "2026-11-28T14:59:19.594016", "error": null}
-{"case_id": "PMC9852504_01__Nocardiosis", "sample_id": "PMC9852504_01::Nocardiosis", "status": "failed", "timestamp": "2026-11-28T14:59:21.658066", "error": "Missing required XML tags: </stitched_reasoning>"}
 {"case_id": "PMC9969748_01__Nocardiosis", "sample_id": "PMC9969748_01::Nocardiosis", "status": "done", "timestamp": "2026-11-28T14:59:23.825053", "error": null}
 {"case_id": "PMC10032339_01__Pneumocystis", "sample_id": "PMC10032339_01::Pneumocystis", "status": "done", "timestamp": "2026-11-28T14:59:25.491035", "error": null}
 {"case_id": "PMC10196171_01__Pneumocystis", "sample_id": "PMC10196171_01::Pneumocystis", "status": "done", "timestamp": "2026-11-28T14:59:28.142774", "error": null}
@@ -2479,7 +2345,6 @@
 {"case_id": "PMC11829613_01__Pneumocystis", "sample_id": "PMC11829613_01::Pneumocystis", "status": "done", "timestamp": "2026-11-28T15:00:51.517132", "error": null}
 {"case_id": "PMC12357779_01__Pneumocystis", "sample_id": "PMC12357779_01::Pneumocystis", "status": "done", "timestamp": "2026-11-28T15:00:53.866896", "error": null}
 {"case_id": "PMC12852397_04__Pneumocystis", "sample_id": "PMC12852397_04::Pneumocystis", "status": "done", "timestamp": "2026-11-28T15:00:56.060209", "error": null}
-{"case_id": "PMC13102560_01__Pneumocystis", "sample_id": "PMC13102560_01::Pneumocystis", "status": "failed", "timestamp": "2026-11-28T15:00:58.964763", "error": "Missing required XML tags: </stitched_reasoning>"}
 {"case_id": "PMC13113791_01__Pneumocystis", "sample_id": "PMC13113791_01::Pneumocystis", "status": "done", "timestamp": "2026-11-28T15:01:01.639741", "error": null}
 {"case_id": "PMC2590677_03__Pneumocystis", "sample_id": "PMC2590677_03::Pneumocystis", "status": "done", "timestamp": "2026-11-28T15:01:03.329066", "error": null}
 {"case_id": "PMC2647167_01__Pneumocystis", "sample_id": "PMC2647167_01::Pneumocystis", "status": "done", "timestamp": "2026-11-28T15:01:05.230535", "error": null}
@@ -2497,7 +2362,6 @@
 {"case_id": "PMC3785346_01__Pneumocystis", "sample_id": "PMC3785346_01::Pneumocystis", "status": "done", "timestamp": "2026-11-28T15:01:37.895971", "error": null}
 {"case_id": "PMC3878284_01__Pneumocystis", "sample_id": "PMC3878284_01::Pneumocystis", "status": "done", "timestamp": "2026-11-28T15:01:39.313481", "error": null}
 {"case_id": "PMC3988709_01__Pneumocystis", "sample_id": "PMC3988709_01::Pneumocystis", "status": "done", "timestamp": "2026-11-28T15:01:41.569212", "error": null}
-{"case_id": "PMC4007783_02__Pneumocystis", "sample_id": "PMC4007783_02::Pneumocystis", "status": "failed", "timestamp": "2026-11-28T15:01:43.603149", "error": "Missing required XML tags: </stitched_reasoning>"}
 {"case_id": "PMC4101951_01__Pneumocystis", "sample_id": "PMC4101951_01::Pneumocystis", "status": "done", "timestamp": "2026-11-28T15:01:45.858315", "error": null}
 {"case_id": "PMC4207460_01__Pneumocystis", "sample_id": "PMC4207460_01::Pneumocystis", "status": "done", "timestamp": "2026-11-28T15:01:47.641658", "error": null}
 {"case_id": "PMC4207591_01__Pneumocystis", "sample_id": "PMC4207591_01::Pneumocystis", "status": "done", "timestamp": "2026-11-28T15:01:50.005652", "error": null}
@@ -2513,7 +2377,6 @@
 {"case_id": "PMC4654435_01__Pneumocystis", "sample_id": "PMC4654435_01::Pneumocystis", "status": "done", "timestamp": "2026-11-28T15:02:14.209969", "error": null}
 {"case_id": "PMC4722102_01__Pneumocystis", "sample_id": "PMC4722102_01::Pneumocystis", "status": "done", "timestamp": "2026-11-28T15:02:17.291719", "error": null}
 {"case_id": "PMC4736477_01__Pneumocystis", "sample_id": "PMC4736477_01::Pneumocystis", "status": "done", "timestamp": "2026-11-28T15:02:19.995132", "error": null}
-{"case_id": "PMC4745326_01__Pneumocystis", "sample_id": "PMC4745326_01::Pneumocystis", "status": "failed", "timestamp": "2026-11-28T15:02:23.810241", "error": "Missing required XML tags: </stitched_reasoning>"}
 {"case_id": "PMC5107221_01__Pneumocystis", "sample_id": "PMC5107221_01::Pneumocystis", "status": "done", "timestamp": "2026-11-28T15:02:26.452089", "error": null}
 {"case_id": "PMC5226985_01__Pneumocystis", "sample_id": "PMC5226985_01::Pneumocystis", "status": "done", "timestamp": "2026-11-28T15:02:28.867659", "error": null}
 {"case_id": "PMC5298528_01__Pneumocystis", "sample_id": "PMC5298528_01::Pneumocystis", "status": "done", "timestamp": "2026-11-28T15:02:31.691633", "error": null}
@@ -2526,7 +2389,6 @@
 {"case_id": "PMC5592425_01__Pneumocystis", "sample_id": "PMC5592425_01::Pneumocystis", "status": "done", "timestamp": "2026-11-28T15:02:47.020131", "error": null}
 {"case_id": "PMC5592425_02__Pneumocystis", "sample_id": "PMC5592425_02::Pneumocystis", "status": "done", "timestamp": "2026-11-28T15:02:48.957184", "error": null}
 {"case_id": "PMC5671693_03__Pneumocystis", "sample_id": "PMC5671693_03::Pneumocystis", "status": "done", "timestamp": "2026-11-28T15:02:50.311999", "error": null}
-{"case_id": "PMC5733135_01__Pneumocystis", "sample_id": "PMC5733135_01::Pneumocystis", "status": "failed", "timestamp": "2026-11-28T15:02:52.621188", "error": "Missing required XML tags: </stitched_reasoning>"}
 {"case_id": "PMC5738569_01__Pneumocystis", "sample_id": "PMC5738569_01::Pneumocystis", "status": "done", "timestamp": "2026-11-28T15:02:55.046715", "error": null}
 {"case_id": "PMC5829335_01__Pneumocystis", "sample_id": "PMC5829335_01::Pneumocystis", "status": "done", "timestamp": "2026-11-28T15:02:57.818711", "error": null}
 {"case_id": "PMC5829353_01__Pneumocystis", "sample_id": "PMC5829353_01::Pneumocystis", "status": "done", "timestamp": "2026-11-28T15:03:01.973850", "error": null}
@@ -2542,7 +2404,6 @@
 {"case_id": "PMC6398064_01__Pneumocystis", "sample_id": "PMC6398064_01::Pneumocystis", "status": "done", "timestamp": "2026-11-28T15:03:27.317471", "error": null}
 {"case_id": "PMC6431471_01__Pneumocystis", "sample_id": "PMC6431471_01::Pneumocystis", "status": "done", "timestamp": "2026-11-28T15:03:30.636276", "error": null}
 {"case_id": "PMC6431524_01__Pneumocystis", "sample_id": "PMC6431524_01::Pneumocystis", "status": "done", "timestamp": "2026-11-28T15:03:32.909087", "error": null}
-{"case_id": "PMC6449420_01__Pneumocystis", "sample_id": "PMC6449420_01::Pneumocystis", "status": "failed", "timestamp": "2026-11-28T15:03:35.045209", "error": "Missing required XML tags: </stitched_reasoning>"}
 {"case_id": "PMC6458937_01__Pneumocystis", "sample_id": "PMC6458937_01::Pneumocystis", "status": "done", "timestamp": "2026-11-28T15:03:37.087151", "error": null}
 {"case_id": "PMC6682634_04__Pneumocystis", "sample_id": "PMC6682634_04::Pneumocystis", "status": "done", "timestamp": "2026-11-28T15:03:38.748266", "error": null}
 {"case_id": "PMC6735298_01__Pneumocystis", "sample_id": "PMC6735298_01::Pneumocystis", "status": "done", "timestamp": "2026-11-28T15:03:40.965392", "error": null}
@@ -2604,7 +2465,6 @@
 {"case_id": "PMC9513037_01__Pneumocystis", "sample_id": "PMC9513037_01::Pneumocystis", "status": "done", "timestamp": "2026-11-28T15:06:10.731115", "error": null}
 {"case_id": "PMC9520566_01__Pneumocystis", "sample_id": "PMC9520566_01::Pneumocystis", "status": "done", "timestamp": "2026-11-28T15:06:12.938423", "error": null}
 {"case_id": "PMC9579333_01__Pneumocystis", "sample_id": "PMC9579333_01::Pneumocystis", "status": "done", "timestamp": "2026-11-28T15:06:14.991801", "error": null}
-{"case_id": "PMC9582132_01__Pneumocystis", "sample_id": "PMC9582132_01::Pneumocystis", "status": "failed", "timestamp": "2026-11-28T15:06:17.274140", "error": "Missing required XML tags: </stitched_reasoning>"}
 {"case_id": "PMC9582237_01__Pneumocystis", "sample_id": "PMC9582237_01::Pneumocystis", "status": "done", "timestamp": "2026-11-28T15:06:19.478058", "error": null}
 {"case_id": "PMC9647296_02__Pneumocystis", "sample_id": "PMC9647296_02::Pneumocystis", "status": "done", "timestamp": "2026-11-28T15:06:21.644411", "error": null}
 {"case_id": "PMC9712176_01__Pneumocystis", "sample_id": "PMC9712176_01::Pneumocystis", "status": "done", "timestamp": "2026-11-28T15:06:23.990160", "error": null}
@@ -2623,24 +2483,19 @@
 {"case_id": "PMC4947331_01__Rabies", "sample_id": "PMC4947331_01::Rabies", "status": "done", "timestamp": "2026-11-28T15:06:52.334373", "error": null}
 {"case_id": "PMC6501490_01__Rabies", "sample_id": "PMC6501490_01::Rabies", "status": "done", "timestamp": "2026-11-28T15:06:55.053266", "error": null}
 {"case_id": "PMC10025402_01__Syphilis", "sample_id": "PMC10025402_01::Syphilis", "status": "done", "timestamp": "2026-11-28T15:06:57.630203", "error": null}
-{"case_id": "PMC10062096_01__Syphilis", "sample_id": "PMC10062096_01::Syphilis", "status": "failed", "timestamp": "2026-11-28T15:07:00.105940", "error": "Missing required XML tags: </stitched_reasoning>"}
 {"case_id": "PMC10077138_01__Syphilis", "sample_id": "PMC10077138_01::Syphilis", "status": "done", "timestamp": "2026-11-28T15:07:02.980086", "error": null}
-{"case_id": "PMC10102933_01__Syphilis", "sample_id": "PMC10102933_01::Syphilis", "status": "failed", "timestamp": "2026-11-28T15:07:06.004343", "error": "Missing required XML tags: </stitched_reasoning>"}
 {"case_id": "PMC10202823_01__Syphilis", "sample_id": "PMC10202823_01::Syphilis", "status": "done", "timestamp": "2026-11-28T15:07:08.145770", "error": null}
 {"case_id": "PMC10203518_01__Syphilis", "sample_id": "PMC10203518_01::Syphilis", "status": "done", "timestamp": "2026-11-28T15:07:10.362279", "error": null}
 {"case_id": "PMC10232843_01__Syphilis", "sample_id": "PMC10232843_01::Syphilis", "status": "done", "timestamp": "2026-11-28T15:07:12.664616", "error": null}
 {"case_id": "PMC10239645_01__Syphilis", "sample_id": "PMC10239645_01::Syphilis", "status": "done", "timestamp": "2026-11-28T15:07:14.797287", "error": null}
 {"case_id": "PMC10293611_01__Syphilis", "sample_id": "PMC10293611_01::Syphilis", "status": "done", "timestamp": "2026-11-28T15:07:17.448199", "error": null}
-{"case_id": "PMC10332365_01__Syphilis", "sample_id": "PMC10332365_01::Syphilis", "status": "failed", "timestamp": "2026-11-28T15:07:20.432171", "error": "Missing required XML tags: </stitched_reasoning>"}
 {"case_id": "PMC10343119_01__Syphilis", "sample_id": "PMC10343119_01::Syphilis", "status": "done", "timestamp": "2026-11-28T15:07:22.427346", "error": null}
 {"case_id": "PMC10343126_01__Syphilis", "sample_id": "PMC10343126_01::Syphilis", "status": "done", "timestamp": "2026-11-28T15:07:25.018310", "error": null}
 {"case_id": "PMC10349567_01__Syphilis", "sample_id": "PMC10349567_01::Syphilis", "status": "done", "timestamp": "2026-11-28T15:07:26.977629", "error": null}
 {"case_id": "PMC10367206_01__Syphilis", "sample_id": "PMC10367206_01::Syphilis", "status": "done", "timestamp": "2026-11-28T15:07:28.912540", "error": null}
 {"case_id": "PMC10368100_01__Syphilis", "sample_id": "PMC10368100_01::Syphilis", "status": "done", "timestamp": "2026-11-28T15:07:31.072690", "error": null}
 {"case_id": "PMC10368104_01__Syphilis", "sample_id": "PMC10368104_01::Syphilis", "status": "done", "timestamp": "2026-11-28T15:07:33.924865", "error": null}
-{"case_id": "PMC10389653_01__Syphilis", "sample_id": "PMC10389653_01::Syphilis", "status": "failed", "timestamp": "2026-11-28T15:07:36.289878", "error": "Missing required XML tags: </stitched_reasoning>"}
 {"case_id": "PMC10436321_01__Syphilis", "sample_id": "PMC10436321_01::Syphilis", "status": "done", "timestamp": "2026-11-28T15:07:39.209797", "error": null}
-{"case_id": "PMC10580285_01__Syphilis", "sample_id": "PMC10580285_01::Syphilis", "status": "failed", "timestamp": "2026-11-28T15:07:42.688661", "error": "Missing required XML tags: </stitched_reasoning>"}
 {"case_id": "PMC10583717_01__Syphilis", "sample_id": "PMC10583717_01::Syphilis", "status": "done", "timestamp": "2026-11-28T15:07:46.027937", "error": null}
 {"case_id": "PMC10751170_01__Syphilis", "sample_id": "PMC10751170_01::Syphilis", "status": "done", "timestamp": "2026-11-28T15:07:48.225800", "error": null}
 {"case_id": "PMC10846475_01__Syphilis", "sample_id": "PMC10846475_01::Syphilis", "status": "done", "timestamp": "2026-11-28T15:07:49.609181", "error": null}
@@ -2663,15 +2518,12 @@
 {"case_id": "PMC12180874_01__Syphilis", "sample_id": "PMC12180874_01::Syphilis", "status": "done", "timestamp": "2026-11-28T15:08:32.379139", "error": null}
 {"case_id": "PMC12278972_01__Syphilis", "sample_id": "PMC12278972_01::Syphilis", "status": "done", "timestamp": "2026-11-28T15:08:34.323259", "error": null}
 {"case_id": "PMC12668655_04__Syphilis", "sample_id": "PMC12668655_04::Syphilis", "status": "done", "timestamp": "2026-11-28T15:08:35.940541", "error": null}
-{"case_id": "PMC12718504_01__Syphilis", "sample_id": "PMC12718504_01::Syphilis", "status": "failed", "timestamp": "2026-11-28T15:08:38.313815", "error": "Missing required XML tags: </stitched_reasoning>"}
-{"case_id": "PMC12745877_01__Syphilis", "sample_id": "PMC12745877_01::Syphilis", "status": "failed", "timestamp": "2026-11-28T15:08:40.298151", "error": "Missing required XML tags: </stitched_reasoning>"}
 {"case_id": "PMC12925367_01__Syphilis", "sample_id": "PMC12925367_01::Syphilis", "status": "done", "timestamp": "2026-11-28T15:08:42.459122", "error": null}
 {"case_id": "PMC13098544_01__Syphilis", "sample_id": "PMC13098544_01::Syphilis", "status": "done", "timestamp": "2026-11-28T15:08:44.715992", "error": null}
 {"case_id": "PMC1581458_01__Syphilis", "sample_id": "PMC1581458_01::Syphilis", "status": "done", "timestamp": "2026-11-28T15:08:47.497955", "error": null}
 {"case_id": "PMC2779291_01__Syphilis", "sample_id": "PMC2779291_01::Syphilis", "status": "done", "timestamp": "2026-11-28T15:08:49.661100", "error": null}
 {"case_id": "PMC2809364_01__Syphilis", "sample_id": "PMC2809364_01::Syphilis", "status": "done", "timestamp": "2026-11-28T15:08:51.351770", "error": null}
 {"case_id": "PMC2836290_01__Syphilis", "sample_id": "PMC2836290_01::Syphilis", "status": "done", "timestamp": "2026-11-28T15:08:55.064067", "error": null}
-{"case_id": "PMC2838360_01__Syphilis", "sample_id": "PMC2838360_01::Syphilis", "status": "failed", "timestamp": "2026-11-28T15:08:57.263779", "error": "Missing required XML tags: </stitched_reasoning>"}
 {"case_id": "PMC2886223_01__Syphilis", "sample_id": "PMC2886223_01::Syphilis", "status": "done", "timestamp": "2026-11-28T15:08:59.734617", "error": null}
 {"case_id": "PMC2967841_01__Syphilis", "sample_id": "PMC2967841_01::Syphilis", "status": "done", "timestamp": "2026-11-28T15:09:01.567162", "error": null}
 {"case_id": "PMC3033331_01__Syphilis", "sample_id": "PMC3033331_01::Syphilis", "status": "done", "timestamp": "2026-11-28T15:09:03.245647", "error": null}
@@ -2689,7 +2541,6 @@
 {"case_id": "PMC3564726_01__Syphilis", "sample_id": "PMC3564726_01::Syphilis", "status": "done", "timestamp": "2026-11-28T15:09:31.461166", "error": null}
 {"case_id": "PMC3605086_01__Syphilis", "sample_id": "PMC3605086_01::Syphilis", "status": "done", "timestamp": "2026-11-28T15:09:33.823338", "error": null}
 {"case_id": "PMC3722985_01__Syphilis", "sample_id": "PMC3722985_01::Syphilis", "status": "done", "timestamp": "2026-11-28T15:09:36.557568", "error": null}
-{"case_id": "PMC3730472_02__Syphilis", "sample_id": "PMC3730472_02::Syphilis", "status": "failed", "timestamp": "2026-11-28T15:09:38.632835", "error": "Missing required XML tags: </stitched_reasoning>"}
 {"case_id": "PMC3730474_01__Syphilis", "sample_id": "PMC3730474_01::Syphilis", "status": "done", "timestamp": "2026-11-28T15:09:41.302271", "error": null}
 {"case_id": "PMC3730478_01__Syphilis", "sample_id": "PMC3730478_01::Syphilis", "status": "done", "timestamp": "2026-11-28T15:09:43.954594", "error": null}
 {"case_id": "PMC3764954_01__Syphilis", "sample_id": "PMC3764954_01::Syphilis", "status": "done", "timestamp": "2026-11-28T15:09:46.020186", "error": null}
@@ -2702,7 +2553,6 @@
 {"case_id": "PMC4337617_01__Syphilis", "sample_id": "PMC4337617_01::Syphilis", "status": "done", "timestamp": "2026-11-28T15:10:07.549925", "error": null}
 {"case_id": "PMC4386190_01__Syphilis", "sample_id": "PMC4386190_01::Syphilis", "status": "done", "timestamp": "2026-11-28T15:10:09.502037", "error": null}
 {"case_id": "PMC4456579_01__Syphilis", "sample_id": "PMC4456579_01::Syphilis", "status": "done", "timestamp": "2026-11-28T15:10:10.874024", "error": null}
-{"case_id": "PMC4555910_01__Syphilis", "sample_id": "PMC4555910_01::Syphilis", "status": "failed", "timestamp": "2026-11-28T15:10:13.664649", "error": "Missing required XML tags: </stitched_reasoning>"}
 {"case_id": "PMC4639552_02__Syphilis", "sample_id": "PMC4639552_02::Syphilis", "status": "done", "timestamp": "2026-11-28T15:10:14.754099", "error": null}
 {"case_id": "PMC4719733_01__Syphilis", "sample_id": "PMC4719733_01::Syphilis", "status": "done", "timestamp": "2026-11-28T15:10:17.017525", "error": null}
 {"case_id": "PMC4847605_01__Syphilis", "sample_id": "PMC4847605_01::Syphilis", "status": "done", "timestamp": "2026-11-28T15:10:19.851033", "error": null}
@@ -2723,7 +2573,6 @@
 {"case_id": "PMC5529628_01__Syphilis", "sample_id": "PMC5529628_01::Syphilis", "status": "done", "timestamp": "2026-11-28T15:10:59.316632", "error": null}
 {"case_id": "PMC5529636_01__Syphilis", "sample_id": "PMC5529636_01::Syphilis", "status": "done", "timestamp": "2026-11-28T15:11:02.202070", "error": null}
 {"case_id": "PMC5591983_01__Syphilis", "sample_id": "PMC5591983_01::Syphilis", "status": "done", "timestamp": "2026-11-28T15:11:05.390172", "error": null}
-{"case_id": "PMC5664261_01__Syphilis", "sample_id": "PMC5664261_01::Syphilis", "status": "failed", "timestamp": "2026-11-28T15:11:07.606606", "error": "Missing required XML tags: </stitched_reasoning>"}
 {"case_id": "PMC5705882_01__Syphilis", "sample_id": "PMC5705882_01::Syphilis", "status": "done", "timestamp": "2026-11-28T15:11:10.076647", "error": null}
 {"case_id": "PMC5831235_01__Syphilis", "sample_id": "PMC5831235_01::Syphilis", "status": "done", "timestamp": "2026-11-28T15:11:12.535001", "error": null}
 {"case_id": "PMC5881977_01__Syphilis", "sample_id": "PMC5881977_01::Syphilis", "status": "done", "timestamp": "2026-11-28T15:11:15.344787", "error": null}
@@ -2738,12 +2587,10 @@
 {"case_id": "PMC6110555_01__Syphilis", "sample_id": "PMC6110555_01::Syphilis", "status": "done", "timestamp": "2026-11-28T15:11:37.034055", "error": null}
 {"case_id": "PMC6302270_01__Syphilis", "sample_id": "PMC6302270_01::Syphilis", "status": "done", "timestamp": "2026-11-28T15:11:39.081695", "error": null}
 {"case_id": "PMC6413717_01__Syphilis", "sample_id": "PMC6413717_01::Syphilis", "status": "done", "timestamp": "2026-11-28T15:11:41.563717", "error": null}
-{"case_id": "PMC6473054_01__Syphilis", "sample_id": "PMC6473054_01::Syphilis", "status": "failed", "timestamp": "2026-11-28T15:11:43.984751", "error": "Missing required XML tags: </stitched_reasoning>"}
 {"case_id": "PMC6477499_01__Syphilis", "sample_id": "PMC6477499_01::Syphilis", "status": "done", "timestamp": "2026-11-28T15:11:45.467701", "error": null}
 {"case_id": "PMC6484239_01__Syphilis", "sample_id": "PMC6484239_01::Syphilis", "status": "done", "timestamp": "2026-11-28T15:11:47.668726", "error": null}
 {"case_id": "PMC6531774_01__Syphilis", "sample_id": "PMC6531774_01::Syphilis", "status": "done", "timestamp": "2026-11-28T15:11:49.938734", "error": null}
 {"case_id": "PMC6532491_01__Syphilis", "sample_id": "PMC6532491_01::Syphilis", "status": "done", "timestamp": "2026-11-28T15:11:52.253729", "error": null}
-{"case_id": "PMC6589315_01__Syphilis", "sample_id": "PMC6589315_01::Syphilis", "status": "failed", "timestamp": "2026-11-28T15:11:54.221716", "error": "Missing required XML tags: </stitched_reasoning>"}
 {"case_id": "PMC6606769_01__Syphilis", "sample_id": "PMC6606769_01::Syphilis", "status": "done", "timestamp": "2026-11-28T15:11:56.871043", "error": null}
 {"case_id": "PMC6607444_01__Syphilis", "sample_id": "PMC6607444_01::Syphilis", "status": "done", "timestamp": "2026-11-28T15:11:58.395970", "error": null}
 {"case_id": "PMC6662440_01__Syphilis", "sample_id": "PMC6662440_01::Syphilis", "status": "done", "timestamp": "2026-11-28T15:12:01.736678", "error": null}
@@ -2751,13 +2598,10 @@
 {"case_id": "PMC6763761_01__Syphilis", "sample_id": "PMC6763761_01::Syphilis", "status": "done", "timestamp": "2026-11-28T15:12:06.543934", "error": null}
 {"case_id": "PMC6815980_01__Syphilis", "sample_id": "PMC6815980_01::Syphilis", "status": "done", "timestamp": "2026-11-28T15:12:08.475543", "error": null}
 {"case_id": "PMC6927064_01__Syphilis", "sample_id": "PMC6927064_01::Syphilis", "status": "done", "timestamp": "2026-11-28T15:12:11.117042", "error": null}
-{"case_id": "PMC6936928_01__Syphilis", "sample_id": "PMC6936928_01::Syphilis", "status": "failed", "timestamp": "2026-11-28T15:12:14.203297", "error": "Missing required XML tags: </stitched_reasoning>"}
-{"case_id": "PMC6974620_01__Syphilis", "sample_id": "PMC6974620_01::Syphilis", "status": "failed", "timestamp": "2026-11-28T15:12:17.211910", "error": "Missing required XML tags: </stitched_reasoning>"}
 {"case_id": "PMC7201786_01__Syphilis", "sample_id": "PMC7201786_01::Syphilis", "status": "done", "timestamp": "2026-11-28T15:12:20.480144", "error": null}
 {"case_id": "PMC7204337_01__Syphilis", "sample_id": "PMC7204337_01::Syphilis", "status": "done", "timestamp": "2026-11-28T15:12:23.256097", "error": null}
 {"case_id": "PMC7271266_01__Syphilis", "sample_id": "PMC7271266_01::Syphilis", "status": "done", "timestamp": "2026-11-28T15:12:26.261666", "error": null}
 {"case_id": "PMC7301693_01__Syphilis", "sample_id": "PMC7301693_01::Syphilis", "status": "done", "timestamp": "2026-11-28T15:12:28.530337", "error": null}
-{"case_id": "PMC7332998_01__Syphilis", "sample_id": "PMC7332998_01::Syphilis", "status": "failed", "timestamp": "2026-11-28T15:12:31.278697", "error": "Missing required XML tags: </stitched_reasoning>"}
 {"case_id": "PMC7343954_04__Syphilis", "sample_id": "PMC7343954_04::Syphilis", "status": "done", "timestamp": "2026-11-28T15:12:33.085372", "error": null}
 {"case_id": "PMC7545753_01__Syphilis", "sample_id": "PMC7545753_01::Syphilis", "status": "done", "timestamp": "2026-11-28T15:12:36.912299", "error": null}
 {"case_id": "PMC7563074_01__Syphilis", "sample_id": "PMC7563074_01::Syphilis", "status": "done", "timestamp": "2026-11-28T15:12:39.145717", "error": null}
@@ -2771,7 +2615,6 @@
 {"case_id": "PMC8055181_01__Syphilis", "sample_id": "PMC8055181_01::Syphilis", "status": "done", "timestamp": "2026-11-28T15:13:01.188825", "error": null}
 {"case_id": "PMC8081882_02__Syphilis", "sample_id": "PMC8081882_02::Syphilis", "status": "done", "timestamp": "2026-11-28T15:13:03.832648", "error": null}
 {"case_id": "PMC8132766_01__Syphilis", "sample_id": "PMC8132766_01::Syphilis", "status": "done", "timestamp": "2026-11-28T15:13:06.798346", "error": null}
-{"case_id": "PMC8138254_01__Syphilis", "sample_id": "PMC8138254_01::Syphilis", "status": "failed", "timestamp": "2026-11-28T15:13:09.584149", "error": "Missing required XML tags: </stitched_reasoning>"}
 {"case_id": "PMC8192201_01__Syphilis", "sample_id": "PMC8192201_01::Syphilis", "status": "done", "timestamp": "2026-11-28T15:13:11.457694", "error": null}
 {"case_id": "PMC8200608_01__Syphilis", "sample_id": "PMC8200608_01::Syphilis", "status": "done", "timestamp": "2026-11-28T15:13:14.835735", "error": null}
 {"case_id": "PMC8282370_01__Syphilis", "sample_id": "PMC8282370_01::Syphilis", "status": "done", "timestamp": "2026-11-28T15:13:17.020829", "error": null}
@@ -2788,14 +2631,12 @@
 {"case_id": "PMC8714461_01__Syphilis", "sample_id": "PMC8714461_01::Syphilis", "status": "done", "timestamp": "2026-11-28T15:13:41.560907", "error": null}
 {"case_id": "PMC8759583_01__Syphilis", "sample_id": "PMC8759583_01::Syphilis", "status": "done", "timestamp": "2026-11-28T15:13:43.258228", "error": null}
 {"case_id": "PMC8820373_01__Syphilis", "sample_id": "PMC8820373_01::Syphilis", "status": "done", "timestamp": "2026-11-28T15:13:46.375982", "error": null}
-{"case_id": "PMC8832051_01__Syphilis", "sample_id": "PMC8832051_01::Syphilis", "status": "failed", "timestamp": "2026-11-28T15:13:49.115666", "error": "Missing required XML tags: </stitched_reasoning>"}
 {"case_id": "PMC9019370_01__Syphilis", "sample_id": "PMC9019370_01::Syphilis", "status": "done", "timestamp": "2026-11-28T15:13:52.497706", "error": null}
 {"case_id": "PMC9073109_01__Syphilis", "sample_id": "PMC9073109_01::Syphilis", "status": "done", "timestamp": "2026-11-28T15:13:56.094976", "error": null}
 {"case_id": "PMC9093648_01__Syphilis", "sample_id": "PMC9093648_01::Syphilis", "status": "done", "timestamp": "2026-11-28T15:13:58.174018", "error": null}
 {"case_id": "PMC9195079_01__Syphilis", "sample_id": "PMC9195079_01::Syphilis", "status": "done", "timestamp": "2026-11-28T15:14:00.338760", "error": null}
 {"case_id": "PMC9215351_01__Syphilis", "sample_id": "PMC9215351_01::Syphilis", "status": "done", "timestamp": "2026-11-28T15:14:02.988717", "error": null}
 {"case_id": "PMC9263511_01__Syphilis", "sample_id": "PMC9263511_01::Syphilis", "status": "done", "timestamp": "2026-11-28T15:14:05.562714", "error": null}
-{"case_id": "PMC9282681_01__Syphilis", "sample_id": "PMC9282681_01::Syphilis", "status": "failed", "timestamp": "2026-11-28T15:14:08.656755", "error": "Missing required XML tags: </stitched_reasoning>"}
 {"case_id": "PMC9282706_01__Syphilis", "sample_id": "PMC9282706_01::Syphilis", "status": "done", "timestamp": "2026-11-28T15:14:10.929710", "error": null}
 {"case_id": "PMC9300819_01__Syphilis", "sample_id": "PMC9300819_01::Syphilis", "status": "done", "timestamp": "2026-11-28T15:14:14.156686", "error": null}
 {"case_id": "PMC9462547_01__Syphilis", "sample_id": "PMC9462547_01::Syphilis", "status": "done", "timestamp": "2026-11-28T15:14:16.708705", "error": null}
@@ -2828,7 +2669,6 @@
 {"case_id": "PMC10219828_01__Tuberculosis", "sample_id": "PMC10219828_01::Tuberculosis", "status": "done", "timestamp": "2026-11-28T15:15:21.655503", "error": null}
 {"case_id": "PMC10248429_01__Tuberculosis", "sample_id": "PMC10248429_01::Tuberculosis", "status": "done", "timestamp": "2026-11-28T15:15:23.403982", "error": null}
 {"case_id": "PMC10267296_01__Tuberculosis", "sample_id": "PMC10267296_01::Tuberculosis", "status": "done", "timestamp": "2026-11-28T15:15:25.591575", "error": null}
-{"case_id": "PMC10267541_02__Tuberculosis", "sample_id": "PMC10267541_02::Tuberculosis", "status": "failed", "timestamp": "2026-11-28T15:15:28.503104", "error": "Missing required XML tags: </stitched_reasoning>"}
 {"case_id": "PMC10311060_01__Tuberculosis", "sample_id": "PMC10311060_01::Tuberculosis", "status": "done", "timestamp": "2026-11-28T15:15:31.097458", "error": null}
 {"case_id": "PMC10335787_01__Tuberculosis", "sample_id": "PMC10335787_01::Tuberculosis", "status": "done", "timestamp": "2026-11-28T15:15:32.839653", "error": null}
 {"case_id": "PMC10362915_01__Tuberculosis", "sample_id": "PMC10362915_01::Tuberculosis", "status": "done", "timestamp": "2026-11-28T15:15:36.054702", "error": null}
@@ -2910,21 +2750,17 @@
 {"case_id": "PMC3994693_01__Tuberculosis", "sample_id": "PMC3994693_01::Tuberculosis", "status": "done", "timestamp": "2026-11-28T15:18:41.554737", "error": null}
 {"case_id": "PMC4078457_01__Tuberculosis", "sample_id": "PMC4078457_01::Tuberculosis", "status": "done", "timestamp": "2026-11-28T15:18:44.271838", "error": null}
 {"case_id": "PMC4085836_01__Tuberculosis", "sample_id": "PMC4085836_01::Tuberculosis", "status": "done", "timestamp": "2026-11-28T15:18:46.307190", "error": null}
-{"case_id": "PMC4150339_01__Tuberculosis", "sample_id": "PMC4150339_01::Tuberculosis", "status": "failed", "timestamp": "2026-11-28T15:18:48.806925", "error": "Missing required XML tags: </stitched_reasoning>"}
 {"case_id": "PMC4153214_01__Tuberculosis", "sample_id": "PMC4153214_01::Tuberculosis", "status": "done", "timestamp": "2026-11-28T15:18:50.470255", "error": null}
 {"case_id": "PMC4153276_01__Tuberculosis", "sample_id": "PMC4153276_01::Tuberculosis", "status": "done", "timestamp": "2026-11-28T15:18:51.992971", "error": null}
 {"case_id": "PMC4189908_01__Tuberculosis", "sample_id": "PMC4189908_01::Tuberculosis", "status": "done", "timestamp": "2026-11-28T15:18:54.638677", "error": null}
 {"case_id": "PMC4192926_01__Tuberculosis", "sample_id": "PMC4192926_01::Tuberculosis", "status": "done", "timestamp": "2026-11-28T15:18:56.915943", "error": null}
-{"case_id": "PMC4193390_01__Tuberculosis", "sample_id": "PMC4193390_01::Tuberculosis", "status": "failed", "timestamp": "2026-11-28T15:18:59.606684", "error": "Missing required XML tags: </stitched_reasoning>"}
 {"case_id": "PMC4237689_01__Tuberculosis", "sample_id": "PMC4237689_01::Tuberculosis", "status": "done", "timestamp": "2026-11-28T15:19:02.170869", "error": null}
 {"case_id": "PMC4242899_01__Tuberculosis", "sample_id": "PMC4242899_01::Tuberculosis", "status": "done", "timestamp": "2026-11-28T15:19:04.368302", "error": null}
 {"case_id": "PMC4247007_01__Tuberculosis", "sample_id": "PMC4247007_01::Tuberculosis", "status": "done", "timestamp": "2026-11-28T15:19:07.368213", "error": null}
-{"case_id": "PMC4296413_01__Tuberculosis", "sample_id": "PMC4296413_01::Tuberculosis", "status": "failed", "timestamp": "2026-11-28T15:19:09.133677", "error": "Missing required XML tags: </stitched_reasoning>"}
 {"case_id": "PMC4314884_01__Tuberculosis", "sample_id": "PMC4314884_01::Tuberculosis", "status": "done", "timestamp": "2026-11-28T15:19:11.505671", "error": null}
 {"case_id": "PMC4489418_01__Tuberculosis", "sample_id": "PMC4489418_01::Tuberculosis", "status": "done", "timestamp": "2026-11-28T15:19:13.186976", "error": null}
 {"case_id": "PMC4584436_01__Tuberculosis", "sample_id": "PMC4584436_01::Tuberculosis", "status": "done", "timestamp": "2026-11-28T15:19:15.260121", "error": null}
 {"case_id": "PMC4677577_01__Tuberculosis", "sample_id": "PMC4677577_01::Tuberculosis", "status": "done", "timestamp": "2026-11-28T15:19:17.825740", "error": null}
-{"case_id": "PMC4731994_01__Tuberculosis", "sample_id": "PMC4731994_01::Tuberculosis", "status": "failed", "timestamp": "2026-11-28T15:19:19.851071", "error": "Missing required XML tags: </stitched_reasoning>"}
 {"case_id": "PMC4847605_01__Tuberculosis", "sample_id": "PMC4847605_01::Tuberculosis", "status": "done", "timestamp": "2026-11-28T15:19:22.849336", "error": null}
 {"case_id": "PMC4901839_01__Tuberculosis", "sample_id": "PMC4901839_01::Tuberculosis", "status": "done", "timestamp": "2026-11-28T15:19:26.970006", "error": null}
 {"case_id": "PMC4926288_01__Tuberculosis", "sample_id": "PMC4926288_01::Tuberculosis", "status": "done", "timestamp": "2026-11-28T15:19:29.180676", "error": null}
@@ -2935,7 +2771,6 @@
 {"case_id": "PMC5396431_01__Tuberculosis", "sample_id": "PMC5396431_01::Tuberculosis", "status": "done", "timestamp": "2026-11-28T15:19:42.194133", "error": null}
 {"case_id": "PMC5458707_01__Tuberculosis", "sample_id": "PMC5458707_01::Tuberculosis", "status": "done", "timestamp": "2026-11-28T15:19:43.692962", "error": null}
 {"case_id": "PMC548298_01__Tuberculosis", "sample_id": "PMC548298_01::Tuberculosis", "status": "done", "timestamp": "2026-11-28T15:19:45.536545", "error": null}
-{"case_id": "PMC5578524_01__Tuberculosis", "sample_id": "PMC5578524_01::Tuberculosis", "status": "failed", "timestamp": "2026-11-28T15:19:48.392710", "error": "Missing required XML tags: </stitched_reasoning>"}
 {"case_id": "PMC5585683_01__Tuberculosis", "sample_id": "PMC5585683_01::Tuberculosis", "status": "done", "timestamp": "2026-11-28T15:19:50.879667", "error": null}
 {"case_id": "PMC5680998_01__Tuberculosis", "sample_id": "PMC5680998_01::Tuberculosis", "status": "done", "timestamp": "2026-11-28T15:19:53.602818", "error": null}
 {"case_id": "PMC5903130_01__Tuberculosis", "sample_id": "PMC5903130_01::Tuberculosis", "status": "done", "timestamp": "2026-11-28T15:19:55.517420", "error": null}
@@ -2953,11 +2788,9 @@
 {"case_id": "PMC6396576_01__Tuberculosis", "sample_id": "PMC6396576_01::Tuberculosis", "status": "done", "timestamp": "2026-11-28T15:20:27.917234", "error": null}
 {"case_id": "PMC6442326_01__Tuberculosis", "sample_id": "PMC6442326_01::Tuberculosis", "status": "done", "timestamp": "2026-11-28T15:20:29.898658", "error": null}
 {"case_id": "PMC6487139_01__Tuberculosis", "sample_id": "PMC6487139_01::Tuberculosis", "status": "done", "timestamp": "2026-11-28T15:20:32.502169", "error": null}
-{"case_id": "PMC6542496_01__Tuberculosis", "sample_id": "PMC6542496_01::Tuberculosis", "status": "failed", "timestamp": "2026-11-28T15:20:34.562958", "error": "Missing required XML tags: </stitched_reasoning>"}
 {"case_id": "PMC6560332_01__Tuberculosis", "sample_id": "PMC6560332_01::Tuberculosis", "status": "done", "timestamp": "2026-11-28T15:20:37.411839", "error": null}
 {"case_id": "PMC6584983_01__Tuberculosis", "sample_id": "PMC6584983_01::Tuberculosis", "status": "done", "timestamp": "2026-11-28T15:20:39.411088", "error": null}
 {"case_id": "PMC6676783_01__Tuberculosis", "sample_id": "PMC6676783_01::Tuberculosis", "status": "done", "timestamp": "2026-11-28T15:20:40.853169", "error": null}
-{"case_id": "PMC6779781_01__Tuberculosis", "sample_id": "PMC6779781_01::Tuberculosis", "status": "failed", "timestamp": "2026-11-28T15:20:43.740304", "error": "Missing required XML tags: </stitched_reasoning>"}
 {"case_id": "PMC6890184_01__Tuberculosis", "sample_id": "PMC6890184_01::Tuberculosis", "status": "done", "timestamp": "2026-11-28T15:20:46.613397", "error": null}
 {"case_id": "PMC6949674_01__Tuberculosis", "sample_id": "PMC6949674_01::Tuberculosis", "status": "done", "timestamp": "2026-11-28T15:20:48.862112", "error": null}
 {"case_id": "PMC7083182_01__Tuberculosis", "sample_id": "PMC7083182_01::Tuberculosis", "status": "done", "timestamp": "2026-11-28T15:20:51.200047", "error": null}
@@ -2966,7 +2799,6 @@
 {"case_id": "PMC7370326_01__Tuberculosis", "sample_id": "PMC7370326_01::Tuberculosis", "status": "done", "timestamp": "2026-11-28T15:20:57.438057", "error": null}
 {"case_id": "PMC7388635_01__Tuberculosis", "sample_id": "PMC7388635_01::Tuberculosis", "status": "done", "timestamp": "2026-11-28T15:20:59.356807", "error": null}
 {"case_id": "PMC7398877_01__Tuberculosis", "sample_id": "PMC7398877_01::Tuberculosis", "status": "done", "timestamp": "2026-11-28T15:21:01.749654", "error": null}
-{"case_id": "PMC7467892_01__Tuberculosis", "sample_id": "PMC7467892_01::Tuberculosis", "status": "failed", "timestamp": "2026-11-28T15:21:03.725685", "error": "Missing required XML tags: </stitched_reasoning>"}
 {"case_id": "PMC7479423_01__Tuberculosis", "sample_id": "PMC7479423_01::Tuberculosis", "status": "done", "timestamp": "2026-11-28T15:21:05.698648", "error": null}
 {"case_id": "PMC7500831_01__Tuberculosis", "sample_id": "PMC7500831_01::Tuberculosis", "status": "done", "timestamp": "2026-11-28T15:21:07.620651", "error": null}
 {"case_id": "PMC7521098_01__Tuberculosis", "sample_id": "PMC7521098_01::Tuberculosis", "status": "done", "timestamp": "2026-11-28T15:21:09.391858", "error": null}
@@ -2982,7 +2814,6 @@
 {"case_id": "PMC8010170_01__Tuberculosis", "sample_id": "PMC8010170_01::Tuberculosis", "status": "done", "timestamp": "2026-11-28T15:21:34.647702", "error": null}
 {"case_id": "PMC8022158_01__Tuberculosis", "sample_id": "PMC8022158_01::Tuberculosis", "status": "done", "timestamp": "2026-11-28T15:21:36.769039", "error": null}
 {"case_id": "PMC8046485_01__Tuberculosis", "sample_id": "PMC8046485_01::Tuberculosis", "status": "done", "timestamp": "2026-11-28T15:21:39.083250", "error": null}
-{"case_id": "PMC8140758_01__Tuberculosis", "sample_id": "PMC8140758_01::Tuberculosis", "status": "failed", "timestamp": "2026-11-28T15:21:41.668324", "error": "Missing required XML tags: </stitched_reasoning>"}
 {"case_id": "PMC8164866_01__Tuberculosis", "sample_id": "PMC8164866_01::Tuberculosis", "status": "done", "timestamp": "2026-11-28T15:21:44.365900", "error": null}
 {"case_id": "PMC8192201_01__Tuberculosis", "sample_id": "PMC8192201_01::Tuberculosis", "status": "done", "timestamp": "2026-11-28T15:21:47.705655", "error": null}
 {"case_id": "PMC8222916_01__Tuberculosis", "sample_id": "PMC8222916_01::Tuberculosis", "status": "done", "timestamp": "2026-11-28T15:21:50.896075", "error": null}
@@ -3000,20 +2831,15 @@
 {"case_id": "PMC8634327_01__Tuberculosis", "sample_id": "PMC8634327_01::Tuberculosis", "status": "done", "timestamp": "2026-11-28T15:22:19.221958", "error": null}
 {"case_id": "PMC8650667_01__Tuberculosis", "sample_id": "PMC8650667_01::Tuberculosis", "status": "done", "timestamp": "2026-11-28T15:22:21.094665", "error": null}
 {"case_id": "PMC8650847_01__Tuberculosis", "sample_id": "PMC8650847_01::Tuberculosis", "status": "done", "timestamp": "2026-11-28T15:22:23.177796", "error": null}
-{"case_id": "PMC8666487_01__Tuberculosis", "sample_id": "PMC8666487_01::Tuberculosis", "status": "failed", "timestamp": "2026-11-28T15:22:25.673400", "error": "Missing required XML tags: </stitched_reasoning>"}
 {"case_id": "PMC8696155_01__Tuberculosis", "sample_id": "PMC8696155_01::Tuberculosis", "status": "done", "timestamp": "2026-11-28T15:22:27.845454", "error": null}
 {"case_id": "PMC8864130_01__Tuberculosis", "sample_id": "PMC8864130_01::Tuberculosis", "status": "done", "timestamp": "2026-11-28T15:22:30.240396", "error": null}
 {"case_id": "PMC9051404_01__Tuberculosis", "sample_id": "PMC9051404_01::Tuberculosis", "status": "done", "timestamp": "2026-11-28T15:22:33.417134", "error": null}
 {"case_id": "PMC9132688_01__Tuberculosis", "sample_id": "PMC9132688_01::Tuberculosis", "status": "done", "timestamp": "2026-11-28T15:22:35.201912", "error": null}
 {"case_id": "PMC9133385_01__Tuberculosis", "sample_id": "PMC9133385_01::Tuberculosis", "status": "done", "timestamp": "2026-11-28T15:22:38.666659", "error": null}
-{"case_id": "PMC9139337_01__Tuberculosis", "sample_id": "PMC9139337_01::Tuberculosis", "status": "failed", "timestamp": "2026-11-28T15:22:41.781383", "error": "Missing required XML tags: </stitched_reasoning>"}
 {"case_id": "PMC9165714_01__Tuberculosis", "sample_id": "PMC9165714_01::Tuberculosis", "status": "done", "timestamp": "2026-11-28T15:22:44.808668", "error": null}
-{"case_id": "PMC9198831_01__Tuberculosis", "sample_id": "PMC9198831_01::Tuberculosis", "status": "failed", "timestamp": "2026-11-28T15:22:46.497675", "error": "Missing required XML tags: </stitched_reasoning>"}
 {"case_id": "PMC9201408_01__Tuberculosis", "sample_id": "PMC9201408_01::Tuberculosis", "status": "done", "timestamp": "2026-11-28T15:22:49.747679", "error": null}
 {"case_id": "PMC9241052_01__Tuberculosis", "sample_id": "PMC9241052_01::Tuberculosis", "status": "done", "timestamp": "2026-11-28T15:22:52.391682", "error": null}
-{"case_id": "PMC9253533_01__Tuberculosis", "sample_id": "PMC9253533_01::Tuberculosis", "status": "failed", "timestamp": "2026-11-28T15:22:54.964035", "error": "Missing required XML tags: </stitched_reasoning>"}
 {"case_id": "PMC9263511_01__Tuberculosis", "sample_id": "PMC9263511_01::Tuberculosis", "status": "done", "timestamp": "2026-11-28T15:22:57.189681", "error": null}
-{"case_id": "PMC9273775_01__Tuberculosis", "sample_id": "PMC9273775_01::Tuberculosis", "status": "failed", "timestamp": "2026-11-28T15:22:59.094694", "error": "Missing required XML tags: </stitched_reasoning>"}
 {"case_id": "PMC9302883_01__Tuberculosis", "sample_id": "PMC9302883_01::Tuberculosis", "status": "done", "timestamp": "2026-11-28T15:23:02.352044", "error": null}
 {"case_id": "PMC9353032_01__Tuberculosis", "sample_id": "PMC9353032_01::Tuberculosis", "status": "done", "timestamp": "2026-11-28T15:23:04.876205", "error": null}
 {"case_id": "PMC9483631_01__Tuberculosis", "sample_id": "PMC9483631_01::Tuberculosis", "status": "done", "timestamp": "2026-11-28T15:23:07.789670", "error": null}
@@ -3025,7 +2851,6 @@
 {"case_id": "PMC4662510_01__Yellow_Fever", "sample_id": "PMC4662510_01::Yellow_Fever", "status": "done", "timestamp": "2026-11-28T15:23:22.595205", "error": null}
 {"case_id": "PMC5176218_01__Yellow_Fever", "sample_id": "PMC5176218_01::Yellow_Fever", "status": "done", "timestamp": "2026-11-28T15:23:24.200667", "error": null}
 {"case_id": "PMC5749440_01__Yellow_Fever", "sample_id": "PMC5749440_01::Yellow_Fever", "status": "done", "timestamp": "2026-11-28T15:23:26.087656", "error": null}
-{"case_id": "PMC7310355_01__Yellow_Fever", "sample_id": "PMC7310355_01::Yellow_Fever", "status": "failed", "timestamp": "2026-11-28T15:23:28.568044", "error": "Missing required XML tags: </stitched_reasoning>"}
 {"case_id": "PMC8749146_01__Yellow_Fever", "sample_id": "PMC8749146_01::Yellow_Fever", "status": "done", "timestamp": "2026-11-28T15:23:31.771826", "error": null}
 {"case_id": "PMC10062096_01__Syphilis", "sample_id": "PMC10062096_01::Syphilis", "status": "done", "timestamp": "2026-11-28T15:50:05.361693", "error": null}
 {"case_id": "PMC10102933_01__Syphilis", "sample_id": "PMC10102933_01::Syphilis", "status": "done", "timestamp": "2026-11-28T15:50:05.361824", "error": null}
