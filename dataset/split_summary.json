@@ -1,0 +1,306 @@
+{
+  "total_unique_case_ids": 2283,
+  "total_records": 2507,
+  "patient_leakage_across_splits": 0,
+  "splits": {
+    "train_sft": {
+      "total_records": 1756,
+      "unique_case_ids": 1606,
+      "positive_records": 1135,
+      "negative_records": 621,
+      "per_disease": {
+        "aspergillosis": {
+          "POSITIVE": 78,
+          "NEGATIVE": 49,
+          "total": 127
+        },
+        "brucellosis": {
+          "POSITIVE": 80,
+          "NEGATIVE": 42,
+          "total": 122
+        },
+        "covid 19": {
+          "POSITIVE": 76,
+          "NEGATIVE": 43,
+          "total": 119
+        },
+        "cryptococcosis": {
+          "POSITIVE": 86,
+          "NEGATIVE": 39,
+          "total": 125
+        },
+        "cytomegalovirus": {
+          "POSITIVE": 58,
+          "NEGATIVE": 45,
+          "total": 103
+        },
+        "dengue": {
+          "POSITIVE": 73,
+          "NEGATIVE": 47,
+          "total": 120
+        },
+        "echinococcosis": {
+          "POSITIVE": 76,
+          "NEGATIVE": 40,
+          "total": 116
+        },
+        "histoplasmosis": {
+          "POSITIVE": 55,
+          "NEGATIVE": 31,
+          "total": 86
+        },
+        "hiv aids": {
+          "POSITIVE": 44,
+          "NEGATIVE": 33,
+          "total": 77
+        },
+        "leishmaniasis": {
+          "POSITIVE": 81,
+          "NEGATIVE": 36,
+          "total": 117
+        },
+        "leprosy": {
+          "POSITIVE": 28,
+          "NEGATIVE": 18,
+          "total": 46
+        },
+        "malaria": {
+          "POSITIVE": 73,
+          "NEGATIVE": 40,
+          "total": 113
+        },
+        "neurocysticercosis": {
+          "POSITIVE": 36,
+          "NEGATIVE": 16,
+          "total": 52
+        },
+        "nocardiosis": {
+          "POSITIVE": 38,
+          "NEGATIVE": 18,
+          "total": 56
+        },
+        "pneumocystis": {
+          "POSITIVE": 67,
+          "NEGATIVE": 33,
+          "total": 100
+        },
+        "syphilis": {
+          "POSITIVE": 84,
+          "NEGATIVE": 47,
+          "total": 131
+        },
+        "tuberculosis": {
+          "POSITIVE": 102,
+          "NEGATIVE": 44,
+          "total": 146
+        }
+      }
+    },
+    "test_benchmark": {
+      "total_records": 315,
+      "unique_case_ids": 283,
+      "positive_records": 198,
+      "negative_records": 117,
+      "per_disease": {
+        "aspergillosis": {
+          "POSITIVE": 13,
+          "NEGATIVE": 9,
+          "total": 22
+        },
+        "brucellosis": {
+          "POSITIVE": 14,
+          "NEGATIVE": 10,
+          "total": 24
+        },
+        "covid 19": {
+          "POSITIVE": 13,
+          "NEGATIVE": 7,
+          "total": 20
+        },
+        "cryptococcosis": {
+          "POSITIVE": 14,
+          "NEGATIVE": 6,
+          "total": 20
+        },
+        "cytomegalovirus": {
+          "POSITIVE": 11,
+          "NEGATIVE": 10,
+          "total": 21
+        },
+        "dengue": {
+          "POSITIVE": 12,
+          "NEGATIVE": 8,
+          "total": 20
+        },
+        "echinococcosis": {
+          "POSITIVE": 14,
+          "NEGATIVE": 8,
+          "total": 22
+        },
+        "histoplasmosis": {
+          "POSITIVE": 9,
+          "NEGATIVE": 5,
+          "total": 14
+        },
+        "hiv aids": {
+          "POSITIVE": 7,
+          "NEGATIVE": 6,
+          "total": 13
+        },
+        "leishmaniasis": {
+          "POSITIVE": 14,
+          "NEGATIVE": 10,
+          "total": 24
+        },
+        "leprosy": {
+          "POSITIVE": 5,
+          "NEGATIVE": 3,
+          "total": 8
+        },
+        "malaria": {
+          "POSITIVE": 13,
+          "NEGATIVE": 7,
+          "total": 20
+        },
+        "neurocysticercosis": {
+          "POSITIVE": 6,
+          "NEGATIVE": 3,
+          "total": 9
+        },
+        "nocardiosis": {
+          "POSITIVE": 7,
+          "NEGATIVE": 3,
+          "total": 10
+        },
+        "pneumocystis": {
+          "POSITIVE": 12,
+          "NEGATIVE": 8,
+          "total": 20
+        },
+        "syphilis": {
+          "POSITIVE": 14,
+          "NEGATIVE": 7,
+          "total": 21
+        },
+        "tuberculosis": {
+          "POSITIVE": 20,
+          "NEGATIVE": 7,
+          "total": 27
+        }
+      }
+    },
+    "rag_knowledge_base": {
+      "total_records": 436,
+      "unique_case_ids": 394,
+      "positive_records": 277,
+      "negative_records": 159,
+      "per_disease": {
+        "aspergillosis": {
+          "POSITIVE": 18,
+          "NEGATIVE": 11,
+          "total": 29
+        },
+        "brucellosis": {
+          "POSITIVE": 18,
+          "NEGATIVE": 11,
+          "total": 29
+        },
+        "cholera": {
+          "POSITIVE": 6,
+          "NEGATIVE": 2,
+          "total": 8
+        },
+        "covid 19": {
+          "POSITIVE": 18,
+          "NEGATIVE": 11,
+          "total": 29
+        },
+        "cryptococcosis": {
+          "POSITIVE": 19,
+          "NEGATIVE": 12,
+          "total": 31
+        },
+        "cytomegalovirus": {
+          "POSITIVE": 16,
+          "NEGATIVE": 12,
+          "total": 28
+        },
+        "dengue": {
+          "POSITIVE": 18,
+          "NEGATIVE": 13,
+          "total": 31
+        },
+        "ebola filovirus": {
+          "POSITIVE": 2,
+          "NEGATIVE": 1,
+          "total": 3
+        },
+        "echinococcosis": {
+          "POSITIVE": 18,
+          "NEGATIVE": 10,
+          "total": 28
+        },
+        "histoplasmosis": {
+          "POSITIVE": 12,
+          "NEGATIVE": 8,
+          "total": 20
+        },
+        "hiv aids": {
+          "POSITIVE": 10,
+          "NEGATIVE": 7,
+          "total": 17
+        },
+        "leishmaniasis": {
+          "POSITIVE": 18,
+          "NEGATIVE": 9,
+          "total": 27
+        },
+        "leprosy": {
+          "POSITIVE": 7,
+          "NEGATIVE": 4,
+          "total": 11
+        },
+        "malaria": {
+          "POSITIVE": 17,
+          "NEGATIVE": 9,
+          "total": 26
+        },
+        "neurocysticercosis": {
+          "POSITIVE": 9,
+          "NEGATIVE": 3,
+          "total": 12
+        },
+        "nocardiosis": {
+          "POSITIVE": 8,
+          "NEGATIVE": 4,
+          "total": 12
+        },
+        "pneumocystis": {
+          "POSITIVE": 16,
+          "NEGATIVE": 7,
+          "total": 23
+        },
+        "rabies": {
+          "POSITIVE": 3,
+          "NEGATIVE": 2,
+          "total": 5
+        },
+        "syphilis": {
+          "POSITIVE": 18,
+          "NEGATIVE": 11,
+          "total": 29
+        },
+        "tuberculosis": {
+          "POSITIVE": 23,
+          "NEGATIVE": 10,
+          "total": 33
+        },
+        "yellow fever": {
+          "POSITIVE": 3,
+          "NEGATIVE": 2,
+          "total": 5
+        }
+      }
+    }
+  }
+}
