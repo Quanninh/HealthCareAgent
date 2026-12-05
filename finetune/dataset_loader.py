@@ -37,6 +37,61 @@ DEFAULT_MANIFEST_FILE = os.path.join(DEFAULT_DATA_DIR, "split_summary.json")
 
 DEFAULT_QUESTION_OPEN = "Which diseases is the patient positive?"
 
+
+def load_hf_token(env_path: Optional[str] = None, login_hub: bool = False) -> Optional[str]:
+    """
+    Loads HF_TOKEN from environment variables or a local .env file (checking
+    `finetune/.env` and repo `.env`), sets `os.environ["HF_TOKEN"]` if found,
+    and optionally authenticates with `huggingface_hub.login`.
+    """
+    token = (os.environ.get("HF_TOKEN") or os.environ.get("HUGGING_FACE_HUB_TOKEN") or "").strip()
+
+    if not token:
+        candidate_paths = []
+        if env_path:
+            candidate_paths.append(env_path)
+        else:
+            finetune_dir = os.path.dirname(os.path.abspath(__file__))
+            repo_root = os.path.dirname(finetune_dir)
+            candidate_paths.extend([
+                os.path.join(finetune_dir, ".env"),
+                os.path.join(repo_root, ".env"),
+            ])
+
+        for path in candidate_paths:
+            if not os.path.isfile(path):
+                continue
+            try:
+                with open(path, "r", encoding="utf-8") as f:
+                    for raw_line in f:
+                        line = raw_line.strip()
+                        if not line or line.startswith("#") or "=" not in line:
+                            continue
+                        if line.startswith("export "):
+                            line = line[len("export "):].strip()
+                        key, val = line.split("=", 1)
+                        key = key.strip()
+                        val = val.strip().strip('"').strip("'")
+                        if key in ("HF_TOKEN", "HUGGING_FACE_HUB_TOKEN") and val:
+                            token = val
+                            break
+            except OSError:
+                continue
+            if token:
+                break
+
+    if token:
+        os.environ.setdefault("HF_TOKEN", token)
+        if login_hub:
+            try:
+                from huggingface_hub import login
+                login(token=token, add_to_git_credential=False)
+            except Exception:
+                pass
+        return token
+
+    return None
+
 DEFAULT_SYSTEM_PROMPT = (
     "You are an expert infectious disease clinician and diagnostic adjudicator. "
     "Evaluate the patient's clinical presentation (history, physical examination, "
@@ -413,7 +468,6 @@ def load_dataset_from_path(
 
 # Aliases
 load_clinical_soap_dataset = load_dataset_from_path
-load_gt_reasoning_dataset = load_dataset_from_path
 
 
 if __name__ == "__main__":

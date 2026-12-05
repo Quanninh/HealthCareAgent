@@ -1,22 +1,3 @@
-"""
-train_qlora.py
-
-Supervised Fine-Tuning (SFT) using QLoRA for Clinical Diagnostic LLMs.
-
-Context:
-Trains on the pre-split clinical dataset in finetune/dataset/train_sft.jsonl
-(1,756 records across 17 infectious diseases, with binary POSITIVE and NEGATIVE labels).
-Performs parameter-efficient Supervised Fine-Tuning (QLoRA) on the base model
-(e.g., Meta-Llama-3-8B-Instruct) with completion-only Cross-Entropy loss masking.
-
-Task Instruction:
-Evaluates the concatenated clinical presentation (Subjective & Objective prose without
-section headers) and outputs the standardized 3-part clinical assessment:
-    Clinical Label: <POSITIVE or NEGATIVE>
-    Target Disease: <target_disease>
-    Assessment & Confirmation: <definitive diagnosis, confirmatory evidence, differentials ruled out, and management/outcome>
-"""
-
 import os
 import sys
 import argparse
@@ -29,6 +10,7 @@ from finetune.dataset_loader import (
     load_dataset_from_path,
     load_clinical_soap_dataset,
     format_positive_diseases_prompt,
+    load_hf_token,
     DEFAULT_SOAP_DIR,
     DEFAULT_TRAIN_FILE,
 )
@@ -272,6 +254,7 @@ def parse_arguments():
 # ================= Main Training Routine =================
 def main():
     args = parse_arguments()
+    load_hf_token(login_hub=not args.dry_run)
 
     model_name = args.student_model if args.student_model is not None else args.model_name_or_path
     dataset_path = args.gt_file if args.gt_file is not None else args.dataset_path

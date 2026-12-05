@@ -21,6 +21,7 @@ from finetune.dataset_loader import (
     load_soap_record,
     format_positive_diseases_prompt,
     extract_claims_from_presentation,
+    load_hf_token,
 )
 
 DEFAULT_BERTSCORE_MODEL = "microsoft/BiomedNLP-BiomedBERT-base-uncased-abstract-fulltext"
@@ -1796,6 +1797,7 @@ def main():
     parser.add_argument("--dry_run", action="store_true", help="Validate label-aware and semantic metrics without GPU")
 
     args = parser.parse_args()
+    load_hf_token(login_hub=not args.dry_run)
     if args.compare_base:
         args.eval_mode = "compare"
 

@@ -1,14 +1,3 @@
-"""
-inference_qlora.py
-
-Inference script for the fine-tuned Clinical LLM (Base Model + QLoRA Adapter).
-Evaluates patient cases with the concatenated clinical presentation (Subjective + Objective
-without field labels) and generates the 3-part clinical adjudication:
-    Clinical Label: <POSITIVE or NEGATIVE>
-    Target Disease: <target_disease>
-    Assessment & Confirmation: <assessment_and_confirmation>
-"""
-
 import os
 import sys
 import json
@@ -23,6 +12,7 @@ from finetune.dataset_loader import (
     format_positive_diseases_prompt,
     format_soap_presentation,
     load_soap_record,
+    load_hf_token,
     DEFAULT_SOAP_DIR,
     DEFAULT_TEST_FILE,
     DEFAULT_SYSTEM_PROMPT,
@@ -194,6 +184,7 @@ def main():
     )
 
     args = parser.parse_args()
+    load_hf_token(login_hub=not args.dry_run)
     include_candidate_hint = not args.no_candidate_hint
 
     candidate_disease = args.disease
