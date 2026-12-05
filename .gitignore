@@ -23,3 +23,8 @@ Thumbs.db
 
 # related paper
 related_materials/
+
+# Other branches
+data/
+document/
+scripts/join_audit_results.py
