@@ -1,23 +1,15 @@
 """
 schemas.py: Formal label space definitions and typed data models.
 
-Defines the label enumerations used by both Stage 1 (Entity Verification) and
-Stage 2 (Disease Diagnosis), plus the Pydantic data models for structured I/O.
+Defines the binary disease label enumeration used by Snorkel in stage2_diagnosis.py,
+plus Pydantic data models for scispaCy/MedSpaCy entity extraction and diagnosis output.
 """
 from enum import IntEnum
 from typing import List, Optional, Dict, Any
 from pydantic import BaseModel, Field
 
 
-# ─── Stage 1 Label Space ───────────────────────────────────────────────
-class EntityValidity(IntEnum):
-    """Binary label for clinical-entity fact-checking."""
-    ABSTAIN  = -1
-    INVALID  =  0   # Negated, hallucinated, historical, or non-patient entity
-    VALID    =  1   # Confirmed active clinical problem for the patient
-
-
-# ─── Stage 2 Label Space ───────────────────────────────────────────────
+# ─── Disease Diagnosis Label Space ─────────────────────────────────────
 class BinaryDiseaseLabel(IntEnum):
     """Independent binary label for each disease classifier."""
     ABSTAIN  = -1
@@ -38,7 +30,6 @@ class ClinicalEntity(BaseModel):
     experiencer: str         # "patient", "family_member", "other"
     sentence_context: str
     ontology_mapping: Optional[Dict[str, Any]] = None
-    valid_probability: Optional[float] = None
 
 
 class DiseaseDiagnosis(BaseModel):
