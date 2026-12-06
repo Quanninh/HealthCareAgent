@@ -515,13 +515,12 @@ DISEASE_HOMONYMS = {
 # Concluding Diagnostic Frames & Alternative Disease Indicators
 # ─────────────────────────────────────────────────────────────────────────────
 # Explicit diagnostic confirmation phrasing typically found in title or concluding narrative
+# (Excludes weak/treatment phrases like "consistent with" or "started on ... for" per Protocol Section 8)
 CONCLUDING_DIAGNOSIS_PATTERNS = [
     r"\b(final|definitive|confirmed|discharge|primary|histological|pathological)\s+diagnosis\s+(?:was|is|of)\s+([a-zA-Z\s\-]{3,45})",
     r"\bwas\s+(?:finally\s+)?diagnosed\s+with\s+([a-zA-Z\s\-]{3,45})",
     r"\bdiagnosis\s+of\s+([a-zA-Z\s\-]{3,45})\s+was\s+(?:confirmed|established|made)\b",
     r"\b(?:biopsy|histopathology|surgical pathology|pathology)\s+(?:revealed|confirmed|showed)\s+([a-zA-Z\s\-]{3,45})",
-    r"\bconsistent\s+with\s+(?:a\s+diagnosis\s+of\s+)?([a-zA-Z\s\-]{3,45})",
-    r"\bstarted\s+on\s+[^.\n]{0,30}\s+(?:for|to treat)\s+([a-zA-Z\s\-]{3,45})",
 ]
 # Explicit non-target disease entities frequently encountered in rule-out case series
 COMMON_NON_TARGET_DISEASE_TERMS = [

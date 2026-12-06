@@ -283,13 +283,13 @@ def has_explicit_confirmed_dx(x, disease_name: str) -> bool:
                 if any(term in extracted for term in d_terms):
                     return True
 
-    # 2. Explicit affirmation phrases anywhere in case_text
+    # 2. Explicit affirmation phrases in title or concluding narrative (no bare "case of")
     for term in d_terms:
         if len(term) < 4:
             continue
         t_esc = re.escape(term)
         if re.search(
-            rf"\b(diagnosed with|diagnosis of|confirmed|case of)\s+(?:acute\s+|severe\s+|pulmonary\s+|visceral\s+|cutaneous\s+|cerebral\s+)?{t_esc}\b",
+            rf"\b(diagnosed with|confirmed diagnosis of|definitive diagnosis of|confirmed)\s+(?:acute\s+|severe\s+|pulmonary\s+|visceral\s+|cutaneous\s+|cerebral\s+)?{t_esc}\b",
             f"{title_lower}. {tail_text}",
         ):
             return True
@@ -602,30 +602,24 @@ def run_stage2_multilabel_diagnosis(
                 continue
 
             d_terms = _disease_terms(d)
-            title_pos = -1
-            in_title = False
-            for term in d_terms:
-                pos = title_text.find(term)
-                if pos != -1:
-                    in_title = True
-                    if title_pos == -1 or pos < title_pos:
-                        title_pos = pos
+            in_title = any(term in title_text for term in d_terms)
 
-            title_order_bonus = (15 - min(15, title_pos / 5)) if (in_title and title_pos >= 0) else 0
-            score = (
-                (100 if has_e1 else 0)
-                + (50 if in_title else 0)
-                + title_order_bonus
-                + (25 if has_e2 else 0)
-                + (15 if has_dx else 0)
-                + (p * 10)
-            )
-            candidate_scores.append((d, score, p))
+            # Let Snorkel's calibrated probability drive ranking directly;
+            # break near-ties (within 0.02) by title presence and VPD evidence strength.
+            candidate_scores.append((
+                d,
+                round(p / 0.02) * 0.02,  # primary: Snorkel P(POSITIVE) (0.02 tie-band)
+                1 if in_title else 0,    # tie-breaker 1: primary disease in title
+                1 if has_e1 else 0,      # tie-breaker 2: E1 confirmatory lab
+                1 if has_dx else 0,      # tie-breaker 3: explicit confirmed diagnosis
+                1 if has_e2 else 0,      # tie-breaker 4: E2 strong serology
+                p,                       # tie-breaker 5: exact Snorkel probability
+            ))
 
         if not candidate_scores:
             return "UNKNOWN (Insufficient Evidence)"
 
-        candidate_scores.sort(key=lambda item: (item[1], item[2]), reverse=True)
+        candidate_scores.sort(key=lambda item: item[1:], reverse=True)
         return candidate_scores[0][0]
 
     df_patients["predicted_disease"] = df_patients.apply(_get_top_disease, axis=1)
