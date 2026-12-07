@@ -77,6 +77,7 @@ from clinical_knowledge import (
     COMMON_NON_TARGET_DISEASE_TERMS,
     GENERIC_COMPLICATION_BLACKLIST,
     is_valid_relational_affirmation,
+    is_valid_e2_relational_affirmation,
     parse_brucellosis_titer,
     parse_leptospirosis_titer,
     parse_leishmaniasis_titer,
@@ -196,11 +197,7 @@ def has_e1_evidence(x, disease_name: str) -> bool:
         return True
     if is_valid_relational_affirmation(combined, disease_name):
         return True
-    if disease_name == "Brucellosis" and parse_brucellosis_titer(case_text):
-        return True
     if disease_name == "Leptospirosis" and parse_leptospirosis_titer(case_text, 400):
-        return True
-    if disease_name == "Leishmaniasis" and parse_leishmaniasis_titer(case_text, 800):
         return True
     return False
 
@@ -209,11 +206,19 @@ def has_e2_evidence(x, disease_name: str) -> bool:
     """E2: Disease-specific strong serology or diagnostic algorithm evidence."""
     e2_serology = DISEASE_E2_SEROLOGY.get(disease_name, [])
     case_text = getattr(x, "case_presentation", "")
+    title_text = getattr(x, "title", "")
     affirmed_spans = getattr(x, "affirmed_spans", [])
+    combined = f"{title_text}. {case_text}" if title_text else case_text
 
     if _span_match(affirmed_spans, e2_serology) or _text_contains(case_text, e2_serology):
         return True
+    if is_valid_e2_relational_affirmation(combined, disease_name):
+        return True
+    if disease_name == "Brucellosis" and parse_brucellosis_titer(case_text):
+        return True
     if disease_name == "Leptospirosis" and parse_leptospirosis_titer(case_text, 100):
+        return True
+    if disease_name == "Leishmaniasis" and parse_leishmaniasis_titer(case_text, 800):
         return True
     return False
 
@@ -586,7 +591,8 @@ def run_stage2_multilabel_diagnosis(
             if p < 0.50:
                 continue
 
-            has_e1 = has_e1_evidence(row, d) or has_grounded_cui_evidence(row, d)
+            has_e1 = has_e1_evidence(row, d)
+            has_cui = has_grounded_cui_evidence(row, d)
             has_e2 = has_e2_evidence(row, d)
             has_dx = has_explicit_confirmed_dx(row, d)
 
@@ -597,8 +603,8 @@ def run_stage2_multilabel_diagnosis(
                 if has_homonym_or_discourse(case_text, title_text, d):
                     continue
 
-            # Step 11 VPD requirement: must have E1, E2, or explicit confirmed diagnosis
-            if not (has_e1 or has_e2 or has_dx):
+            # Step 11 VPD requirement: must have E1, E2, explicit confirmed dx, or grounded CUI
+            if not (has_e1 or has_e2 or has_dx or has_cui):
                 continue
 
             d_terms = _disease_terms(d)

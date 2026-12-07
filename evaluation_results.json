@@ -7,37 +7,37 @@
   },
   "overall_summary": {
     "total_cases": 981,
-    "patient_aware_correct": 686,
-    "overall_accuracy": 0.6993,
+    "patient_aware_correct": 669,
+    "overall_accuracy": 0.682,
     "confirmed_positive_candidates": {
       "total": 602,
-      "correctly_diagnosed": 469,
-      "accuracy": 0.7791,
-      "missed_or_misdiagnosed": 133
+      "correctly_diagnosed": 355,
+      "accuracy": 0.5897,
+      "missed_or_misdiagnosed": 247
     },
     "co_screened_differential_rule_outs": {
       "total": 21,
-      "correctly_diagnosed_co_disease": 14,
-      "accuracy": 0.6667,
-      "misdiagnosed": 7
+      "correctly_diagnosed_co_disease": 16,
+      "accuracy": 0.7619,
+      "misdiagnosed": 5
     },
     "out_of_scope_rule_outs": {
       "total": 51,
-      "correctly_rejected_unknown": 21,
-      "rejection_rate": 0.4118,
-      "incorrectly_given_positive": 30
+      "correctly_rejected_unknown": 43,
+      "rejection_rate": 0.8431,
+      "incorrectly_given_positive": 8
     },
     "excluded_documents": {
       "total": 307,
-      "correctly_rejected_unknown": 182,
-      "rejection_rate": 0.5928,
-      "incorrectly_given_positive": 125
+      "correctly_rejected_unknown": 255,
+      "rejection_rate": 0.8306,
+      "incorrectly_given_positive": 52
     },
     "macro_averages": {
-      "precision": 0.3626,
-      "recall": 0.8634,
-      "f1_score": 0.4786,
-      "roc_auc": 0.9255
+      "precision": 0.4115,
+      "recall": 0.6792,
+      "f1_score": 0.4627,
+      "roc_auc": 0.828
     }
   },
   "disease_benchmarks": [
@@ -46,150 +46,150 @@
       "pos_count": 55,
       "neg_count": 926,
       "total": 981,
-      "precision": 0.43564356435643564,
-      "recall": 0.8,
-      "f1_score": 0.5641025641025641,
-      "roc_auc": 0.8605046141763204
+      "precision": 0.6666666666666666,
+      "recall": 0.6545454545454545,
+      "f1_score": 0.6605504587155964,
+      "roc_auc": 0.8669644610249361
     },
     {
       "disease": "MALARIA",
       "pos_count": 50,
       "neg_count": 931,
       "total": 981,
-      "precision": 0.3902439024390244,
-      "recall": 0.96,
-      "f1_score": 0.5549132947976878,
-      "roc_auc": 0.9723523093447906
+      "precision": 0.7058823529411765,
+      "recall": 0.72,
+      "f1_score": 0.7128712871287128,
+      "roc_auc": 0.9217078410311493
     },
     {
       "disease": "EBOLA_FILOVIRUS",
       "pos_count": 4,
       "neg_count": 977,
       "total": 981,
-      "precision": 0.10810810810810811,
+      "precision": 0.12903225806451613,
       "recall": 1.0,
-      "f1_score": 0.1951219512195122,
-      "roc_auc": 0.99539406345957
+      "f1_score": 0.22857142857142856,
+      "roc_auc": 0.9984646878198566
     },
     {
       "disease": "TUBERCULOSIS",
       "pos_count": 77,
       "neg_count": 904,
       "total": 981,
-      "precision": 0.45652173913043476,
-      "recall": 0.8181818181818182,
-      "f1_score": 0.586046511627907,
-      "roc_auc": 0.8728881737731297
+      "precision": 0.6111111111111112,
+      "recall": 0.42857142857142855,
+      "f1_score": 0.5038167938931297,
+      "roc_auc": 0.6565049994253535
     },
     {
       "disease": "COVID-19",
       "pos_count": 50,
       "neg_count": 931,
       "total": 981,
-      "precision": 0.3482142857142857,
-      "recall": 0.78,
-      "f1_score": 0.48148148148148145,
-      "roc_auc": 0.8575510204081633
+      "precision": 0.4268292682926829,
+      "recall": 0.7,
+      "f1_score": 0.5303030303030303,
+      "roc_auc": 0.8270891514500538
     },
     {
       "disease": "HIV_AIDS",
       "pos_count": 65,
       "neg_count": 916,
       "total": 981,
-      "precision": 0.3333333333333333,
-      "recall": 0.8153846153846154,
-      "f1_score": 0.4732142857142857,
-      "roc_auc": 0.8703728585824656
+      "precision": 0.35064935064935066,
+      "recall": 0.4153846153846154,
+      "f1_score": 0.38028169014084506,
+      "roc_auc": 0.6583137386630836
     },
     {
       "disease": "CHIKUNGUNYA",
       "pos_count": 20,
       "neg_count": 961,
       "total": 981,
-      "precision": 0.2909090909090909,
-      "recall": 0.8,
-      "f1_score": 0.4266666666666667,
-      "roc_auc": 0.8821800208116547
+      "precision": 0.2708333333333333,
+      "recall": 0.65,
+      "f1_score": 0.38235294117647056,
+      "roc_auc": 0.8046566077003122
     },
     {
       "disease": "ZIKA",
       "pos_count": 24,
       "neg_count": 957,
       "total": 981,
-      "precision": 0.2878787878787879,
-      "recall": 0.7916666666666666,
-      "f1_score": 0.4222222222222222,
-      "roc_auc": 0.9502568791361894
+      "precision": 0.3181818181818182,
+      "recall": 0.875,
+      "f1_score": 0.4666666666666667,
+      "roc_auc": 0.9364768373389064
     },
     {
       "disease": "BRUCELLOSIS",
       "pos_count": 72,
       "neg_count": 909,
       "total": 981,
-      "precision": 0.8275862068965517,
-      "recall": 1.0,
-      "f1_score": 0.9056603773584906,
-      "roc_auc": 0.9955460823860164
+      "precision": 0.8970588235294118,
+      "recall": 0.8472222222222222,
+      "f1_score": 0.8714285714285714,
+      "roc_auc": 0.9300131402029093
     },
     {
       "disease": "LEISHMANIASIS",
       "pos_count": 85,
       "neg_count": 896,
       "total": 981,
-      "precision": 0.6981132075471698,
-      "recall": 0.8705882352941177,
-      "f1_score": 0.774869109947644,
-      "roc_auc": 0.9326352415966386
+      "precision": 0.6875,
+      "recall": 0.7764705882352941,
+      "f1_score": 0.7292817679558011,
+      "roc_auc": 0.9034926470588235
     },
     {
       "disease": "TYPHOID_FEVER",
       "pos_count": 26,
       "neg_count": 955,
       "total": 981,
-      "precision": 0.3448275862068966,
-      "recall": 0.7692307692307693,
-      "f1_score": 0.47619047619047616,
-      "roc_auc": 0.9032017720499395
+      "precision": 0.3269230769230769,
+      "recall": 0.6538461538461539,
+      "f1_score": 0.4358974358974359,
+      "roc_auc": 0.8582158679017317
     },
     {
       "disease": "CHOLERA",
       "pos_count": 18,
       "neg_count": 963,
       "total": 981,
-      "precision": 0.3333333333333333,
-      "recall": 1.0,
-      "f1_score": 0.5,
-      "roc_auc": 0.9949232721818391
+      "precision": 0.16666666666666666,
+      "recall": 0.3333333333333333,
+      "f1_score": 0.2222222222222222,
+      "roc_auc": 0.6171685704395985
     },
     {
       "disease": "RABIES",
       "pos_count": 3,
       "neg_count": 978,
       "total": 981,
-      "precision": 0.05555555555555555,
-      "recall": 1.0,
-      "f1_score": 0.10526315789473684,
-      "roc_auc": 0.9894342194955692
+      "precision": 0.05,
+      "recall": 0.6666666666666666,
+      "f1_score": 0.09302325581395349,
+      "roc_auc": 0.667348329925017
     },
     {
       "disease": "LEPTOSPIROSIS",
       "pos_count": 50,
       "neg_count": 931,
       "total": 981,
-      "precision": 0.4782608695652174,
-      "recall": 0.88,
-      "f1_score": 0.6197183098591549,
-      "roc_auc": 0.944468313641246
+      "precision": 0.5128205128205128,
+      "recall": 0.8,
+      "f1_score": 0.625,
+      "roc_auc": 0.9148872180451129
     },
     {
       "disease": "YELLOW_FEVER",
       "pos_count": 3,
       "neg_count": 978,
       "total": 981,
-      "precision": 0.05,
+      "precision": 0.05263157894736842,
       "recall": 0.6666666666666666,
-      "f1_score": 0.09302325581395349,
-      "roc_auc": 0.8602590320381731
+      "f1_score": 0.0975609756097561,
+      "roc_auc": 0.8585548738922972
     }
   ],
   "case_evaluations": [
@@ -226,8 +226,8 @@
       "target_disease": "Brucellosis",
       "validated_label": "POSITIVE",
       "ground_truth_label": "Brucellosis",
-      "predicted_disease": "Brucellosis",
-      "match": true,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": false,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
         "brucellosis"
@@ -240,8 +240,8 @@
       "target_disease": "Brucellosis",
       "validated_label": "EXCLUDED_NON_TARGET_CASE",
       "ground_truth_label": "Brucellosis EXCLUDED_NON_TARGET_CASE",
-      "predicted_disease": "HIV_AIDS",
-      "match": false,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": true,
       "evaluation_category": "EXCLUDED_DOCUMENT",
       "co_tested_positives": []
     },
@@ -308,8 +308,8 @@
       "target_disease": "Brucellosis",
       "validated_label": "POSITIVE",
       "ground_truth_label": "Brucellosis",
-      "predicted_disease": "Brucellosis",
-      "match": true,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": false,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
         "brucellosis"
@@ -348,8 +348,8 @@
       "target_disease": "Brucellosis",
       "validated_label": "POSITIVE",
       "ground_truth_label": "Brucellosis",
-      "predicted_disease": "Brucellosis",
-      "match": true,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": false,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
         "brucellosis"
@@ -444,8 +444,8 @@
       "target_disease": "Brucellosis",
       "validated_label": "POSITIVE",
       "ground_truth_label": "Brucellosis",
-      "predicted_disease": "Brucellosis",
-      "match": true,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": false,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
         "brucellosis"
@@ -500,8 +500,8 @@
       "target_disease": "Brucellosis",
       "validated_label": "POSITIVE",
       "ground_truth_label": "Brucellosis",
-      "predicted_disease": "Brucellosis",
-      "match": true,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": false,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
         "brucellosis"
@@ -526,8 +526,8 @@
       "target_disease": "Brucellosis",
       "validated_label": "POSITIVE",
       "ground_truth_label": "Brucellosis",
-      "predicted_disease": "Brucellosis",
-      "match": true,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": false,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
         "brucellosis"
@@ -554,8 +554,8 @@
       "target_disease": "Brucellosis",
       "validated_label": "POSITIVE",
       "ground_truth_label": "Brucellosis",
-      "predicted_disease": "Brucellosis",
-      "match": true,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": false,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
         "brucellosis"
@@ -622,8 +622,8 @@
       "target_disease": "Brucellosis",
       "validated_label": "POSITIVE",
       "ground_truth_label": "Brucellosis",
-      "predicted_disease": "Brucellosis",
-      "match": true,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": false,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
         "brucellosis"
@@ -636,8 +636,8 @@
       "target_disease": "Brucellosis",
       "validated_label": "POSITIVE",
       "ground_truth_label": "Brucellosis",
-      "predicted_disease": "Brucellosis",
-      "match": true,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": false,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
         "brucellosis"
@@ -820,8 +820,8 @@
       "target_disease": "Brucellosis",
       "validated_label": "POSITIVE",
       "ground_truth_label": "Brucellosis",
-      "predicted_disease": "Brucellosis",
-      "match": true,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": false,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
         "brucellosis"
@@ -834,8 +834,8 @@
       "target_disease": "Brucellosis",
       "validated_label": "POSITIVE",
       "ground_truth_label": "Brucellosis",
-      "predicted_disease": "Brucellosis",
-      "match": true,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": false,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
         "brucellosis"
@@ -848,8 +848,8 @@
       "target_disease": "Brucellosis",
       "validated_label": "POSITIVE",
       "ground_truth_label": "Brucellosis",
-      "predicted_disease": "Brucellosis",
-      "match": true,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": false,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
         "brucellosis"
@@ -1080,8 +1080,8 @@
       "target_disease": "Brucellosis",
       "validated_label": "POSITIVE",
       "ground_truth_label": "Brucellosis",
-      "predicted_disease": "Brucellosis",
-      "match": true,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": false,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
         "brucellosis"
@@ -1210,8 +1210,8 @@
       "target_disease": "Brucellosis",
       "validated_label": "EXCLUDED_NON_TARGET_CASE",
       "ground_truth_label": "Brucellosis EXCLUDED_NON_TARGET_CASE",
-      "predicted_disease": "HIV_AIDS",
-      "match": false,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": true,
       "evaluation_category": "EXCLUDED_DOCUMENT",
       "co_tested_positives": []
     },
@@ -1312,8 +1312,8 @@
       "target_disease": "Brucellosis",
       "validated_label": "POSITIVE",
       "ground_truth_label": "Brucellosis",
-      "predicted_disease": "Brucellosis",
-      "match": true,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": false,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
         "brucellosis"
@@ -1352,8 +1352,8 @@
       "target_disease": "Brucellosis",
       "validated_label": "POSITIVE",
       "ground_truth_label": "Brucellosis",
-      "predicted_disease": "Brucellosis",
-      "match": true,
+      "predicted_disease": "Tuberculosis",
+      "match": false,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
         "brucellosis"
@@ -1366,8 +1366,8 @@
       "target_disease": "Brucellosis",
       "validated_label": "POSITIVE",
       "ground_truth_label": "Brucellosis",
-      "predicted_disease": "Brucellosis",
-      "match": true,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": false,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
         "brucellosis"
@@ -1434,8 +1434,8 @@
       "target_disease": "Brucellosis",
       "validated_label": "POSITIVE",
       "ground_truth_label": "Brucellosis",
-      "predicted_disease": "Brucellosis",
-      "match": true,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": false,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
         "brucellosis"
@@ -1530,7 +1530,7 @@
       "target_disease": "Brucellosis",
       "validated_label": "POSITIVE",
       "ground_truth_label": "Brucellosis",
-      "predicted_disease": "Tuberculosis",
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
       "match": false,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
@@ -1682,8 +1682,8 @@
       "target_disease": "COVID-19",
       "validated_label": "POSITIVE",
       "ground_truth_label": "COVID-19",
-      "predicted_disease": "COVID-19",
-      "match": true,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": false,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
         "covid_19"
@@ -1832,8 +1832,8 @@
       "target_disease": "COVID-19",
       "validated_label": "EXCLUDED_NON_TARGET_CASE",
       "ground_truth_label": "COVID-19 EXCLUDED_NON_TARGET_CASE",
-      "predicted_disease": "COVID-19",
-      "match": false,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": true,
       "evaluation_category": "EXCLUDED_DOCUMENT",
       "co_tested_positives": []
     },
@@ -1844,8 +1844,8 @@
       "target_disease": "COVID-19",
       "validated_label": "POSITIVE",
       "ground_truth_label": "COVID-19",
-      "predicted_disease": "COVID-19",
-      "match": true,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": false,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
         "covid_19"
@@ -1912,8 +1912,8 @@
       "target_disease": "COVID-19",
       "validated_label": "NEGATIVE",
       "ground_truth_label": "COVID-19 NEGATIVE",
-      "predicted_disease": "HIV_AIDS",
-      "match": false,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": true,
       "evaluation_category": "OUT_OF_SCOPE_NEGATIVE",
       "co_tested_positives": []
     },
@@ -2304,8 +2304,8 @@
       "target_disease": "COVID-19",
       "validated_label": "UNRESOLVED",
       "ground_truth_label": "COVID-19 UNRESOLVED",
-      "predicted_disease": "Rabies",
-      "match": false,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": true,
       "evaluation_category": "EXCLUDED_DOCUMENT",
       "co_tested_positives": []
     },
@@ -2402,8 +2402,8 @@
       "target_disease": "COVID-19",
       "validated_label": "POSITIVE",
       "ground_truth_label": "COVID-19",
-      "predicted_disease": "COVID-19",
-      "match": true,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": false,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
         "covid_19"
@@ -2460,8 +2460,8 @@
       "match": false,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
-        "covid_19",
-        "malaria"
+        "malaria",
+        "covid_19"
       ]
     },
     {
@@ -2495,8 +2495,8 @@
       "target_disease": "COVID-19",
       "validated_label": "EXCLUDED_NON_TARGET_CASE",
       "ground_truth_label": "COVID-19 EXCLUDED_NON_TARGET_CASE",
-      "predicted_disease": "Malaria",
-      "match": false,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": true,
       "evaluation_category": "EXCLUDED_DOCUMENT",
       "co_tested_positives": []
     },
@@ -2643,8 +2643,8 @@
       "target_disease": "COVID-19",
       "validated_label": "UNRESOLVED",
       "ground_truth_label": "COVID-19 UNRESOLVED",
-      "predicted_disease": "COVID-19",
-      "match": false,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": true,
       "evaluation_category": "EXCLUDED_DOCUMENT",
       "co_tested_positives": []
     },
@@ -2655,8 +2655,8 @@
       "target_disease": "COVID-19",
       "validated_label": "POSITIVE",
       "ground_truth_label": "COVID-19",
-      "predicted_disease": "COVID-19",
-      "match": true,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": false,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
         "covid_19"
@@ -2697,8 +2697,8 @@
       "target_disease": "COVID-19",
       "validated_label": "UNRESOLVED",
       "ground_truth_label": "COVID-19 UNRESOLVED",
-      "predicted_disease": "COVID-19",
-      "match": false,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": true,
       "evaluation_category": "EXCLUDED_DOCUMENT",
       "co_tested_positives": []
     },
@@ -2709,8 +2709,8 @@
       "target_disease": "COVID-19",
       "validated_label": "EXCLUDED_NON_TARGET_CASE",
       "ground_truth_label": "COVID-19 EXCLUDED_NON_TARGET_CASE",
-      "predicted_disease": "COVID-19",
-      "match": false,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": true,
       "evaluation_category": "EXCLUDED_DOCUMENT",
       "co_tested_positives": []
     },
@@ -2735,12 +2735,12 @@
       "target_disease": "COVID-19",
       "validated_label": "POSITIVE",
       "ground_truth_label": "COVID-19",
-      "predicted_disease": "HIV_AIDS",
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
       "match": false,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
-        "covid_19",
-        "hiv_aids"
+        "hiv_aids",
+        "covid_19"
       ]
     },
     {
@@ -2750,8 +2750,8 @@
       "target_disease": "COVID-19",
       "validated_label": "UNRESOLVED",
       "ground_truth_label": "COVID-19 UNRESOLVED",
-      "predicted_disease": "COVID-19",
-      "match": false,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": true,
       "evaluation_category": "EXCLUDED_DOCUMENT",
       "co_tested_positives": []
     },
@@ -2774,8 +2774,8 @@
       "target_disease": "COVID-19",
       "validated_label": "EXCLUDED_NON_TARGET_CASE",
       "ground_truth_label": "COVID-19 EXCLUDED_NON_TARGET_CASE",
-      "predicted_disease": "COVID-19",
-      "match": false,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": true,
       "evaluation_category": "EXCLUDED_DOCUMENT",
       "co_tested_positives": []
     },
@@ -2798,8 +2798,8 @@
       "target_disease": "COVID-19",
       "validated_label": "EXCLUDED_NON_TARGET_CASE",
       "ground_truth_label": "COVID-19 EXCLUDED_NON_TARGET_CASE",
-      "predicted_disease": "COVID-19",
-      "match": false,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": true,
       "evaluation_category": "EXCLUDED_DOCUMENT",
       "co_tested_positives": []
     },
@@ -2810,8 +2810,8 @@
       "target_disease": "COVID-19",
       "validated_label": "EXCLUDED_NON_TARGET_CASE",
       "ground_truth_label": "COVID-19 EXCLUDED_NON_TARGET_CASE",
-      "predicted_disease": "COVID-19",
-      "match": false,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": true,
       "evaluation_category": "EXCLUDED_DOCUMENT",
       "co_tested_positives": []
     },
@@ -2822,8 +2822,8 @@
       "target_disease": "COVID-19",
       "validated_label": "EXCLUDED_NON_TARGET_CASE",
       "ground_truth_label": "COVID-19 EXCLUDED_NON_TARGET_CASE",
-      "predicted_disease": "COVID-19",
-      "match": false,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": true,
       "evaluation_category": "EXCLUDED_DOCUMENT",
       "co_tested_positives": []
     },
@@ -2846,8 +2846,8 @@
       "target_disease": "Chikungunya",
       "validated_label": "POSITIVE",
       "ground_truth_label": "Chikungunya",
-      "predicted_disease": "Chikungunya",
-      "match": true,
+      "predicted_disease": "Dengue",
+      "match": false,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
         "chikungunya"
@@ -2888,7 +2888,7 @@
       "target_disease": "Chikungunya",
       "validated_label": "EXCLUDED_NON_TARGET_CASE",
       "ground_truth_label": "Chikungunya EXCLUDED_NON_TARGET_CASE",
-      "predicted_disease": "Chikungunya",
+      "predicted_disease": "Zika",
       "match": false,
       "evaluation_category": "EXCLUDED_DOCUMENT",
       "co_tested_positives": [
@@ -2966,7 +2966,7 @@
       "target_disease": "Chikungunya",
       "validated_label": "POSITIVE",
       "ground_truth_label": "Chikungunya",
-      "predicted_disease": "HIV_AIDS",
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
       "match": false,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
@@ -3036,8 +3036,8 @@
       "target_disease": "Chikungunya",
       "validated_label": "POSITIVE",
       "ground_truth_label": "Chikungunya",
-      "predicted_disease": "Tuberculosis",
-      "match": false,
+      "predicted_disease": "Chikungunya",
+      "match": true,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
         "chikungunya"
@@ -3050,8 +3050,8 @@
       "target_disease": "Chikungunya",
       "validated_label": "POSITIVE",
       "ground_truth_label": "Chikungunya",
-      "predicted_disease": "Chikungunya",
-      "match": true,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": false,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
         "chikungunya"
@@ -3064,8 +3064,8 @@
       "target_disease": "Chikungunya",
       "validated_label": "POSITIVE",
       "ground_truth_label": "Chikungunya",
-      "predicted_disease": "HIV_AIDS",
-      "match": false,
+      "predicted_disease": "Chikungunya",
+      "match": true,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
         "chikungunya"
@@ -3121,8 +3121,8 @@
       "target_disease": "Chikungunya",
       "validated_label": "POSITIVE",
       "ground_truth_label": "Chikungunya",
-      "predicted_disease": "HIV_AIDS",
-      "match": false,
+      "predicted_disease": "Chikungunya",
+      "match": true,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
         "chikungunya"
@@ -3163,7 +3163,7 @@
       "target_disease": "Chikungunya",
       "validated_label": "POSITIVE",
       "ground_truth_label": "Chikungunya",
-      "predicted_disease": "Dengue",
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
       "match": false,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
@@ -3191,8 +3191,8 @@
       "target_disease": "Chikungunya",
       "validated_label": "POSITIVE",
       "ground_truth_label": "Chikungunya",
-      "predicted_disease": "Zika",
-      "match": false,
+      "predicted_disease": "Chikungunya",
+      "match": true,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
         "chikungunya"
@@ -3233,8 +3233,8 @@
       "target_disease": "Cholera",
       "validated_label": "POSITIVE",
       "ground_truth_label": "Cholera",
-      "predicted_disease": "Cholera",
-      "match": true,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": false,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
         "cholera"
@@ -3261,8 +3261,8 @@
       "target_disease": "Cholera",
       "validated_label": "POSITIVE",
       "ground_truth_label": "Cholera",
-      "predicted_disease": "Cholera",
-      "match": true,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": false,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
         "cholera"
@@ -3287,8 +3287,8 @@
       "target_disease": "Cholera",
       "validated_label": "EXCLUDED_NON_SINGLE_PATIENT",
       "ground_truth_label": "Cholera EXCLUDED_NON_SINGLE_PATIENT",
-      "predicted_disease": "Cholera",
-      "match": false,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": true,
       "evaluation_category": "EXCLUDED_DOCUMENT",
       "co_tested_positives": []
     },
@@ -3299,8 +3299,8 @@
       "target_disease": "Cholera",
       "validated_label": "EXCLUDED_NON_SINGLE_PATIENT",
       "ground_truth_label": "Cholera EXCLUDED_NON_SINGLE_PATIENT",
-      "predicted_disease": "Cholera",
-      "match": false,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": true,
       "evaluation_category": "EXCLUDED_DOCUMENT",
       "co_tested_positives": []
     },
@@ -3311,7 +3311,7 @@
       "target_disease": "Cholera",
       "validated_label": "EXCLUDED_NON_SINGLE_PATIENT",
       "ground_truth_label": "Cholera EXCLUDED_NON_SINGLE_PATIENT",
-      "predicted_disease": "COVID-19",
+      "predicted_disease": "Ebola_Filovirus",
       "match": false,
       "evaluation_category": "EXCLUDED_DOCUMENT",
       "co_tested_positives": []
@@ -3335,8 +3335,8 @@
       "target_disease": "Cholera",
       "validated_label": "POSITIVE",
       "ground_truth_label": "Cholera",
-      "predicted_disease": "Cholera",
-      "match": true,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": false,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
         "cholera"
@@ -3349,8 +3349,8 @@
       "target_disease": "Cholera",
       "validated_label": "POSITIVE",
       "ground_truth_label": "Cholera",
-      "predicted_disease": "Cholera",
-      "match": true,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": false,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
         "cholera"
@@ -3375,8 +3375,8 @@
       "target_disease": "Cholera",
       "validated_label": "POSITIVE",
       "ground_truth_label": "Cholera",
-      "predicted_disease": "Cholera",
-      "match": true,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": false,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
         "cholera"
@@ -3389,8 +3389,8 @@
       "target_disease": "Cholera",
       "validated_label": "POSITIVE",
       "ground_truth_label": "Cholera",
-      "predicted_disease": "Cholera",
-      "match": true,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": false,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
         "cholera"
@@ -3417,8 +3417,8 @@
       "target_disease": "Cholera",
       "validated_label": "EXCLUDED_NON_SINGLE_PATIENT",
       "ground_truth_label": "Cholera EXCLUDED_NON_SINGLE_PATIENT",
-      "predicted_disease": "Cholera",
-      "match": false,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": true,
       "evaluation_category": "EXCLUDED_DOCUMENT",
       "co_tested_positives": []
     },
@@ -3457,8 +3457,8 @@
       "target_disease": "Cholera",
       "validated_label": "POSITIVE",
       "ground_truth_label": "Cholera",
-      "predicted_disease": "Cholera",
-      "match": true,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": false,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
         "cholera"
@@ -3471,8 +3471,8 @@
       "target_disease": "Cholera",
       "validated_label": "POSITIVE",
       "ground_truth_label": "Cholera",
-      "predicted_disease": "Cholera",
-      "match": true,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": false,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
         "cholera"
@@ -3497,7 +3497,7 @@
       "target_disease": "Cholera",
       "validated_label": "POSITIVE",
       "ground_truth_label": "Cholera",
-      "predicted_disease": "Malaria",
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
       "match": false,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
@@ -3511,8 +3511,8 @@
       "target_disease": "Cholera",
       "validated_label": "POSITIVE",
       "ground_truth_label": "Cholera",
-      "predicted_disease": "Cholera",
-      "match": true,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": false,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
         "cholera"
@@ -3525,8 +3525,8 @@
       "target_disease": "Cholera",
       "validated_label": "EXCLUDED_NON_SINGLE_PATIENT",
       "ground_truth_label": "Cholera EXCLUDED_NON_SINGLE_PATIENT",
-      "predicted_disease": "Leptospirosis",
-      "match": false,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": true,
       "evaluation_category": "EXCLUDED_DOCUMENT",
       "co_tested_positives": []
     },
@@ -3551,8 +3551,8 @@
       "target_disease": "Cholera",
       "validated_label": "EXCLUDED_NON_SINGLE_PATIENT",
       "ground_truth_label": "Cholera EXCLUDED_NON_SINGLE_PATIENT",
-      "predicted_disease": "Ebola_Filovirus",
-      "match": false,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": true,
       "evaluation_category": "EXCLUDED_DOCUMENT",
       "co_tested_positives": []
     },
@@ -3563,8 +3563,8 @@
       "target_disease": "Cholera",
       "validated_label": "POSITIVE",
       "ground_truth_label": "Cholera",
-      "predicted_disease": "Cholera",
-      "match": true,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": false,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
         "cholera"
@@ -3577,8 +3577,8 @@
       "target_disease": "Cholera",
       "validated_label": "POSITIVE",
       "ground_truth_label": "Cholera",
-      "predicted_disease": "Cholera",
-      "match": true,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": false,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
         "cholera"
@@ -3605,8 +3605,8 @@
       "target_disease": "Dengue",
       "validated_label": "POSITIVE",
       "ground_truth_label": "Dengue",
-      "predicted_disease": "Dengue",
-      "match": true,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": false,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
         "dengue"
@@ -3713,8 +3713,8 @@
       "target_disease": "Dengue",
       "validated_label": "UNRESOLVED",
       "ground_truth_label": "Dengue UNRESOLVED",
-      "predicted_disease": "Dengue",
-      "match": false,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": true,
       "evaluation_category": "EXCLUDED_DOCUMENT",
       "co_tested_positives": []
     },
@@ -3765,8 +3765,8 @@
       "target_disease": "Dengue",
       "validated_label": "NEGATIVE",
       "ground_truth_label": "Dengue NEGATIVE",
-      "predicted_disease": "HIV_AIDS",
-      "match": false,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": true,
       "evaluation_category": "OUT_OF_SCOPE_NEGATIVE",
       "co_tested_positives": []
     },
@@ -3777,8 +3777,8 @@
       "target_disease": "Dengue",
       "validated_label": "EXCLUDED_NON_TARGET_CASE",
       "ground_truth_label": "Dengue EXCLUDED_NON_TARGET_CASE",
-      "predicted_disease": "Tuberculosis",
-      "match": false,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": true,
       "evaluation_category": "EXCLUDED_DOCUMENT",
       "co_tested_positives": []
     },
@@ -3789,8 +3789,8 @@
       "target_disease": "Dengue",
       "validated_label": "EXCLUDED_NON_TARGET_CASE",
       "ground_truth_label": "Dengue EXCLUDED_NON_TARGET_CASE",
-      "predicted_disease": "Dengue",
-      "match": false,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": true,
       "evaluation_category": "EXCLUDED_DOCUMENT",
       "co_tested_positives": []
     },
@@ -3851,8 +3851,8 @@
       "target_disease": "Dengue",
       "validated_label": "POSITIVE",
       "ground_truth_label": "Dengue",
-      "predicted_disease": "Dengue",
-      "match": true,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": false,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
         "dengue"
@@ -3893,8 +3893,8 @@
       "target_disease": "Dengue",
       "validated_label": "NEGATIVE",
       "ground_truth_label": "Dengue NEGATIVE",
-      "predicted_disease": "Dengue",
-      "match": false,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": true,
       "evaluation_category": "OUT_OF_SCOPE_NEGATIVE",
       "co_tested_positives": []
     },
@@ -3919,8 +3919,8 @@
       "target_disease": "Dengue",
       "validated_label": "POSITIVE",
       "ground_truth_label": "Dengue",
-      "predicted_disease": "Dengue",
-      "match": true,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": false,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
         "dengue"
@@ -3933,7 +3933,7 @@
       "target_disease": "Dengue",
       "validated_label": "NEGATIVE",
       "ground_truth_label": "Dengue NEGATIVE",
-      "predicted_disease": "HIV_AIDS",
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
       "match": false,
       "evaluation_category": "CO_SCREENED_DIFFERENTIAL",
       "co_tested_positives": [
@@ -3961,8 +3961,8 @@
       "target_disease": "Dengue",
       "validated_label": "POSITIVE",
       "ground_truth_label": "Dengue",
-      "predicted_disease": "Dengue",
-      "match": true,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": false,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
         "dengue"
@@ -4059,8 +4059,8 @@
       "match": false,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
-        "dengue",
-        "yellow_fever"
+        "yellow_fever",
+        "dengue"
       ]
     },
     {
@@ -4198,8 +4198,8 @@
       "target_disease": "Dengue",
       "validated_label": "POSITIVE",
       "ground_truth_label": "Dengue",
-      "predicted_disease": "Dengue",
-      "match": true,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": false,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
         "dengue"
@@ -4226,8 +4226,8 @@
       "target_disease": "Dengue",
       "validated_label": "POSITIVE",
       "ground_truth_label": "Dengue",
-      "predicted_disease": "Dengue",
-      "match": true,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": false,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
         "dengue"
@@ -4244,8 +4244,8 @@
       "match": false,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
-        "dengue",
-        "malaria"
+        "malaria",
+        "dengue"
       ]
     },
     {
@@ -4325,8 +4325,8 @@
       "target_disease": "Dengue",
       "validated_label": "POSITIVE",
       "ground_truth_label": "Dengue",
-      "predicted_disease": "Dengue",
-      "match": true,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": false,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
         "dengue"
@@ -4367,8 +4367,8 @@
       "target_disease": "Dengue",
       "validated_label": "EXCLUDED_NON_TARGET_CASE",
       "ground_truth_label": "Dengue EXCLUDED_NON_TARGET_CASE",
-      "predicted_disease": "Dengue",
-      "match": false,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": true,
       "evaluation_category": "EXCLUDED_DOCUMENT",
       "co_tested_positives": []
     },
@@ -4393,8 +4393,8 @@
       "target_disease": "Dengue",
       "validated_label": "NEGATIVE",
       "ground_truth_label": "Dengue NEGATIVE",
-      "predicted_disease": "Rabies",
-      "match": false,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": true,
       "evaluation_category": "OUT_OF_SCOPE_NEGATIVE",
       "co_tested_positives": []
     },
@@ -4405,8 +4405,8 @@
       "target_disease": "Dengue",
       "validated_label": "POSITIVE",
       "ground_truth_label": "Dengue",
-      "predicted_disease": "Dengue",
-      "match": true,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": false,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
         "dengue"
@@ -4555,8 +4555,8 @@
       "target_disease": "Dengue",
       "validated_label": "NEGATIVE",
       "ground_truth_label": "Dengue NEGATIVE",
-      "predicted_disease": "Dengue",
-      "match": false,
+      "predicted_disease": "Yellow_Fever",
+      "match": true,
       "evaluation_category": "CO_SCREENED_DIFFERENTIAL",
       "co_tested_positives": [
         "yellow_fever"
@@ -4569,8 +4569,8 @@
       "target_disease": "Dengue",
       "validated_label": "EXCLUDED_NON_TARGET_CASE",
       "ground_truth_label": "Dengue EXCLUDED_NON_TARGET_CASE",
-      "predicted_disease": "Dengue",
-      "match": false,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": true,
       "evaluation_category": "EXCLUDED_DOCUMENT",
       "co_tested_positives": []
     },
@@ -4581,8 +4581,8 @@
       "target_disease": "Dengue",
       "validated_label": "POSITIVE",
       "ground_truth_label": "Dengue",
-      "predicted_disease": "Dengue",
-      "match": true,
+      "predicted_disease": "COVID-19",
+      "match": false,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
         "dengue"
@@ -4716,7 +4716,7 @@
       "target_disease": "Dengue",
       "validated_label": "NEGATIVE",
       "ground_truth_label": "Dengue NEGATIVE",
-      "predicted_disease": "HIV_AIDS",
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
       "match": false,
       "evaluation_category": "CO_SCREENED_DIFFERENTIAL",
       "co_tested_positives": [
@@ -4744,8 +4744,8 @@
       "target_disease": "Dengue",
       "validated_label": "NEGATIVE",
       "ground_truth_label": "Dengue NEGATIVE",
-      "predicted_disease": "HIV_AIDS",
-      "match": false,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": true,
       "evaluation_category": "OUT_OF_SCOPE_NEGATIVE",
       "co_tested_positives": []
     },
@@ -4822,7 +4822,7 @@
       "target_disease": "Dengue",
       "validated_label": "POSITIVE",
       "ground_truth_label": "Dengue",
-      "predicted_disease": "HIV_AIDS",
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
       "match": false,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
@@ -4878,7 +4878,7 @@
       "target_disease": "Dengue",
       "validated_label": "POSITIVE",
       "ground_truth_label": "Dengue",
-      "predicted_disease": "HIV_AIDS",
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
       "match": false,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
@@ -4906,8 +4906,8 @@
       "target_disease": "Dengue",
       "validated_label": "NEGATIVE",
       "ground_truth_label": "Dengue NEGATIVE",
-      "predicted_disease": "Dengue",
-      "match": false,
+      "predicted_disease": "Ebola_Filovirus",
+      "match": true,
       "evaluation_category": "CO_SCREENED_DIFFERENTIAL",
       "co_tested_positives": [
         "ebola_filovirus"
@@ -4934,8 +4934,8 @@
       "target_disease": "Dengue",
       "validated_label": "POSITIVE",
       "ground_truth_label": "Dengue",
-      "predicted_disease": "Dengue",
-      "match": true,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": false,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
         "dengue"
@@ -5036,8 +5036,8 @@
       "target_disease": "Ebola_Filovirus",
       "validated_label": "EXCLUDED_NON_TARGET_CASE",
       "ground_truth_label": "Ebola_Filovirus EXCLUDED_NON_TARGET_CASE",
-      "predicted_disease": "Malaria",
-      "match": false,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": true,
       "evaluation_category": "EXCLUDED_DOCUMENT",
       "co_tested_positives": []
     },
@@ -5074,8 +5074,8 @@
       "target_disease": "Ebola_Filovirus",
       "validated_label": "EXCLUDED_NON_TARGET_CASE",
       "ground_truth_label": "Ebola_Filovirus EXCLUDED_NON_TARGET_CASE",
-      "predicted_disease": "COVID-19",
-      "match": false,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": true,
       "evaluation_category": "EXCLUDED_DOCUMENT",
       "co_tested_positives": []
     },
@@ -5242,8 +5242,8 @@
       "target_disease": "Ebola_Filovirus",
       "validated_label": "POSITIVE",
       "ground_truth_label": "Ebola_Filovirus",
-      "predicted_disease": "Dengue",
-      "match": false,
+      "predicted_disease": "Ebola_Filovirus",
+      "match": true,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
         "ebola_filovirus"
@@ -5316,8 +5316,8 @@
       "target_disease": "Ebola_Filovirus",
       "validated_label": "EXCLUDED_NON_SINGLE_PATIENT",
       "ground_truth_label": "Ebola_Filovirus EXCLUDED_NON_SINGLE_PATIENT",
-      "predicted_disease": "Ebola_Filovirus",
-      "match": false,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": true,
       "evaluation_category": "EXCLUDED_DOCUMENT",
       "co_tested_positives": []
     },
@@ -5392,12 +5392,12 @@
       "target_disease": "HIV_AIDS",
       "validated_label": "POSITIVE",
       "ground_truth_label": "HIV_AIDS",
-      "predicted_disease": "HIV_AIDS",
-      "match": true,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": false,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
-        "hiv_aids",
-        "tuberculosis"
+        "tuberculosis",
+        "hiv_aids"
       ]
     },
     {
@@ -5421,8 +5421,8 @@
       "target_disease": "HIV_AIDS",
       "validated_label": "POSITIVE",
       "ground_truth_label": "HIV_AIDS",
-      "predicted_disease": "HIV_AIDS",
-      "match": true,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": false,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
         "hiv_aids"
@@ -5463,8 +5463,8 @@
       "target_disease": "HIV_AIDS",
       "validated_label": "NEGATIVE",
       "ground_truth_label": "HIV_AIDS NEGATIVE",
-      "predicted_disease": "HIV_AIDS",
-      "match": false,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": true,
       "evaluation_category": "OUT_OF_SCOPE_NEGATIVE",
       "co_tested_positives": []
     },
@@ -5501,8 +5501,8 @@
       "target_disease": "HIV_AIDS",
       "validated_label": "POSITIVE",
       "ground_truth_label": "HIV_AIDS",
-      "predicted_disease": "HIV_AIDS",
-      "match": true,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": false,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
         "hiv_aids"
@@ -5529,8 +5529,8 @@
       "target_disease": "HIV_AIDS",
       "validated_label": "POSITIVE",
       "ground_truth_label": "HIV_AIDS",
-      "predicted_disease": "HIV_AIDS",
-      "match": true,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": false,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
         "hiv_aids"
@@ -5543,8 +5543,8 @@
       "target_disease": "HIV_AIDS",
       "validated_label": "NEGATIVE",
       "ground_truth_label": "HIV_AIDS NEGATIVE",
-      "predicted_disease": "HIV_AIDS",
-      "match": false,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": true,
       "evaluation_category": "OUT_OF_SCOPE_NEGATIVE",
       "co_tested_positives": []
     },
@@ -5621,8 +5621,8 @@
       "target_disease": "HIV_AIDS",
       "validated_label": "POSITIVE",
       "ground_truth_label": "HIV_AIDS",
-      "predicted_disease": "HIV_AIDS",
-      "match": true,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": false,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
         "hiv_aids"
@@ -5647,8 +5647,8 @@
       "target_disease": "HIV_AIDS",
       "validated_label": "POSITIVE",
       "ground_truth_label": "HIV_AIDS",
-      "predicted_disease": "HIV_AIDS",
-      "match": true,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": false,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
         "hiv_aids"
@@ -5687,8 +5687,8 @@
       "target_disease": "HIV_AIDS",
       "validated_label": "EXCLUDED_NON_SINGLE_PATIENT",
       "ground_truth_label": "HIV_AIDS EXCLUDED_NON_SINGLE_PATIENT",
-      "predicted_disease": "HIV_AIDS",
-      "match": false,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": true,
       "evaluation_category": "EXCLUDED_DOCUMENT",
       "co_tested_positives": []
     },
@@ -5711,8 +5711,8 @@
       "target_disease": "HIV_AIDS",
       "validated_label": "POSITIVE",
       "ground_truth_label": "HIV_AIDS",
-      "predicted_disease": "HIV_AIDS",
-      "match": true,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": false,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
         "hiv_aids"
@@ -5725,8 +5725,8 @@
       "target_disease": "HIV_AIDS",
       "validated_label": "POSITIVE",
       "ground_truth_label": "HIV_AIDS",
-      "predicted_disease": "HIV_AIDS",
-      "match": true,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": false,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
         "hiv_aids"
@@ -5739,8 +5739,8 @@
       "target_disease": "HIV_AIDS",
       "validated_label": "POSITIVE",
       "ground_truth_label": "HIV_AIDS",
-      "predicted_disease": "Tuberculosis",
-      "match": false,
+      "predicted_disease": "HIV_AIDS",
+      "match": true,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
         "hiv_aids"
@@ -5767,12 +5767,12 @@
       "target_disease": "HIV_AIDS",
       "validated_label": "POSITIVE",
       "ground_truth_label": "HIV_AIDS",
-      "predicted_disease": "Tuberculosis",
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
       "match": false,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
-        "hiv_aids",
-        "tuberculosis"
+        "tuberculosis",
+        "hiv_aids"
       ]
     },
     {
@@ -5786,8 +5786,8 @@
       "match": false,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
-        "hiv_aids",
-        "tuberculosis"
+        "tuberculosis",
+        "hiv_aids"
       ]
     },
     {
@@ -5801,8 +5801,8 @@
       "match": false,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
-        "hiv_aids",
-        "tuberculosis"
+        "tuberculosis",
+        "hiv_aids"
       ]
     },
     {
@@ -5812,8 +5812,8 @@
       "target_disease": "HIV_AIDS",
       "validated_label": "EXCLUDED_NON_TARGET_CASE",
       "ground_truth_label": "HIV_AIDS EXCLUDED_NON_TARGET_CASE",
-      "predicted_disease": "Tuberculosis",
-      "match": false,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": true,
       "evaluation_category": "EXCLUDED_DOCUMENT",
       "co_tested_positives": []
     },
@@ -5824,12 +5824,12 @@
       "target_disease": "HIV_AIDS",
       "validated_label": "POSITIVE",
       "ground_truth_label": "HIV_AIDS",
-      "predicted_disease": "HIV_AIDS",
-      "match": true,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": false,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
-        "covid_19",
-        "hiv_aids"
+        "hiv_aids",
+        "covid_19"
       ]
     },
     {
@@ -5839,8 +5839,8 @@
       "target_disease": "HIV_AIDS",
       "validated_label": "EXCLUDED_NON_SINGLE_PATIENT",
       "ground_truth_label": "HIV_AIDS EXCLUDED_NON_SINGLE_PATIENT",
-      "predicted_disease": "HIV_AIDS",
-      "match": false,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": true,
       "evaluation_category": "EXCLUDED_DOCUMENT",
       "co_tested_positives": []
     },
@@ -5851,8 +5851,8 @@
       "target_disease": "HIV_AIDS",
       "validated_label": "POSITIVE",
       "ground_truth_label": "HIV_AIDS",
-      "predicted_disease": "HIV_AIDS",
-      "match": true,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": false,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
         "hiv_aids"
@@ -5865,8 +5865,8 @@
       "target_disease": "HIV_AIDS",
       "validated_label": "EXCLUDED_NON_SINGLE_PATIENT",
       "ground_truth_label": "HIV_AIDS EXCLUDED_NON_SINGLE_PATIENT",
-      "predicted_disease": "HIV_AIDS",
-      "match": false,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": true,
       "evaluation_category": "EXCLUDED_DOCUMENT",
       "co_tested_positives": []
     },
@@ -5889,8 +5889,8 @@
       "target_disease": "HIV_AIDS",
       "validated_label": "EXCLUDED_NON_SINGLE_PATIENT",
       "ground_truth_label": "HIV_AIDS EXCLUDED_NON_SINGLE_PATIENT",
-      "predicted_disease": "HIV_AIDS",
-      "match": false,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": true,
       "evaluation_category": "EXCLUDED_DOCUMENT",
       "co_tested_positives": []
     },
@@ -5901,8 +5901,8 @@
       "target_disease": "HIV_AIDS",
       "validated_label": "POSITIVE",
       "ground_truth_label": "HIV_AIDS",
-      "predicted_disease": "HIV_AIDS",
-      "match": true,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": false,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
         "hiv_aids"
@@ -5957,8 +5957,8 @@
       "target_disease": "HIV_AIDS",
       "validated_label": "NEGATIVE",
       "ground_truth_label": "HIV_AIDS NEGATIVE",
-      "predicted_disease": "HIV_AIDS",
-      "match": false,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": true,
       "evaluation_category": "OUT_OF_SCOPE_NEGATIVE",
       "co_tested_positives": []
     },
@@ -5969,8 +5969,8 @@
       "target_disease": "HIV_AIDS",
       "validated_label": "NEGATIVE",
       "ground_truth_label": "HIV_AIDS NEGATIVE",
-      "predicted_disease": "HIV_AIDS",
-      "match": false,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": true,
       "evaluation_category": "OUT_OF_SCOPE_NEGATIVE",
       "co_tested_positives": []
     },
@@ -5993,8 +5993,8 @@
       "target_disease": "HIV_AIDS",
       "validated_label": "POSITIVE",
       "ground_truth_label": "HIV_AIDS",
-      "predicted_disease": "HIV_AIDS",
-      "match": true,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": false,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
         "hiv_aids"
@@ -6021,8 +6021,8 @@
       "target_disease": "HIV_AIDS",
       "validated_label": "POSITIVE",
       "ground_truth_label": "HIV_AIDS",
-      "predicted_disease": "HIV_AIDS",
-      "match": true,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": false,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
         "hiv_aids"
@@ -6085,8 +6085,8 @@
       "target_disease": "HIV_AIDS",
       "validated_label": "EXCLUDED_NON_TARGET_CASE",
       "ground_truth_label": "HIV_AIDS EXCLUDED_NON_TARGET_CASE",
-      "predicted_disease": "HIV_AIDS",
-      "match": false,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": true,
       "evaluation_category": "EXCLUDED_DOCUMENT",
       "co_tested_positives": []
     },
@@ -6097,7 +6097,7 @@
       "target_disease": "HIV_AIDS",
       "validated_label": "POSITIVE",
       "ground_truth_label": "HIV_AIDS",
-      "predicted_disease": "Tuberculosis",
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
       "match": false,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
@@ -6125,12 +6125,12 @@
       "target_disease": "HIV_AIDS",
       "validated_label": "POSITIVE",
       "ground_truth_label": "HIV_AIDS",
-      "predicted_disease": "Tuberculosis",
-      "match": false,
+      "predicted_disease": "HIV_AIDS",
+      "match": true,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
-        "hiv_aids",
-        "tuberculosis"
+        "tuberculosis",
+        "hiv_aids"
       ]
     },
     {
@@ -6140,8 +6140,8 @@
       "target_disease": "HIV_AIDS",
       "validated_label": "POSITIVE",
       "ground_truth_label": "HIV_AIDS",
-      "predicted_disease": "HIV_AIDS",
-      "match": true,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": false,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
         "hiv_aids"
@@ -6154,8 +6154,8 @@
       "target_disease": "HIV_AIDS",
       "validated_label": "POSITIVE",
       "ground_truth_label": "HIV_AIDS",
-      "predicted_disease": "HIV_AIDS",
-      "match": true,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": false,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
         "hiv_aids"
@@ -6208,12 +6208,12 @@
       "target_disease": "HIV_AIDS",
       "validated_label": "POSITIVE",
       "ground_truth_label": "HIV_AIDS",
-      "predicted_disease": "HIV_AIDS",
-      "match": true,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": false,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
-        "hiv_aids",
-        "tuberculosis"
+        "tuberculosis",
+        "hiv_aids"
       ]
     },
     {
@@ -6223,8 +6223,8 @@
       "target_disease": "HIV_AIDS",
       "validated_label": "POSITIVE",
       "ground_truth_label": "HIV_AIDS",
-      "predicted_disease": "HIV_AIDS",
-      "match": true,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": false,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
         "hiv_aids"
@@ -6237,8 +6237,8 @@
       "target_disease": "HIV_AIDS",
       "validated_label": "POSITIVE",
       "ground_truth_label": "HIV_AIDS",
-      "predicted_disease": "HIV_AIDS",
-      "match": true,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": false,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
         "hiv_aids"
@@ -6251,8 +6251,8 @@
       "target_disease": "HIV_AIDS",
       "validated_label": "POSITIVE",
       "ground_truth_label": "HIV_AIDS",
-      "predicted_disease": "HIV_AIDS",
-      "match": true,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": false,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
         "hiv_aids"
@@ -6277,8 +6277,8 @@
       "target_disease": "HIV_AIDS",
       "validated_label": "POSITIVE",
       "ground_truth_label": "HIV_AIDS",
-      "predicted_disease": "HIV_AIDS",
-      "match": true,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": false,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
         "hiv_aids"
@@ -6291,8 +6291,8 @@
       "target_disease": "HIV_AIDS",
       "validated_label": "POSITIVE",
       "ground_truth_label": "HIV_AIDS",
-      "predicted_disease": "HIV_AIDS",
-      "match": true,
+      "predicted_disease": "Leishmaniasis",
+      "match": false,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
         "hiv_aids",
@@ -6386,8 +6386,8 @@
       "target_disease": "HIV_AIDS",
       "validated_label": "POSITIVE",
       "ground_truth_label": "HIV_AIDS",
-      "predicted_disease": "HIV_AIDS",
-      "match": true,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": false,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
         "hiv_aids"
@@ -6412,12 +6412,12 @@
       "target_disease": "HIV_AIDS",
       "validated_label": "POSITIVE",
       "ground_truth_label": "HIV_AIDS",
-      "predicted_disease": "Tuberculosis",
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
       "match": false,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
-        "hiv_aids",
-        "tuberculosis"
+        "tuberculosis",
+        "hiv_aids"
       ]
     },
     {
@@ -6431,8 +6431,8 @@
       "match": false,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
-        "hiv_aids",
-        "tuberculosis"
+        "tuberculosis",
+        "hiv_aids"
       ]
     },
     {
@@ -6446,8 +6446,8 @@
       "match": false,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
-        "hiv_aids",
-        "tuberculosis"
+        "tuberculosis",
+        "hiv_aids"
       ]
     },
     {
@@ -6483,8 +6483,8 @@
       "target_disease": "HIV_AIDS",
       "validated_label": "POSITIVE",
       "ground_truth_label": "HIV_AIDS",
-      "predicted_disease": "HIV_AIDS",
-      "match": true,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": false,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
         "hiv_aids"
@@ -6497,8 +6497,8 @@
       "target_disease": "HIV_AIDS",
       "validated_label": "POSITIVE",
       "ground_truth_label": "HIV_AIDS",
-      "predicted_disease": "HIV_AIDS",
-      "match": true,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": false,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
         "hiv_aids"
@@ -6525,7 +6525,7 @@
       "target_disease": "HIV_AIDS",
       "validated_label": "POSITIVE",
       "ground_truth_label": "HIV_AIDS",
-      "predicted_disease": "Tuberculosis",
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
       "match": false,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
@@ -6539,8 +6539,8 @@
       "target_disease": "HIV_AIDS",
       "validated_label": "POSITIVE",
       "ground_truth_label": "HIV_AIDS",
-      "predicted_disease": "HIV_AIDS",
-      "match": true,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": false,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
         "hiv_aids"
@@ -6635,8 +6635,8 @@
       "target_disease": "HIV_AIDS",
       "validated_label": "EXCLUDED_NON_TARGET_CASE",
       "ground_truth_label": "HIV_AIDS EXCLUDED_NON_TARGET_CASE",
-      "predicted_disease": "HIV_AIDS",
-      "match": false,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": true,
       "evaluation_category": "EXCLUDED_DOCUMENT",
       "co_tested_positives": []
     },
@@ -6662,8 +6662,8 @@
       "target_disease": "HIV_AIDS",
       "validated_label": "EXCLUDED_NON_TARGET_CASE",
       "ground_truth_label": "HIV_AIDS EXCLUDED_NON_TARGET_CASE",
-      "predicted_disease": "Tuberculosis",
-      "match": false,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": true,
       "evaluation_category": "EXCLUDED_DOCUMENT",
       "co_tested_positives": []
     },
@@ -6674,8 +6674,8 @@
       "target_disease": "HIV_AIDS",
       "validated_label": "EXCLUDED_NON_TARGET_CASE",
       "ground_truth_label": "HIV_AIDS EXCLUDED_NON_TARGET_CASE",
-      "predicted_disease": "HIV_AIDS",
-      "match": false,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": true,
       "evaluation_category": "EXCLUDED_DOCUMENT",
       "co_tested_positives": []
     },
@@ -6686,8 +6686,8 @@
       "target_disease": "HIV_AIDS",
       "validated_label": "EXCLUDED_NON_TARGET_CASE",
       "ground_truth_label": "HIV_AIDS EXCLUDED_NON_TARGET_CASE",
-      "predicted_disease": "HIV_AIDS",
-      "match": false,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": true,
       "evaluation_category": "EXCLUDED_DOCUMENT",
       "co_tested_positives": []
     },
@@ -6822,8 +6822,8 @@
       "target_disease": "Leishmaniasis",
       "validated_label": "POSITIVE",
       "ground_truth_label": "Leishmaniasis",
-      "predicted_disease": "HIV_AIDS",
-      "match": false,
+      "predicted_disease": "Leishmaniasis",
+      "match": true,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
         "hiv_aids",
@@ -6866,8 +6866,8 @@
       "target_disease": "Leishmaniasis",
       "validated_label": "EXCLUDED_NON_SINGLE_PATIENT",
       "ground_truth_label": "Leishmaniasis EXCLUDED_NON_SINGLE_PATIENT",
-      "predicted_disease": "Leishmaniasis",
-      "match": false,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": true,
       "evaluation_category": "EXCLUDED_DOCUMENT",
       "co_tested_positives": []
     },
@@ -6932,8 +6932,8 @@
       "target_disease": "Leishmaniasis",
       "validated_label": "POSITIVE",
       "ground_truth_label": "Leishmaniasis",
-      "predicted_disease": "Leishmaniasis",
-      "match": true,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": false,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
         "leishmaniasis"
@@ -7028,8 +7028,8 @@
       "target_disease": "Leishmaniasis",
       "validated_label": "EXCLUDED_NON_TARGET_CASE",
       "ground_truth_label": "Leishmaniasis EXCLUDED_NON_TARGET_CASE",
-      "predicted_disease": "Tuberculosis",
-      "match": false,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": true,
       "evaluation_category": "EXCLUDED_DOCUMENT",
       "co_tested_positives": []
     },
@@ -7132,8 +7132,8 @@
       "target_disease": "Leishmaniasis",
       "validated_label": "POSITIVE",
       "ground_truth_label": "Leishmaniasis",
-      "predicted_disease": "Leishmaniasis",
-      "match": true,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": false,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
         "leishmaniasis"
@@ -7188,8 +7188,8 @@
       "target_disease": "Leishmaniasis",
       "validated_label": "POSITIVE",
       "ground_truth_label": "Leishmaniasis",
-      "predicted_disease": "HIV_AIDS",
-      "match": false,
+      "predicted_disease": "Leishmaniasis",
+      "match": true,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
         "leishmaniasis"
@@ -7438,8 +7438,8 @@
       "target_disease": "Leishmaniasis",
       "validated_label": "POSITIVE",
       "ground_truth_label": "Leishmaniasis",
-      "predicted_disease": "Leishmaniasis",
-      "match": true,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": false,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
         "leishmaniasis"
@@ -7480,8 +7480,8 @@
       "target_disease": "Leishmaniasis",
       "validated_label": "POSITIVE",
       "ground_truth_label": "Leishmaniasis",
-      "predicted_disease": "Leishmaniasis",
-      "match": true,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": false,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
         "leishmaniasis"
@@ -7534,8 +7534,8 @@
       "target_disease": "Leishmaniasis",
       "validated_label": "POSITIVE",
       "ground_truth_label": "Leishmaniasis",
-      "predicted_disease": "Leishmaniasis",
-      "match": true,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": false,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
         "leishmaniasis"
@@ -7642,8 +7642,8 @@
       "target_disease": "Leishmaniasis",
       "validated_label": "POSITIVE",
       "ground_truth_label": "Leishmaniasis",
-      "predicted_disease": "Leishmaniasis",
-      "match": true,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": false,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
         "leishmaniasis"
@@ -7740,7 +7740,7 @@
       "target_disease": "Leishmaniasis",
       "validated_label": "POSITIVE",
       "ground_truth_label": "Leishmaniasis",
-      "predicted_disease": "HIV_AIDS",
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
       "match": false,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
@@ -7794,7 +7794,7 @@
       "target_disease": "Leishmaniasis",
       "validated_label": "POSITIVE",
       "ground_truth_label": "Leishmaniasis",
-      "predicted_disease": "HIV_AIDS",
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
       "match": false,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
@@ -7860,8 +7860,8 @@
       "target_disease": "Leishmaniasis",
       "validated_label": "POSITIVE",
       "ground_truth_label": "Leishmaniasis",
-      "predicted_disease": "Leishmaniasis",
-      "match": true,
+      "predicted_disease": "HIV_AIDS",
+      "match": false,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
         "leishmaniasis"
@@ -7958,8 +7958,8 @@
       "target_disease": "Leishmaniasis",
       "validated_label": "POSITIVE",
       "ground_truth_label": "Leishmaniasis",
-      "predicted_disease": "HIV_AIDS",
-      "match": false,
+      "predicted_disease": "Leishmaniasis",
+      "match": true,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
         "leishmaniasis"
@@ -8082,8 +8082,8 @@
       "target_disease": "Leptospirosis",
       "validated_label": "POSITIVE",
       "ground_truth_label": "Leptospirosis",
-      "predicted_disease": "Leptospirosis",
-      "match": true,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": false,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
         "leptospirosis"
@@ -8096,8 +8096,8 @@
       "target_disease": "Leptospirosis",
       "validated_label": "POSITIVE",
       "ground_truth_label": "Leptospirosis",
-      "predicted_disease": "Leptospirosis",
-      "match": true,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": false,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
         "leptospirosis"
@@ -8110,8 +8110,8 @@
       "target_disease": "Leptospirosis",
       "validated_label": "POSITIVE",
       "ground_truth_label": "Leptospirosis",
-      "predicted_disease": "Leptospirosis",
-      "match": true,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": false,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
         "leptospirosis"
@@ -8152,8 +8152,8 @@
       "target_disease": "Leptospirosis",
       "validated_label": "POSITIVE",
       "ground_truth_label": "Leptospirosis",
-      "predicted_disease": "Leptospirosis",
-      "match": true,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": false,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
         "leptospirosis"
@@ -8166,8 +8166,8 @@
       "target_disease": "Leptospirosis",
       "validated_label": "NEGATIVE",
       "ground_truth_label": "Leptospirosis NEGATIVE",
-      "predicted_disease": "Dengue",
-      "match": false,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": true,
       "evaluation_category": "OUT_OF_SCOPE_NEGATIVE",
       "co_tested_positives": []
     },
@@ -8178,8 +8178,8 @@
       "target_disease": "Leptospirosis",
       "validated_label": "NEGATIVE",
       "ground_truth_label": "Leptospirosis NEGATIVE",
-      "predicted_disease": "Leptospirosis",
-      "match": false,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": true,
       "evaluation_category": "OUT_OF_SCOPE_NEGATIVE",
       "co_tested_positives": []
     },
@@ -8216,8 +8216,8 @@
       "target_disease": "Leptospirosis",
       "validated_label": "POSITIVE",
       "ground_truth_label": "Leptospirosis",
-      "predicted_disease": "Tuberculosis",
-      "match": false,
+      "predicted_disease": "Leptospirosis",
+      "match": true,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
         "leptospirosis"
@@ -8314,8 +8314,8 @@
       "target_disease": "Leptospirosis",
       "validated_label": "NEGATIVE",
       "ground_truth_label": "Leptospirosis NEGATIVE",
-      "predicted_disease": "Rabies",
-      "match": false,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": true,
       "evaluation_category": "OUT_OF_SCOPE_NEGATIVE",
       "co_tested_positives": []
     },
@@ -8380,8 +8380,8 @@
       "target_disease": "Leptospirosis",
       "validated_label": "POSITIVE",
       "ground_truth_label": "Leptospirosis",
-      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
-      "match": false,
+      "predicted_disease": "Leptospirosis",
+      "match": true,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
         "leptospirosis"
@@ -8422,8 +8422,8 @@
       "target_disease": "Leptospirosis",
       "validated_label": "POSITIVE",
       "ground_truth_label": "Leptospirosis",
-      "predicted_disease": "Leptospirosis",
-      "match": true,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": false,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
         "leptospirosis"
@@ -8436,8 +8436,8 @@
       "target_disease": "Leptospirosis",
       "validated_label": "POSITIVE",
       "ground_truth_label": "Leptospirosis",
-      "predicted_disease": "Leptospirosis",
-      "match": true,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": false,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
         "leptospirosis"
@@ -8464,8 +8464,8 @@
       "target_disease": "Leptospirosis",
       "validated_label": "UNRESOLVED",
       "ground_truth_label": "Leptospirosis UNRESOLVED",
-      "predicted_disease": "Leptospirosis",
-      "match": false,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": true,
       "evaluation_category": "EXCLUDED_DOCUMENT",
       "co_tested_positives": []
     },
@@ -8476,7 +8476,7 @@
       "target_disease": "Leptospirosis",
       "validated_label": "POSITIVE",
       "ground_truth_label": "Leptospirosis",
-      "predicted_disease": "Malaria",
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
       "match": false,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
@@ -8504,8 +8504,8 @@
       "target_disease": "Leptospirosis",
       "validated_label": "POSITIVE",
       "ground_truth_label": "Leptospirosis",
-      "predicted_disease": "Leptospirosis",
-      "match": true,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": false,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
         "leptospirosis"
@@ -8544,8 +8544,8 @@
       "target_disease": "Leptospirosis",
       "validated_label": "POSITIVE",
       "ground_truth_label": "Leptospirosis",
-      "predicted_disease": "Leptospirosis",
-      "match": true,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": false,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
         "leptospirosis"
@@ -8572,8 +8572,8 @@
       "target_disease": "Leptospirosis",
       "validated_label": "POSITIVE",
       "ground_truth_label": "Leptospirosis",
-      "predicted_disease": "Leptospirosis",
-      "match": true,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": false,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
         "leptospirosis"
@@ -8696,8 +8696,8 @@
       "target_disease": "Leptospirosis",
       "validated_label": "NEGATIVE",
       "ground_truth_label": "Leptospirosis NEGATIVE",
-      "predicted_disease": "Dengue",
-      "match": false,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": true,
       "evaluation_category": "OUT_OF_SCOPE_NEGATIVE",
       "co_tested_positives": []
     },
@@ -8708,8 +8708,8 @@
       "target_disease": "Leptospirosis",
       "validated_label": "NEGATIVE",
       "ground_truth_label": "Leptospirosis NEGATIVE",
-      "predicted_disease": "Dengue",
-      "match": false,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": true,
       "evaluation_category": "OUT_OF_SCOPE_NEGATIVE",
       "co_tested_positives": []
     },
@@ -8746,8 +8746,8 @@
       "target_disease": "Leptospirosis",
       "validated_label": "NEGATIVE",
       "ground_truth_label": "Leptospirosis NEGATIVE",
-      "predicted_disease": "Leptospirosis",
-      "match": false,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": true,
       "evaluation_category": "OUT_OF_SCOPE_NEGATIVE",
       "co_tested_positives": []
     },
@@ -8770,8 +8770,8 @@
       "target_disease": "Leptospirosis",
       "validated_label": "POSITIVE",
       "ground_truth_label": "Leptospirosis",
-      "predicted_disease": "Leptospirosis",
-      "match": true,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": false,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
         "leptospirosis"
@@ -8798,8 +8798,8 @@
       "target_disease": "Leptospirosis",
       "validated_label": "POSITIVE",
       "ground_truth_label": "Leptospirosis",
-      "predicted_disease": "Tuberculosis",
-      "match": false,
+      "predicted_disease": "Leptospirosis",
+      "match": true,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
         "leptospirosis"
@@ -8840,8 +8840,8 @@
       "target_disease": "Leptospirosis",
       "validated_label": "NEGATIVE",
       "ground_truth_label": "Leptospirosis NEGATIVE",
-      "predicted_disease": "Malaria",
-      "match": false,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": true,
       "evaluation_category": "OUT_OF_SCOPE_NEGATIVE",
       "co_tested_positives": []
     },
@@ -8922,8 +8922,8 @@
       "target_disease": "Leptospirosis",
       "validated_label": "POSITIVE",
       "ground_truth_label": "Leptospirosis",
-      "predicted_disease": "Malaria",
-      "match": false,
+      "predicted_disease": "Leptospirosis",
+      "match": true,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
         "leptospirosis"
@@ -8950,8 +8950,8 @@
       "target_disease": "Leptospirosis",
       "validated_label": "POSITIVE",
       "ground_truth_label": "Leptospirosis",
-      "predicted_disease": "Leptospirosis",
-      "match": true,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": false,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
         "leptospirosis"
@@ -8990,8 +8990,8 @@
       "target_disease": "Malaria",
       "validated_label": "POSITIVE",
       "ground_truth_label": "Malaria",
-      "predicted_disease": "Malaria",
-      "match": true,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": false,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
         "malaria"
@@ -9034,8 +9034,8 @@
       "match": true,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
-        "covid_19",
-        "malaria"
+        "malaria",
+        "covid_19"
       ]
     },
     {
@@ -9045,8 +9045,8 @@
       "target_disease": "Malaria",
       "validated_label": "POSITIVE",
       "ground_truth_label": "Malaria",
-      "predicted_disease": "Malaria",
-      "match": true,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": false,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
         "malaria"
@@ -9059,8 +9059,8 @@
       "target_disease": "Malaria",
       "validated_label": "EXCLUDED_NON_SINGLE_PATIENT",
       "ground_truth_label": "Malaria EXCLUDED_NON_SINGLE_PATIENT",
-      "predicted_disease": "Malaria",
-      "match": false,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": true,
       "evaluation_category": "EXCLUDED_DOCUMENT",
       "co_tested_positives": []
     },
@@ -9109,8 +9109,8 @@
       "target_disease": "Malaria",
       "validated_label": "EXCLUDED_NON_TARGET_CASE",
       "ground_truth_label": "Malaria EXCLUDED_NON_TARGET_CASE",
-      "predicted_disease": "HIV_AIDS",
-      "match": false,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": true,
       "evaluation_category": "EXCLUDED_DOCUMENT",
       "co_tested_positives": []
     },
@@ -9133,8 +9133,8 @@
       "target_disease": "Malaria",
       "validated_label": "EXCLUDED_NON_SINGLE_PATIENT",
       "ground_truth_label": "Malaria EXCLUDED_NON_SINGLE_PATIENT",
-      "predicted_disease": "Malaria",
-      "match": false,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": true,
       "evaluation_category": "EXCLUDED_DOCUMENT",
       "co_tested_positives": []
     },
@@ -9145,8 +9145,8 @@
       "target_disease": "Malaria",
       "validated_label": "EXCLUDED_NON_SINGLE_PATIENT",
       "ground_truth_label": "Malaria EXCLUDED_NON_SINGLE_PATIENT",
-      "predicted_disease": "Malaria",
-      "match": false,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": true,
       "evaluation_category": "EXCLUDED_DOCUMENT",
       "co_tested_positives": []
     },
@@ -9171,8 +9171,8 @@
       "target_disease": "Malaria",
       "validated_label": "EXCLUDED_NON_TARGET_CASE",
       "ground_truth_label": "Malaria EXCLUDED_NON_TARGET_CASE",
-      "predicted_disease": "Zika",
-      "match": false,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": true,
       "evaluation_category": "EXCLUDED_DOCUMENT",
       "co_tested_positives": []
     },
@@ -9251,8 +9251,8 @@
       "target_disease": "Malaria",
       "validated_label": "POSITIVE",
       "ground_truth_label": "Malaria",
-      "predicted_disease": "Malaria",
-      "match": true,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": false,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
         "malaria"
@@ -9277,8 +9277,8 @@
       "target_disease": "Malaria",
       "validated_label": "POSITIVE",
       "ground_truth_label": "Malaria",
-      "predicted_disease": "Malaria",
-      "match": true,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": false,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
         "malaria"
@@ -9381,8 +9381,8 @@
       "target_disease": "Malaria",
       "validated_label": "NEGATIVE",
       "ground_truth_label": "Malaria NEGATIVE",
-      "predicted_disease": "Dengue",
-      "match": false,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": true,
       "evaluation_category": "OUT_OF_SCOPE_NEGATIVE",
       "co_tested_positives": []
     },
@@ -9419,8 +9419,8 @@
       "target_disease": "Malaria",
       "validated_label": "EXCLUDED_NON_TARGET_CASE",
       "ground_truth_label": "Malaria EXCLUDED_NON_TARGET_CASE",
-      "predicted_disease": "COVID-19",
-      "match": false,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": true,
       "evaluation_category": "EXCLUDED_DOCUMENT",
       "co_tested_positives": []
     },
@@ -9483,8 +9483,8 @@
       "target_disease": "Malaria",
       "validated_label": "EXCLUDED_NON_TARGET_CASE",
       "ground_truth_label": "Malaria EXCLUDED_NON_TARGET_CASE",
-      "predicted_disease": "Malaria",
-      "match": false,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": true,
       "evaluation_category": "EXCLUDED_DOCUMENT",
       "co_tested_positives": []
     },
@@ -9495,8 +9495,8 @@
       "target_disease": "Malaria",
       "validated_label": "EXCLUDED_NON_TARGET_CASE",
       "ground_truth_label": "Malaria EXCLUDED_NON_TARGET_CASE",
-      "predicted_disease": "Malaria",
-      "match": false,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": true,
       "evaluation_category": "EXCLUDED_DOCUMENT",
       "co_tested_positives": []
     },
@@ -9507,8 +9507,8 @@
       "target_disease": "Malaria",
       "validated_label": "POSITIVE",
       "ground_truth_label": "Malaria",
-      "predicted_disease": "Malaria",
-      "match": true,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": false,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
         "malaria"
@@ -9535,8 +9535,8 @@
       "target_disease": "Malaria",
       "validated_label": "POSITIVE",
       "ground_truth_label": "Malaria",
-      "predicted_disease": "Malaria",
-      "match": true,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": false,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
         "malaria"
@@ -9613,8 +9613,8 @@
       "target_disease": "Malaria",
       "validated_label": "EXCLUDED_NON_SINGLE_PATIENT",
       "ground_truth_label": "Malaria EXCLUDED_NON_SINGLE_PATIENT",
-      "predicted_disease": "HIV_AIDS",
-      "match": false,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": true,
       "evaluation_category": "EXCLUDED_DOCUMENT",
       "co_tested_positives": []
     },
@@ -9707,8 +9707,8 @@
       "target_disease": "Malaria",
       "validated_label": "POSITIVE",
       "ground_truth_label": "Malaria",
-      "predicted_disease": "Malaria",
-      "match": true,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": false,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
         "malaria"
@@ -9721,8 +9721,8 @@
       "target_disease": "Malaria",
       "validated_label": "POSITIVE",
       "ground_truth_label": "Malaria",
-      "predicted_disease": "Malaria",
-      "match": true,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": false,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
         "malaria"
@@ -9837,8 +9837,8 @@
       "target_disease": "Malaria",
       "validated_label": "POSITIVE",
       "ground_truth_label": "Malaria",
-      "predicted_disease": "Malaria",
-      "match": true,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": false,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
         "malaria"
@@ -9899,8 +9899,8 @@
       "target_disease": "Malaria",
       "validated_label": "POSITIVE",
       "ground_truth_label": "Malaria",
-      "predicted_disease": "Malaria",
-      "match": true,
+      "predicted_disease": "Tuberculosis",
+      "match": false,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
         "malaria"
@@ -9927,8 +9927,8 @@
       "target_disease": "Malaria",
       "validated_label": "POSITIVE",
       "ground_truth_label": "Malaria",
-      "predicted_disease": "Malaria",
-      "match": true,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": false,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
         "malaria"
@@ -9955,8 +9955,8 @@
       "target_disease": "Malaria",
       "validated_label": "POSITIVE",
       "ground_truth_label": "Malaria",
-      "predicted_disease": "Malaria",
-      "match": true,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": false,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
         "malaria"
@@ -9973,8 +9973,8 @@
       "match": true,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
-        "dengue",
-        "malaria"
+        "malaria",
+        "dengue"
       ]
     },
     {
@@ -9984,7 +9984,7 @@
       "target_disease": "Malaria",
       "validated_label": "POSITIVE",
       "ground_truth_label": "Malaria",
-      "predicted_disease": "HIV_AIDS",
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
       "match": false,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
@@ -10012,8 +10012,8 @@
       "target_disease": "Malaria",
       "validated_label": "POSITIVE",
       "ground_truth_label": "Malaria",
-      "predicted_disease": "Malaria",
-      "match": true,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": false,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
         "malaria"
@@ -10052,8 +10052,8 @@
       "target_disease": "Malaria",
       "validated_label": "EXCLUDED_NON_TARGET_CASE",
       "ground_truth_label": "Malaria EXCLUDED_NON_TARGET_CASE",
-      "predicted_disease": "Zika",
-      "match": false,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": true,
       "evaluation_category": "EXCLUDED_DOCUMENT",
       "co_tested_positives": []
     },
@@ -10064,8 +10064,8 @@
       "target_disease": "Malaria",
       "validated_label": "POSITIVE",
       "ground_truth_label": "Malaria",
-      "predicted_disease": "Malaria",
-      "match": true,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": false,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
         "malaria"
@@ -10164,8 +10164,8 @@
       "target_disease": "Malaria",
       "validated_label": "POSITIVE",
       "ground_truth_label": "Malaria",
-      "predicted_disease": "Malaria",
-      "match": true,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": false,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
         "malaria"
@@ -10190,8 +10190,8 @@
       "target_disease": "Malaria",
       "validated_label": "POSITIVE",
       "ground_truth_label": "Malaria",
-      "predicted_disease": "Malaria",
-      "match": true,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": false,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
         "malaria"
@@ -10216,8 +10216,8 @@
       "target_disease": "Malaria",
       "validated_label": "EXCLUDED_NON_SINGLE_PATIENT",
       "ground_truth_label": "Malaria EXCLUDED_NON_SINGLE_PATIENT",
-      "predicted_disease": "Malaria",
-      "match": false,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": true,
       "evaluation_category": "EXCLUDED_DOCUMENT",
       "co_tested_positives": []
     },
@@ -10316,8 +10316,8 @@
       "target_disease": "Rabies",
       "validated_label": "UNRESOLVED",
       "ground_truth_label": "Rabies UNRESOLVED",
-      "predicted_disease": "Rabies",
-      "match": false,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": true,
       "evaluation_category": "EXCLUDED_DOCUMENT",
       "co_tested_positives": []
     },
@@ -10364,8 +10364,8 @@
       "target_disease": "Rabies",
       "validated_label": "POSITIVE",
       "ground_truth_label": "Rabies",
-      "predicted_disease": "Rabies",
-      "match": true,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": false,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
         "rabies"
@@ -10500,8 +10500,8 @@
       "target_disease": "Rabies",
       "validated_label": "POSITIVE",
       "ground_truth_label": "Rabies",
-      "predicted_disease": "Rabies",
-      "match": true,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": false,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
         "rabies"
@@ -10514,8 +10514,8 @@
       "target_disease": "Rabies",
       "validated_label": "UNRESOLVED",
       "ground_truth_label": "Rabies UNRESOLVED",
-      "predicted_disease": "Rabies",
-      "match": false,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": true,
       "evaluation_category": "EXCLUDED_DOCUMENT",
       "co_tested_positives": []
     },
@@ -10526,8 +10526,8 @@
       "target_disease": "Rabies",
       "validated_label": "EXCLUDED_NON_TARGET_CASE",
       "ground_truth_label": "Rabies EXCLUDED_NON_TARGET_CASE",
-      "predicted_disease": "Rabies",
-      "match": false,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": true,
       "evaluation_category": "EXCLUDED_DOCUMENT",
       "co_tested_positives": []
     },
@@ -10538,8 +10538,8 @@
       "target_disease": "Rabies",
       "validated_label": "UNRESOLVED",
       "ground_truth_label": "Rabies UNRESOLVED",
-      "predicted_disease": "Rabies",
-      "match": false,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": true,
       "evaluation_category": "EXCLUDED_DOCUMENT",
       "co_tested_positives": []
     },
@@ -10600,8 +10600,8 @@
       "target_disease": "Tuberculosis",
       "validated_label": "EXCLUDED_NON_TARGET_CASE",
       "ground_truth_label": "Tuberculosis EXCLUDED_NON_TARGET_CASE",
-      "predicted_disease": "Tuberculosis",
-      "match": false,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": true,
       "evaluation_category": "EXCLUDED_DOCUMENT",
       "co_tested_positives": []
     },
@@ -10624,8 +10624,8 @@
       "target_disease": "Tuberculosis",
       "validated_label": "NEGATIVE",
       "ground_truth_label": "Tuberculosis NEGATIVE",
-      "predicted_disease": "Tuberculosis",
-      "match": false,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": true,
       "evaluation_category": "OUT_OF_SCOPE_NEGATIVE",
       "co_tested_positives": []
     },
@@ -10636,8 +10636,8 @@
       "target_disease": "Tuberculosis",
       "validated_label": "NEGATIVE",
       "ground_truth_label": "Tuberculosis NEGATIVE",
-      "predicted_disease": "Tuberculosis",
-      "match": false,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": true,
       "evaluation_category": "OUT_OF_SCOPE_NEGATIVE",
       "co_tested_positives": []
     },
@@ -10648,8 +10648,8 @@
       "target_disease": "Tuberculosis",
       "validated_label": "POSITIVE",
       "ground_truth_label": "Tuberculosis",
-      "predicted_disease": "Tuberculosis",
-      "match": true,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": false,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
         "tuberculosis"
@@ -10690,12 +10690,12 @@
       "target_disease": "Tuberculosis",
       "validated_label": "POSITIVE",
       "ground_truth_label": "Tuberculosis",
-      "predicted_disease": "HIV_AIDS",
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
       "match": false,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
-        "hiv_aids",
-        "tuberculosis"
+        "tuberculosis",
+        "hiv_aids"
       ]
     },
     {
@@ -10705,8 +10705,8 @@
       "target_disease": "Tuberculosis",
       "validated_label": "POSITIVE",
       "ground_truth_label": "Tuberculosis",
-      "predicted_disease": "Tuberculosis",
-      "match": true,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": false,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
         "tuberculosis"
@@ -10759,8 +10759,8 @@
       "target_disease": "Tuberculosis",
       "validated_label": "UNRESOLVED",
       "ground_truth_label": "Tuberculosis UNRESOLVED",
-      "predicted_disease": "Tuberculosis",
-      "match": false,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": true,
       "evaluation_category": "EXCLUDED_DOCUMENT",
       "co_tested_positives": []
     },
@@ -10813,8 +10813,8 @@
       "target_disease": "Tuberculosis",
       "validated_label": "POSITIVE",
       "ground_truth_label": "Tuberculosis",
-      "predicted_disease": "Tuberculosis",
-      "match": true,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": false,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
         "tuberculosis"
@@ -10827,8 +10827,8 @@
       "target_disease": "Tuberculosis",
       "validated_label": "POSITIVE",
       "ground_truth_label": "Tuberculosis",
-      "predicted_disease": "Tuberculosis",
-      "match": true,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": false,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
         "tuberculosis"
@@ -10841,8 +10841,8 @@
       "target_disease": "Tuberculosis",
       "validated_label": "POSITIVE",
       "ground_truth_label": "Tuberculosis",
-      "predicted_disease": "Tuberculosis",
-      "match": true,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": false,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
         "tuberculosis"
@@ -10869,8 +10869,8 @@
       "target_disease": "Tuberculosis",
       "validated_label": "EXCLUDED_NON_TARGET_CASE",
       "ground_truth_label": "Tuberculosis EXCLUDED_NON_TARGET_CASE",
-      "predicted_disease": "HIV_AIDS",
-      "match": false,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": true,
       "evaluation_category": "EXCLUDED_DOCUMENT",
       "co_tested_positives": []
     },
@@ -10895,8 +10895,8 @@
       "target_disease": "Tuberculosis",
       "validated_label": "POSITIVE",
       "ground_truth_label": "Tuberculosis",
-      "predicted_disease": "Tuberculosis",
-      "match": true,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": false,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
         "tuberculosis"
@@ -10909,8 +10909,8 @@
       "target_disease": "Tuberculosis",
       "validated_label": "POSITIVE",
       "ground_truth_label": "Tuberculosis",
-      "predicted_disease": "Tuberculosis",
-      "match": true,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": false,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
         "tuberculosis"
@@ -10923,8 +10923,8 @@
       "target_disease": "Tuberculosis",
       "validated_label": "POSITIVE",
       "ground_truth_label": "Tuberculosis",
-      "predicted_disease": "Tuberculosis",
-      "match": true,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": false,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
         "tuberculosis"
@@ -10951,8 +10951,8 @@
       "target_disease": "Tuberculosis",
       "validated_label": "POSITIVE",
       "ground_truth_label": "Tuberculosis",
-      "predicted_disease": "Tuberculosis",
-      "match": true,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": false,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
         "tuberculosis"
@@ -11007,8 +11007,8 @@
       "target_disease": "Tuberculosis",
       "validated_label": "POSITIVE",
       "ground_truth_label": "Tuberculosis",
-      "predicted_disease": "Tuberculosis",
-      "match": true,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": false,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
         "tuberculosis"
@@ -11085,12 +11085,12 @@
       "target_disease": "Tuberculosis",
       "validated_label": "POSITIVE",
       "ground_truth_label": "Tuberculosis",
-      "predicted_disease": "Tuberculosis",
-      "match": true,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": false,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
-        "hiv_aids",
-        "tuberculosis"
+        "tuberculosis",
+        "hiv_aids"
       ]
     },
     {
@@ -11116,8 +11116,8 @@
       "match": true,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
-        "hiv_aids",
-        "tuberculosis"
+        "tuberculosis",
+        "hiv_aids"
       ]
     },
     {
@@ -11131,8 +11131,8 @@
       "match": true,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
-        "hiv_aids",
-        "tuberculosis"
+        "tuberculosis",
+        "hiv_aids"
       ]
     },
     {
@@ -11156,8 +11156,8 @@
       "target_disease": "Tuberculosis",
       "validated_label": "POSITIVE",
       "ground_truth_label": "Tuberculosis",
-      "predicted_disease": "Tuberculosis",
-      "match": true,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": false,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
         "tuberculosis"
@@ -11224,8 +11224,8 @@
       "target_disease": "Tuberculosis",
       "validated_label": "POSITIVE",
       "ground_truth_label": "Tuberculosis",
-      "predicted_disease": "Tuberculosis",
-      "match": true,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": false,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
         "tuberculosis"
@@ -11266,7 +11266,7 @@
       "target_disease": "Tuberculosis",
       "validated_label": "UNRESOLVED",
       "ground_truth_label": "Tuberculosis UNRESOLVED",
-      "predicted_disease": "Tuberculosis",
+      "predicted_disease": "Typhoid_Fever",
       "match": false,
       "evaluation_category": "EXCLUDED_DOCUMENT",
       "co_tested_positives": []
@@ -11320,8 +11320,8 @@
       "target_disease": "Tuberculosis",
       "validated_label": "NEGATIVE",
       "ground_truth_label": "Tuberculosis NEGATIVE",
-      "predicted_disease": "HIV_AIDS",
-      "match": true,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": false,
       "evaluation_category": "CO_SCREENED_DIFFERENTIAL",
       "co_tested_positives": [
         "hiv_aids"
@@ -11348,8 +11348,8 @@
       "target_disease": "Tuberculosis",
       "validated_label": "EXCLUDED_NON_TARGET_CASE",
       "ground_truth_label": "Tuberculosis EXCLUDED_NON_TARGET_CASE",
-      "predicted_disease": "Tuberculosis",
-      "match": false,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": true,
       "evaluation_category": "EXCLUDED_DOCUMENT",
       "co_tested_positives": []
     },
@@ -11400,8 +11400,8 @@
       "target_disease": "Tuberculosis",
       "validated_label": "POSITIVE",
       "ground_truth_label": "Tuberculosis",
-      "predicted_disease": "Tuberculosis",
-      "match": true,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": false,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
         "tuberculosis"
@@ -11426,8 +11426,8 @@
       "target_disease": "Tuberculosis",
       "validated_label": "POSITIVE",
       "ground_truth_label": "Tuberculosis",
-      "predicted_disease": "Tuberculosis",
-      "match": true,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": false,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
         "tuberculosis"
@@ -11440,8 +11440,8 @@
       "target_disease": "Tuberculosis",
       "validated_label": "POSITIVE",
       "ground_truth_label": "Tuberculosis",
-      "predicted_disease": "Tuberculosis",
-      "match": true,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": false,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
         "tuberculosis"
@@ -11454,8 +11454,8 @@
       "target_disease": "Tuberculosis",
       "validated_label": "POSITIVE",
       "ground_truth_label": "Tuberculosis",
-      "predicted_disease": "Tuberculosis",
-      "match": true,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": false,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
         "tuberculosis"
@@ -11482,8 +11482,8 @@
       "target_disease": "Tuberculosis",
       "validated_label": "UNRESOLVED",
       "ground_truth_label": "Tuberculosis UNRESOLVED",
-      "predicted_disease": "Tuberculosis",
-      "match": false,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": true,
       "evaluation_category": "EXCLUDED_DOCUMENT",
       "co_tested_positives": []
     },
@@ -11508,12 +11508,12 @@
       "target_disease": "Tuberculosis",
       "validated_label": "POSITIVE",
       "ground_truth_label": "Tuberculosis",
-      "predicted_disease": "Tuberculosis",
-      "match": true,
+      "predicted_disease": "HIV_AIDS",
+      "match": false,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
-        "hiv_aids",
-        "tuberculosis"
+        "tuberculosis",
+        "hiv_aids"
       ]
     },
     {
@@ -11565,8 +11565,8 @@
       "target_disease": "Tuberculosis",
       "validated_label": "POSITIVE",
       "ground_truth_label": "Tuberculosis",
-      "predicted_disease": "Tuberculosis",
-      "match": true,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": false,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
         "tuberculosis"
@@ -11579,7 +11579,7 @@
       "target_disease": "Tuberculosis",
       "validated_label": "POSITIVE",
       "ground_truth_label": "Tuberculosis",
-      "predicted_disease": "HIV_AIDS",
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
       "match": false,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
@@ -11593,8 +11593,8 @@
       "target_disease": "Tuberculosis",
       "validated_label": "POSITIVE",
       "ground_truth_label": "Tuberculosis",
-      "predicted_disease": "Tuberculosis",
-      "match": true,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": false,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
         "tuberculosis"
@@ -11621,12 +11621,12 @@
       "target_disease": "Tuberculosis",
       "validated_label": "POSITIVE",
       "ground_truth_label": "Tuberculosis",
-      "predicted_disease": "HIV_AIDS",
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
       "match": false,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
-        "hiv_aids",
-        "tuberculosis"
+        "tuberculosis",
+        "hiv_aids"
       ]
     },
     {
@@ -11636,8 +11636,8 @@
       "target_disease": "Tuberculosis",
       "validated_label": "EXCLUDED_NON_TARGET_CASE",
       "ground_truth_label": "Tuberculosis EXCLUDED_NON_TARGET_CASE",
-      "predicted_disease": "Tuberculosis",
-      "match": false,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": true,
       "evaluation_category": "EXCLUDED_DOCUMENT",
       "co_tested_positives": []
     },
@@ -11648,8 +11648,8 @@
       "target_disease": "Tuberculosis",
       "validated_label": "POSITIVE",
       "ground_truth_label": "Tuberculosis",
-      "predicted_disease": "Tuberculosis",
-      "match": true,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": false,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
         "tuberculosis"
@@ -11674,8 +11674,8 @@
       "target_disease": "Tuberculosis",
       "validated_label": "POSITIVE",
       "ground_truth_label": "Tuberculosis",
-      "predicted_disease": "Tuberculosis",
-      "match": true,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": false,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
         "tuberculosis"
@@ -11730,8 +11730,8 @@
       "target_disease": "Tuberculosis",
       "validated_label": "POSITIVE",
       "ground_truth_label": "Tuberculosis",
-      "predicted_disease": "Tuberculosis",
-      "match": true,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": false,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
         "tuberculosis"
@@ -11758,8 +11758,8 @@
       "target_disease": "Tuberculosis",
       "validated_label": "POSITIVE",
       "ground_truth_label": "Tuberculosis",
-      "predicted_disease": "Tuberculosis",
-      "match": true,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": false,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
         "tuberculosis"
@@ -11786,8 +11786,8 @@
       "target_disease": "Tuberculosis",
       "validated_label": "POSITIVE",
       "ground_truth_label": "Tuberculosis",
-      "predicted_disease": "Tuberculosis",
-      "match": true,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": false,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
         "tuberculosis"
@@ -11814,8 +11814,8 @@
       "target_disease": "Tuberculosis",
       "validated_label": "POSITIVE",
       "ground_truth_label": "Tuberculosis",
-      "predicted_disease": "Tuberculosis",
-      "match": true,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": false,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
         "tuberculosis"
@@ -11828,12 +11828,12 @@
       "target_disease": "Tuberculosis",
       "validated_label": "POSITIVE",
       "ground_truth_label": "Tuberculosis",
-      "predicted_disease": "Tuberculosis",
-      "match": true,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": false,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
-        "hiv_aids",
-        "tuberculosis"
+        "tuberculosis",
+        "hiv_aids"
       ]
     },
     {
@@ -11847,8 +11847,8 @@
       "match": true,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
-        "hiv_aids",
-        "tuberculosis"
+        "tuberculosis",
+        "hiv_aids"
       ]
     },
     {
@@ -11862,8 +11862,8 @@
       "match": true,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
-        "hiv_aids",
-        "tuberculosis"
+        "tuberculosis",
+        "hiv_aids"
       ]
     },
     {
@@ -11873,8 +11873,8 @@
       "target_disease": "Tuberculosis",
       "validated_label": "EXCLUDED_NON_TARGET_CASE",
       "ground_truth_label": "Tuberculosis EXCLUDED_NON_TARGET_CASE",
-      "predicted_disease": "Tuberculosis",
-      "match": false,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": true,
       "evaluation_category": "EXCLUDED_DOCUMENT",
       "co_tested_positives": []
     },
@@ -11939,7 +11939,7 @@
       "target_disease": "Typhoid_Fever",
       "validated_label": "UNRESOLVED",
       "ground_truth_label": "Typhoid_Fever UNRESOLVED",
-      "predicted_disease": "Tuberculosis",
+      "predicted_disease": "Typhoid_Fever",
       "match": false,
       "evaluation_category": "EXCLUDED_DOCUMENT",
       "co_tested_positives": []
@@ -11951,8 +11951,8 @@
       "target_disease": "Typhoid_Fever",
       "validated_label": "POSITIVE",
       "ground_truth_label": "Typhoid_Fever",
-      "predicted_disease": "Malaria",
-      "match": false,
+      "predicted_disease": "Typhoid_Fever",
+      "match": true,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
         "typhoid_fever"
@@ -12043,8 +12043,8 @@
       "target_disease": "Typhoid_Fever",
       "validated_label": "POSITIVE",
       "ground_truth_label": "Typhoid_Fever",
-      "predicted_disease": "Brucellosis",
-      "match": false,
+      "predicted_disease": "Typhoid_Fever",
+      "match": true,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
         "typhoid_fever"
@@ -12057,8 +12057,8 @@
       "target_disease": "Typhoid_Fever",
       "validated_label": "EXCLUDED_NON_TARGET_CASE",
       "ground_truth_label": "Typhoid_Fever EXCLUDED_NON_TARGET_CASE",
-      "predicted_disease": "Tuberculosis",
-      "match": false,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": true,
       "evaluation_category": "EXCLUDED_DOCUMENT",
       "co_tested_positives": []
     },
@@ -12069,8 +12069,8 @@
       "target_disease": "Typhoid_Fever",
       "validated_label": "UNRESOLVED",
       "ground_truth_label": "Typhoid_Fever UNRESOLVED",
-      "predicted_disease": "Leptospirosis",
-      "match": false,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": true,
       "evaluation_category": "EXCLUDED_DOCUMENT",
       "co_tested_positives": []
     },
@@ -12107,7 +12107,7 @@
       "target_disease": "Typhoid_Fever",
       "validated_label": "POSITIVE",
       "ground_truth_label": "Typhoid_Fever",
-      "predicted_disease": "Brucellosis",
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
       "match": false,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
@@ -12173,8 +12173,8 @@
       "target_disease": "Typhoid_Fever",
       "validated_label": "EXCLUDED_NON_TARGET_CASE",
       "ground_truth_label": "Typhoid_Fever EXCLUDED_NON_TARGET_CASE",
-      "predicted_disease": "Malaria",
-      "match": false,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": true,
       "evaluation_category": "EXCLUDED_DOCUMENT",
       "co_tested_positives": []
     },
@@ -12185,8 +12185,8 @@
       "target_disease": "Typhoid_Fever",
       "validated_label": "POSITIVE",
       "ground_truth_label": "Typhoid_Fever",
-      "predicted_disease": "HIV_AIDS",
-      "match": false,
+      "predicted_disease": "Typhoid_Fever",
+      "match": true,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
         "typhoid_fever"
@@ -12199,8 +12199,8 @@
       "target_disease": "Typhoid_Fever",
       "validated_label": "POSITIVE",
       "ground_truth_label": "Typhoid_Fever",
-      "predicted_disease": "Typhoid_Fever",
-      "match": true,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": false,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
         "typhoid_fever"
@@ -12239,7 +12239,7 @@
       "target_disease": "Typhoid_Fever",
       "validated_label": "NEGATIVE",
       "ground_truth_label": "Typhoid_Fever NEGATIVE",
-      "predicted_disease": "COVID-19",
+      "predicted_disease": "Typhoid_Fever",
       "match": false,
       "evaluation_category": "OUT_OF_SCOPE_NEGATIVE",
       "co_tested_positives": []
@@ -12305,7 +12305,7 @@
       "target_disease": "Typhoid_Fever",
       "validated_label": "POSITIVE",
       "ground_truth_label": "Typhoid_Fever",
-      "predicted_disease": "Cholera",
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
       "match": false,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
@@ -12347,8 +12347,8 @@
       "target_disease": "Typhoid_Fever",
       "validated_label": "NEGATIVE",
       "ground_truth_label": "Typhoid_Fever NEGATIVE",
-      "predicted_disease": "HIV_AIDS",
-      "match": false,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": true,
       "evaluation_category": "OUT_OF_SCOPE_NEGATIVE",
       "co_tested_positives": []
     },
@@ -12399,7 +12399,7 @@
       "target_disease": "Typhoid_Fever",
       "validated_label": "POSITIVE",
       "ground_truth_label": "Typhoid_Fever",
-      "predicted_disease": "Tuberculosis",
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
       "match": false,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
@@ -12413,7 +12413,7 @@
       "target_disease": "Typhoid_Fever",
       "validated_label": "POSITIVE",
       "ground_truth_label": "Typhoid_Fever",
-      "predicted_disease": "Tuberculosis",
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
       "match": false,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
@@ -12427,7 +12427,7 @@
       "target_disease": "Typhoid_Fever",
       "validated_label": "POSITIVE",
       "ground_truth_label": "Typhoid_Fever",
-      "predicted_disease": "Tuberculosis",
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
       "match": false,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
@@ -12453,8 +12453,8 @@
       "target_disease": "Typhoid_Fever",
       "validated_label": "EXCLUDED_NON_TARGET_CASE",
       "ground_truth_label": "Typhoid_Fever EXCLUDED_NON_TARGET_CASE",
-      "predicted_disease": "Malaria",
-      "match": false,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": true,
       "evaluation_category": "EXCLUDED_DOCUMENT",
       "co_tested_positives": []
     },
@@ -12465,7 +12465,7 @@
       "target_disease": "Typhoid_Fever",
       "validated_label": "UNRESOLVED",
       "ground_truth_label": "Typhoid_Fever UNRESOLVED",
-      "predicted_disease": "Tuberculosis",
+      "predicted_disease": "Typhoid_Fever",
       "match": false,
       "evaluation_category": "EXCLUDED_DOCUMENT",
       "co_tested_positives": []
@@ -12491,8 +12491,8 @@
       "target_disease": "Typhoid_Fever",
       "validated_label": "NEGATIVE",
       "ground_truth_label": "Typhoid_Fever NEGATIVE",
-      "predicted_disease": "Malaria",
-      "match": false,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": true,
       "evaluation_category": "OUT_OF_SCOPE_NEGATIVE",
       "co_tested_positives": []
     },
@@ -12515,8 +12515,8 @@
       "target_disease": "Typhoid_Fever",
       "validated_label": "POSITIVE",
       "ground_truth_label": "Typhoid_Fever",
-      "predicted_disease": "Malaria",
-      "match": false,
+      "predicted_disease": "Typhoid_Fever",
+      "match": true,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
         "typhoid_fever"
@@ -12541,8 +12541,8 @@
       "target_disease": "Typhoid_Fever",
       "validated_label": "POSITIVE",
       "ground_truth_label": "Typhoid_Fever",
-      "predicted_disease": "HIV_AIDS",
-      "match": false,
+      "predicted_disease": "Typhoid_Fever",
+      "match": true,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
         "typhoid_fever"
@@ -12573,8 +12573,8 @@
       "match": true,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
-        "dengue",
-        "yellow_fever"
+        "yellow_fever",
+        "dengue"
       ]
     },
     {
@@ -12596,8 +12596,8 @@
       "target_disease": "Yellow_Fever",
       "validated_label": "POSITIVE",
       "ground_truth_label": "Yellow_Fever",
-      "predicted_disease": "Dengue",
-      "match": false,
+      "predicted_disease": "Yellow_Fever",
+      "match": true,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
         "yellow_fever"
@@ -12610,8 +12610,8 @@
       "target_disease": "Yellow_Fever",
       "validated_label": "NEGATIVE",
       "ground_truth_label": "Yellow_Fever NEGATIVE",
-      "predicted_disease": "HIV_AIDS",
-      "match": false,
+      "predicted_disease": "Chikungunya",
+      "match": true,
       "evaluation_category": "CO_SCREENED_DIFFERENTIAL",
       "co_tested_positives": [
         "chikungunya"
@@ -12624,8 +12624,8 @@
       "target_disease": "Yellow_Fever",
       "validated_label": "EXCLUDED_NON_TARGET_CASE",
       "ground_truth_label": "Yellow_Fever EXCLUDED_NON_TARGET_CASE",
-      "predicted_disease": "Yellow_Fever",
-      "match": false,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": true,
       "evaluation_category": "EXCLUDED_DOCUMENT",
       "co_tested_positives": []
     },
@@ -12648,8 +12648,8 @@
       "target_disease": "Yellow_Fever",
       "validated_label": "EXCLUDED_NON_TARGET_CASE",
       "ground_truth_label": "Yellow_Fever EXCLUDED_NON_TARGET_CASE",
-      "predicted_disease": "Dengue",
-      "match": false,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": true,
       "evaluation_category": "EXCLUDED_DOCUMENT",
       "co_tested_positives": []
     },
@@ -12686,8 +12686,8 @@
       "target_disease": "Zika",
       "validated_label": "POSITIVE",
       "ground_truth_label": "Zika",
-      "predicted_disease": "Zika",
-      "match": true,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": false,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
         "zika"
@@ -12714,8 +12714,8 @@
       "target_disease": "Zika",
       "validated_label": "POSITIVE",
       "ground_truth_label": "Zika",
-      "predicted_disease": "Chikungunya",
-      "match": false,
+      "predicted_disease": "Zika",
+      "match": true,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
         "zika"
@@ -12728,8 +12728,8 @@
       "target_disease": "Zika",
       "validated_label": "EXCLUDED_NON_SINGLE_PATIENT",
       "ground_truth_label": "Zika EXCLUDED_NON_SINGLE_PATIENT",
-      "predicted_disease": "Zika",
-      "match": false,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": true,
       "evaluation_category": "EXCLUDED_DOCUMENT",
       "co_tested_positives": []
     },
@@ -12754,8 +12754,8 @@
       "target_disease": "Zika",
       "validated_label": "EXCLUDED_NON_TARGET_CASE",
       "ground_truth_label": "Zika EXCLUDED_NON_TARGET_CASE",
-      "predicted_disease": "HIV_AIDS",
-      "match": false,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": true,
       "evaluation_category": "EXCLUDED_DOCUMENT",
       "co_tested_positives": []
     },
@@ -12766,8 +12766,8 @@
       "target_disease": "Zika",
       "validated_label": "EXCLUDED_NON_TARGET_CASE",
       "ground_truth_label": "Zika EXCLUDED_NON_TARGET_CASE",
-      "predicted_disease": "Tuberculosis",
-      "match": false,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": true,
       "evaluation_category": "EXCLUDED_DOCUMENT",
       "co_tested_positives": []
     },
@@ -12778,8 +12778,8 @@
       "target_disease": "Zika",
       "validated_label": "EXCLUDED_NON_TARGET_CASE",
       "ground_truth_label": "Zika EXCLUDED_NON_TARGET_CASE",
-      "predicted_disease": "Dengue",
-      "match": false,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": true,
       "evaluation_category": "EXCLUDED_DOCUMENT",
       "co_tested_positives": []
     },
@@ -12790,8 +12790,8 @@
       "target_disease": "Zika",
       "validated_label": "POSITIVE",
       "ground_truth_label": "Zika",
-      "predicted_disease": "Zika",
-      "match": true,
+      "predicted_disease": "Dengue",
+      "match": false,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
         "zika"
@@ -12992,7 +12992,7 @@
       "target_disease": "Zika",
       "validated_label": "EXCLUDED_NON_TARGET_CASE",
       "ground_truth_label": "Zika EXCLUDED_NON_TARGET_CASE",
-      "predicted_disease": "Dengue",
+      "predicted_disease": "Yellow_Fever",
       "match": false,
       "evaluation_category": "EXCLUDED_DOCUMENT",
       "co_tested_positives": [
@@ -13006,8 +13006,8 @@
       "target_disease": "Zika",
       "validated_label": "EXCLUDED_NON_TARGET_CASE",
       "ground_truth_label": "Zika EXCLUDED_NON_TARGET_CASE",
-      "predicted_disease": "Dengue",
-      "match": false,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": true,
       "evaluation_category": "EXCLUDED_DOCUMENT",
       "co_tested_positives": []
     },
@@ -13082,7 +13082,7 @@
       "target_disease": "Zika",
       "validated_label": "POSITIVE",
       "ground_truth_label": "Zika",
-      "predicted_disease": "HIV_AIDS",
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
       "match": false,
       "evaluation_category": "CONFIRMED_POSITIVE",
       "co_tested_positives": [
@@ -13244,8 +13244,8 @@
       "target_disease": "Zika",
       "validated_label": "NEGATIVE",
       "ground_truth_label": "Zika NEGATIVE",
-      "predicted_disease": "Zika",
-      "match": false,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": true,
       "evaluation_category": "OUT_OF_SCOPE_NEGATIVE",
       "co_tested_positives": []
     },
@@ -13256,8 +13256,8 @@
       "target_disease": "Zika",
       "validated_label": "EXCLUDED_NON_TARGET_CASE",
       "ground_truth_label": "Zika EXCLUDED_NON_TARGET_CASE",
-      "predicted_disease": "HIV_AIDS",
-      "match": false,
+      "predicted_disease": "UNKNOWN (Insufficient Evidence)",
+      "match": true,
       "evaluation_category": "EXCLUDED_DOCUMENT",
       "co_tested_positives": []
     }
