@@ -94,6 +94,7 @@ COMPILED_CONCLUDING_DIAGNOSIS_PATTERNS = [re.compile(p, re.IGNORECASE) for p in 
 #  Shared Clinical Predicate Helpers (Single Source of Truth for LFs & Gate)
 # ═══════════════════════════════════════════════════════════════════════════════
 
+# change if text span in the entities extraction match with targets lists
 def _span_match(spans: list, targets: list) -> bool:
     if not targets or not spans:
         return False
@@ -104,7 +105,7 @@ def _span_match(spans: list, targets: list) -> bool:
                 return True
     return False
 
-
+# check if the text contains elements in the targets lists
 def _text_contains(text: str, targets: list) -> bool:
     if not text or not targets:
         return False
@@ -114,7 +115,7 @@ def _text_contains(text: str, targets: list) -> bool:
             return True
     return False
 
-
+# check for matching regex in the text
 def _regex_matches(text: str, compiled_patterns: list) -> bool:
     if not text or not compiled_patterns:
         return False
@@ -123,12 +124,12 @@ def _regex_matches(text: str, compiled_patterns: list) -> bool:
             return True
     return False
 
-
+# get a list of disease term from a specific disease
 def _disease_terms(disease_name: str) -> list:
     d_clean = disease_name.lower().replace("_", " ").replace("-", " ")
     orgs = DISEASE_ORGANISMS.get(disease_name, [d_clean])
     terms = [d_clean] + [o.lower() for o in orgs if o]
-    return list(dict.fromkeys(terms))
+    return list(dict.fromkeys(terms)) # this is for removing duplicates
 
 
 def is_out_of_scope(case_text: str, title_text: str) -> bool:
@@ -331,7 +332,7 @@ def has_temporal_or_differential_only(x, disease_name: str) -> bool:
 
 def has_alternative_confirmed_dx(case_text: str, title_text: str, disease_name: str) -> bool:
     """Detect an explicit non-target confirmed diagnosis in title or concluding narrative."""
-    tail_text = case_text[-600:].lower() if len(case_text) > 600 else case_text.lower()
+    tail_text = case_text[-600:].lower() if len(case_text) > 600 else case_text.lower() # take the last 600 chars from case text
     title_lower = title_text.lower()
     d_terms = _disease_terms(disease_name)
     in_title = any(term in title_lower for term in d_terms)
