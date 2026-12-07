@@ -100,12 +100,22 @@ GENERIC_AND_SPURIOUS_CUI_BLACKLIST = {
     "C1551404",  # Serum Neutralization
     "C0857285",  # Human Bone Marrow Aspirate
     "C0037993",  # Reticuloendothelial System Spleen
+    # Generic / Non-Specific Assay, Stain & Pan-Viral CUIs Audited Out of Option A lab_cuis
+    "C3179033",  # Triplex Polymerase Chain Reaction (Zika/Dengue/Chikungunya multiplex)
+    "C2238079",  # Peripheral Blood Smear
+    "C2827969",  # Thick Smear Technique
+    "C2827970",  # Thin Smear Technique
+    "C0017542",  # Giemsa Stains
+    "C1318720",  # Acid Fast Stains
+    "C0440051",  # Zn Ziehl Neelsen Stain
+    "C0521015",  # Mycobacterial
+    "C3178802",  # Release Assays Interferon Gamma (IGRA - LTBI, not active TB)
+    "C0035736",  # Viral Rna
+    "C3836019",  # Serum Agglutination
+    "C1441470",  # Standard Tube Agglutination
+    "C0440052",  # Leishman Stain
 }
 
-DISEASE_HALLMARK_CUIS = {
-    d: {c for c in data.get("hallmark_cuis", {}).keys() if c not in GENERIC_AND_SPURIOUS_CUI_BLACKLIST}
-    for d, data in DISEASE_CUI_TAXONOMY.items()
-}
 DISEASE_LAB_CUIS = {
     d: {c for c in data.get("lab_cuis", {}).keys() if c not in GENERIC_AND_SPURIOUS_CUI_BLACKLIST}
     for d, data in DISEASE_CUI_TAXONOMY.items()
@@ -151,188 +161,317 @@ DENGUE_EXCLUSIONS = DISEASE_EXCLUSIONS.get("Dengue", [])
 # ═══════════════════════════════════════════════════════════════════════════════
 
 # Tier 1 (E1): Disease-defining confirmatory molecular, culture, and microscopic tests
+# (All entries must be disease-anchored and result-anchored to avoid substring negation-override bugs)
 DISEASE_E1_LABS = {
     "Dengue": [
-        "ns1", "ns1 antigen", "dengue pcr", "dengue rt-pcr", "denv pcr", "denv rna",
-        "dengue virus rna", "ns1 positive", "dengue ns1", "positive ns1", "ns1 reactive",
-        "dengue rna detected", "dengue virus isolated", "denv-1 pcr", "denv-2 pcr", "denv-3 pcr", "denv-4 pcr",
+        "dengue pcr positive", "positive dengue pcr", "dengue rt-pcr positive", "positive dengue rt-pcr",
+        "dengue naat positive", "positive dengue naat", "denv pcr positive", "denv rt-pcr positive",
+        "dengue rna detected", "denv rna detected", "dengue virus rna detected", "dengue viral rna detected",
+        "dengue ns1 positive", "positive dengue ns1", "dengue ns1 antigen positive", "positive dengue ns1 antigen",
+        "dengue ns1 reactive", "dengue duo ns1 positive", "ns1 positive for dengue",
+        "dengue virus isolated", "dengue virus isolation", "isolation of dengue virus",
+        "denv-1 pcr positive", "denv-2 pcr positive", "denv-3 pcr positive", "denv-4 pcr positive",
+        "trioplex positive for dengue", "trioplex rt-pcr positive for denv",
     ],
     "Malaria": [
-        "thick smear", "thin smear", "blood smear positive", "plasmodium falciparum",
-        "plasmodium vivax", "plasmodium malariae", "plasmodium ovale", "plasmodium knowlesi",
-        "malaria rdt", "rapid diagnostic test for malaria", "giemsa stain showed plasmodium",
-        "malaria pcr", "plasmodium pcr", "blood film showed plasmodium", "blood smear showed ring",
+        "giemsa stain showed plasmodium", "giemsa-stained smear showed plasmodium",
+        "blood film showed plasmodium", "blood smear showed plasmodium",
+        "blood smear positive for plasmodium", "blood smear positive for malaria",
+        "blood film positive for malaria", "blood film positive for plasmodium",
+        "thick smear positive for plasmodium", "thin smear positive for plasmodium",
+        "thick smear positive for malaria", "thin smear positive for malaria",
+        "blood smear showed plasmodium ring", "plasmodium ring forms", "ring forms of plasmodium",
         "trophozoites of plasmodium", "schizonts of plasmodium", "gametocytes of plasmodium",
-        "malaria parasitemia", "plasmodium parasitemia", "blood film positive for malaria",
-        "thick and thin films", "parasites per microliter of plasmodium",
+        "plasmodium trophozoites", "plasmodium schizonts", "plasmodium gametocytes",
+        "malaria parasitemia", "plasmodium parasitemia", "parasites per microliter of plasmodium",
+        "positive for plasmodium falciparum", "plasmodium falciparum detected",
+        "positive for plasmodium vivax", "plasmodium vivax detected",
+        "positive for plasmodium malariae", "plasmodium malariae detected",
+        "positive for plasmodium ovale", "plasmodium ovale detected",
+        "positive for plasmodium knowlesi", "plasmodium knowlesi detected",
+        "malaria rdt positive", "positive malaria rdt", "rdt positive for malaria",
+        "rdt positive for plasmodium", "pfhrp2 positive", "pldh positive", "binaxnow malaria positive",
+        "malaria pcr positive", "positive malaria pcr", "plasmodium pcr positive", "positive plasmodium pcr",
+        "plasmodium dna detected", "plasmodium rna detected", "malaria lamp positive",
     ],
     "Ebola_Filovirus": [
-        "ebola rt-pcr", "ebola pcr", "ebolavirus pcr", "antigen capture elisa",
-        "virus isolation", "zaire ebolavirus", "sudan ebolavirus", "marburg pcr",
-        "filovirus pcr", "ebola virus rna", "ebola viral rna", "filovirus rna",
-        "bundibugyo ebolavirus", "orthoebolavirus pcr",
+        "ebola rt-pcr positive", "positive ebola rt-pcr", "ebola pcr positive", "positive ebola pcr",
+        "ebolavirus rt-pcr positive", "ebolavirus pcr positive",
+        "orthoebolavirus rt-pcr positive", "orthoebolavirus pcr positive",
+        "marburg rt-pcr positive", "marburg pcr positive", "orthomarburgvirus pcr positive",
+        "filovirus rt-pcr positive", "filovirus pcr positive", "ebola naat positive",
+        "ebola virus rna detected", "ebola viral rna detected", "filovirus rna detected", "marburg virus rna detected",
+        "zaire ebolavirus pcr positive", "zaire ebolavirus rna detected",
+        "sudan ebolavirus pcr positive", "sudan ebolavirus rna detected",
+        "bundibugyo ebolavirus pcr positive", "bundibugyo ebolavirus rna detected",
+        "ebola antigen-capture elisa positive", "ebola antigen capture elisa positive",
+        "filovirus antigen-capture elisa positive", "marburg antigen-capture elisa positive",
+        "ebola virus isolated", "ebola virus isolation", "ebolavirus isolated",
+        "marburg virus isolated", "isolation of ebola virus",
     ],
     "Tuberculosis": [
-        "genexpert", "gene xpert", "xpert mtb", "xpert mtb/rif", "mtb/rif", "xpert ultra",
-        "mycobacterial culture", "lowenstein-jensen", "mgit", "mycobacterium tuberculosis",
-        "m. tuberculosis", "mtb pcr", "truenat mtb", "culture confirmed tuberculosis",
-        "m. tuberculosis complex", "mtb complex", "dna of mycobacterium tuberculosis",
-        "line probe assay for mtb", "culture positive for m. tuberculosis",
+        "xpert mtb/rif positive", "xpert mtb/rif detected", "positive xpert mtb",
+        "xpert ultra positive", "xpert ultra detected", "genexpert positive for mtb", "genexpert mtb detected",
+        "truenat mtb positive", "truenat mtb detected",
+        "mtb pcr positive", "positive mtb pcr", "pcr positive for mycobacterium tuberculosis", "pcr positive for m. tuberculosis",
+        "mycobacterium tuberculosis detected", "m. tuberculosis detected", "m. tuberculosis complex detected", "mtbc detected",
+        "line probe assay positive for mtb", "tb-lamp positive",
+        "culture confirmed tuberculosis", "culture-confirmed tuberculosis", "bacteriologically confirmed tuberculosis",
+        "culture positive for m. tuberculosis", "culture positive for mycobacterium tuberculosis",
+        "culture yielded mycobacterium tuberculosis", "culture yielded m. tuberculosis",
+        "grew mycobacterium tuberculosis", "mycobacterium tuberculosis isolated", "m. tuberculosis isolated",
+        "mgit positive for m. tuberculosis", "mgit positive for mycobacterium tuberculosis",
+        "lowenstein-jensen grew m. tuberculosis",
     ],
     "COVID-19": [
-        "sars-cov-2 pcr", "sars-cov-2 rt-pcr", "covid-19 pcr", "covid-19 rt-pcr",
-        "sars-cov-2 naat", "covid naat", "nasopharyngeal swab pcr", "covid-19 naat",
-        "reverse transcription-polymerase chain reaction for sars-cov-2", "sars-cov-2 rna",
-        "sars-cov-2 viral rna", "detected sars-cov-2", "positive for sars-cov-2",
-        "rt-pcr for sars-cov-2", "rt-pcr for covid-19", "positive covid-19 pcr",
+        "sars-cov-2 pcr positive", "sars-cov-2 rt-pcr positive", "positive sars-cov-2 pcr", "positive sars-cov-2 rt-pcr",
+        "rt-pcr positive for sars-cov-2", "pcr positive for sars-cov-2",
+        "covid-19 pcr positive", "covid-19 rt-pcr positive", "positive covid-19 pcr", "positive covid-19 rt-pcr",
+        "rt-pcr positive for covid-19", "sars-cov-2 naat positive", "positive sars-cov-2 naat",
+        "covid-19 naat positive", "positive covid-19 naat",
+        "sars-cov-2 rna detected", "sars-cov-2 viral rna detected", "detection of sars-cov-2 rna",
+        "sars-cov-2 detected by pcr", "sars-cov-2 detected by rt-pcr", "sars-cov-2 detected by naat",
+        "covid-19 confirmed by pcr", "covid-19 confirmed by rt-pcr", "positive for sars-cov-2",
     ],
     "HIV_AIDS": [
-        "western blot", "hiv-1 rna", "hiv viral load", "hiv naat", "hiv pcr",
-        "differentiation immunoassay", "geenius", "4th generation", "fourth generation",
-        "antigen/antibody combo", "hiv-1/2 differentiation", "detectable hiv rna",
-        "hiv-1/2 antibody differentiation", "multispot hiv-1/hiv-2", "hiv-1 proviral dna",
-        "hiv rna quantitative", "detectable hiv-1 viral load",
+        "hiv-1/2 differentiation assay positive", "hiv-1/2 antibody differentiation positive",
+        "positive hiv-1/2 differentiation", "geenius hiv-1 positive", "geenius hiv-2 positive",
+        "geenius positive for hiv", "hiv-1 confirmed by differentiation",
+        "hiv infection confirmed by nat", "multispot positive for hiv-1", "multispot positive for hiv-2",
+        "completed hiv diagnostic algorithm positive",
     ],
     "Chikungunya": [
-        "chikungunya rt-pcr", "chikungunya pcr", "chkv pcr", "chkv rt-pcr",
-        "chikungunya virus isolation", "chkv rna", "chikungunya virus rna",
-        "chikv pcr", "chikv rt-pcr", "chikv rna", "chikungunya naat",
+        "chikungunya rt-pcr positive", "positive chikungunya rt-pcr", "chikungunya pcr positive", "positive chikungunya pcr",
+        "chikv rt-pcr positive", "chikv pcr positive", "chkv rt-pcr positive", "chkv pcr positive",
+        "chikungunya naat positive", "positive chikungunya naat",
+        "chikungunya virus rna detected", "chikungunya viral rna detected", "chikv rna detected", "chkv rna detected",
+        "chikungunya virus isolation", "chikungunya virus isolated", "isolation of chikungunya virus",
+        "trioplex positive for chikungunya", "trioplex rt-pcr positive for chikv",
     ],
     "Zika": [
-        "zika rt-pcr", "zika pcr", "zikv pcr", "zikv rt-pcr", "zika naat", "trioplex",
-        "zika virus rna", "zikv rna", "zika viral rna", "trioplex real-time rt-pcr",
-        "zika virus in amniotic fluid", "congenital zika confirmed",
+        "zika rt-pcr positive", "positive zika rt-pcr", "zika pcr positive", "positive zika pcr",
+        "zikv rt-pcr positive", "zikv pcr positive", "zika naat positive", "positive zika naat",
+        "zika virus rna detected", "zika viral rna detected", "zikv rna detected",
+        "zika rna detected in urine", "zika rna detected in serum",
+        "zika rna detected in csf", "zika rna detected in amniotic fluid",
+        "amniotic fluid positive for zika", "zika virus isolation", "zika virus isolated",
+        "trioplex positive for zika", "trioplex rt-pcr positive for zikv", "trioplex positive for zikv",
     ],
     "Brucellosis": [
-        "brucella culture", "blood culture positive for brucella",
-        "bone marrow culture positive for brucella", "brucella pcr",
-        "brucella melitensis", "brucella abortus", "brucella suis", "brucella canis",
-        "b. melitensis", "b. abortus", "b. suis",
-        "isolation of brucella", "blood culture yielded brucella",
-        "brucella dna", "identified as brucella", "yielded b. melitensis",
-        "melitensis was isolated", "abortus was isolated",
+        "blood culture positive for brucella", "bone marrow culture positive for brucella",
+        "csf culture positive for brucella", "brucella culture positive", "positive brucella culture",
+        "blood culture yielded brucella", "bone marrow culture yielded brucella",
+        "isolation of brucella", "yielded brucella", "grew brucella", "brucella spp. isolated",
+        "brucella melitensis isolated", "brucella abortus isolated", "brucella suis isolated", "brucella canis isolated",
+        "b. melitensis isolated", "b. abortus isolated", "b. suis isolated", "b. canis isolated",
+        "yielded b. melitensis", "yielded b. abortus", "yielded b. suis",
+        "melitensis was isolated", "abortus was isolated", "suis was isolated", "canis was isolated",
+        "identified as brucella", "brucella pcr positive", "positive brucella pcr",
+        "rt-pcr positive for brucella", "brucella dna detected", "positive for brucella dna",
     ],
     "Leishmaniasis": [
-        "amastigotes", "amastigote", "leishman-donovan bodies", "ld bodies", "leishmania pcr",
-        "bone marrow aspirate showing amastigotes", "splenic aspirate", "leishmania dna",
-        "skin biopsy showing amastigotes", "giemsa-stained smear showed amastigotes",
-        "visualization of amastigotes", "presence of amastigotes", "leishman-donovan body",
-        "leishmania infantum", "leishmania donovani", "leishmania major", "leishmania tropica",
-        "leishmania braziliensis", "leishmania per ml", "leishmania culture", "nnn medium",
-        "katex", "leishmania amastigotes", "bone marrow trephine showing amastigotes",
+        "leishmania amastigotes", "amastigotes of leishmania", "intracellular leishmania amastigotes",
+        "leishman-donovan bodies", "ld bodies seen", "ld bodies identified", "presence of ld bodies",
+        "bone marrow aspirate showing amastigotes", "bone marrow trephine showing amastigotes",
+        "splenic aspirate showing amastigotes", "slit-skin smear showing amastigotes",
+        "lymph node aspirate showing amastigotes", "skin biopsy showing leishmania amastigotes",
+        "leishmania pcr positive", "positive leishmania pcr", "leishmania kdna pcr positive",
+        "leishmania its2 pcr positive", "leishmania dna detected",
+        "leishmania culture positive", "culture yielded leishmania", "nnn medium yielded leishmania",
+        "leishmania promastigotes",
+        "positive for leishmania donovani", "positive for leishmania infantum",
+        "positive for leishmania major", "positive for leishmania tropica", "positive for leishmania braziliensis",
     ],
     "Typhoid_Fever": [
-        "blood culture positive for salmonella typhi", "salmonella typhi culture",
-        "salmonella paratyphi culture", "bone marrow culture positive for salmonella",
-        "s. typhi culture", "salmonella enterica serovar typhi", "salmonella typhi isolated",
-        "s. paratyphi culture", "isolated salmonella typhi", "salmonella typhi was isolated",
-        "s. typhi was isolated", "blood culture yielded salmonella typhi", "s. typhi pcr",
-        "salmonella typhi pcr", "salmonella paratyphi a", "salmonella paratyphi b",
+        "blood culture positive for salmonella typhi", "blood culture positive for s. typhi",
+        "blood culture positive for salmonella paratyphi", "blood culture positive for s. paratyphi",
+        "blood culture yielded salmonella typhi", "blood culture yielded s. typhi",
+        "blood culture yielded salmonella paratyphi", "blood culture grew salmonella typhi",
+        "bone marrow culture positive for salmonella typhi", "bone marrow culture positive for s. typhi",
+        "bone marrow culture positive for salmonella paratyphi", "bone marrow culture yielded salmonella typhi",
+        "salmonella typhi culture positive", "positive salmonella typhi culture", "s. typhi culture positive",
+        "salmonella paratyphi culture positive", "s. paratyphi culture positive",
+        "salmonella typhi isolated", "salmonella typhi was isolated", "s. typhi was isolated", "isolated salmonella typhi",
+        "salmonella enterica serovar typhi isolated",
+        "salmonella paratyphi isolated", "salmonella paratyphi a isolated", "salmonella paratyphi b isolated",
+        "salmonella paratyphi c isolated", "salmonella paratyphi was isolated", "s. paratyphi was isolated", "isolated salmonella paratyphi",
     ],
     "Cholera": [
-        "vibrio cholerae culture", "tcbs agar", "vibrio cholerae", "cholera pcr",
-        "v. cholerae", "seroagglutination o1", "seroagglutination o139",
-        "stool culture positive for vibrio", "isolation of vibrio cholerae",
-        "vibrio cholerae o1", "vibrio cholerae o139", "cholera toxin pcr",
-        "stool culture yielded vibrio", "v. cholerae isolated",
+        "vibrio cholerae culture positive", "positive vibrio cholerae culture",
+        "stool culture positive for vibrio cholerae", "stool culture yielded vibrio cholerae",
+        "stool culture grew vibrio cholerae", "stool culture positive for v. cholerae", "stool culture yielded v. cholerae",
+        "rectal swab culture positive for vibrio cholerae",
+        "isolation of vibrio cholerae", "vibrio cholerae isolated", "vibrio cholerae was isolated",
+        "v. cholerae isolated", "v. cholerae was isolated", "isolated vibrio cholerae",
+        "vibrio cholerae o1 isolated", "vibrio cholerae o139 isolated",
+        "yellow colonies on tcbs agar", "sucrose-fermenting colonies on tcbs agar",
+        "tcbs agar grew vibrio", "tcbs agar yielded vibrio",
+        "cholera pcr positive", "positive cholera pcr", "vibrio cholerae pcr positive", "v. cholerae pcr positive",
+        "cholera toxin pcr positive", "ctxa pcr positive", "vibrio cholerae dna detected",
+        "vibrio cholerae o1 seroagglutination", "vibrio cholerae o139 seroagglutination",
+        "seroagglutination o1", "seroagglutination o139",
+        "agglutination with o1 antisera", "agglutination with o139 antisera",
     ],
     "Rabies": [
-        "fluorescent antibody", "rabies fat", "nuchal skin biopsy",
-        "saliva rt-pcr for rabies", "rabies virus pcr", "rabies neutralizing antibody in csf",
-        "direct fluorescent antibody test", "ante-mortem rabies pcr", "negri bodies",
-        "rabies dfat", "rabies viral rna in saliva", "rabies viral antigen",
+        "rabies dfa positive", "positive rabies dfa", "dfa positive for rabies",
+        "rabies direct fluorescent antibody positive", "direct fluorescent antibody test positive for rabies",
+        "rabies fluorescent antibody test positive", "fluorescent antibody test positive for rabies",
+        "rabies drit positive", "direct rapid immunohistochemical test positive for rabies",
+        "rabies immunohistochemistry positive", "rabies viral antigen detected", "rabies antigen detected in brain",
+        "rabies virus pcr positive", "positive rabies virus pcr",
+        "rabies rt-pcr positive", "positive rabies rt-pcr", "rt-pcr positive for rabies",
+        "lyssavirus rt-pcr positive", "rabies viral rna detected", "rabies virus isolated",
+        "rabies neutralizing antibody detected in csf", "rabies antibody detected in csf", "rabies neutralizing antibody in csf",
     ],
     "Leptospirosis": [
-        "leptospira pcr", "leptospira dna", "microscopic agglutination test",
-        "mat titer", "mat confirmation", "leptospira isolation", "leptospira interrogans",
+        "leptospira pcr positive", "positive leptospira pcr", "leptospira rt-pcr positive",
+        "leptospiral pcr positive", "pcr positive for leptospira",
+        "leptospira dna detected", "leptospiral dna detected",
+        "leptospira isolated", "isolation of leptospira", "leptospira culture positive",
+        "culture positive for leptospira", "blood culture positive for leptospira", "emjh culture positive",
+        "leptospira interrogans isolated", "leptospira interrogans pcr positive",
         "mat titer >= 1:400", "mat of 1:400", "mat result was positive at 1:400",
         "mat titer of 1:800", "mat titer of 1:1600", "mat was positive at 1:400",
-        "leptospira culture", "leptospiral dna",
+        "four-fold rise in mat", "4-fold rise in mat", "fourfold rise in mat",
+        "mat seroconversion", "four-fold rise in leptospira", "4-fold rise in leptospira",
     ],
     "Yellow_Fever": [
-        "yellow fever rt-pcr", "yellow fever pcr", "yfv pcr", "yfv rt-pcr",
-        "yellow fever rna", "prnt for yellow fever", "plaque reduction neutralization test for yellow fever",
-        "yfv rna", "yellow fever viral rna", "yellow fever virus isolation",
+        "yellow fever rt-pcr positive", "positive yellow fever rt-pcr",
+        "yellow fever pcr positive", "positive yellow fever pcr",
+        "yfv rt-pcr positive", "yfv pcr positive", "rt-pcr positive for yellow fever",
+        "yellow fever rna detected", "yellow fever viral rna detected", "yfv rna detected",
+        "yellow fever virus isolated", "isolation of yellow fever virus",
+        "prnt positive for yellow fever", "positive prnt for yellow fever", "yellow fever prnt positive",
+        "yellow fever immunohistochemistry positive", "yellow fever viral antigen detected",
     ],
 }
 
-# Tier 2 (E2): Strong Evidence / Serology & High Titer / Pathognomonic Hallmarks
+# Tier 2 (E2): Strong Evidence / Serology & Disease-Specific Diagnostic Algorithms
 DISEASE_E2_SEROLOGY = {
     "Dengue": [
-        "dengue igm", "mac-elisa", "igm elisa", "paired sera seroconversion",
-        "dengue serology positive", "positive dengue igm", "dengue igm reactive",
-        "anti-dengue igm", "dengue duo",
+        "positive dengue igm", "dengue igm positive", "dengue igm reactive", "anti-dengue igm positive",
+        "dengue serology positive", "positive dengue serology", "dengue duo positive", "dengue duo igm positive",
+        "dengue mac-elisa positive", "positive dengue mac-elisa", "dengue igm mac-elisa",
+        "dengue prnt positive", "positive dengue prnt", "plaque reduction neutralization test for dengue",
+        "dengue neutralizing antibodies", "dengue seroconversion", "paired dengue serology",
+        "four-fold rise in dengue", "4-fold rise in dengue",
     ],
     "Malaria": [
-        "trophozoites", "schizonts", "ring forms", "gametocytes", "blackwater fever",
-        "cerebral malaria", "plasmodium", "falciparum", "vivax", "ovale", "malariae",
-        "falciparum malaria", "vivax malaria", "plasmodium ring",
+        "plasmodium species identified", "positive plasmodium antigen", "plasmodium antigen detected",
+        "malaria antigen positive", "positive malaria antigen",
+        "malaria serology positive", "positive malaria serology",
     ],
     "Ebola_Filovirus": [
-        "igm elisa", "ebola igm", "filovirus antigen", "antigen detection",
-        "convalescent antibody", "filovirus antibody",
+        "ebola igm positive", "positive ebola igm", "ebola igm elisa positive",
+        "ebola antibody-capture elisa positive", "ebola serology positive", "ebola seroconversion",
+        "ebola convalescent antibody", "marburg igm positive", "filovirus igm positive",
+        "filovirus antigen detected", "ebola antigen detection positive",
+        "ebola rapid antigen positive", "ebola antigen rdt positive",
     ],
     "Tuberculosis": [
-        "caseating granuloma", "caseating granulomas", "langhans giant cells",
-        "cavitary lesion", "apical cavity", "miliary tb", "acid-fast bacilli",
-        "afb smear", "ziehl-neelsen", "miliary mottling", "pott disease", "pott's disease",
-        "caseous necrosis", "tuberculous granuloma",
+        "tuberculous granuloma", "showed caseating granuloma", "revealed caseating granuloma",
+        "demonstrated caseating granuloma", "caseating granulomatous inflammation",
+        "necrotizing granulomatous inflammation with afb",
+        "showed caseous necrosis", "revealed caseous necrosis", "demonstrated caseous necrosis",
+        "urine lf-lam positive", "positive urine lf-lam", "urine lam positive",
+        "mycobacterial culture positive for tb", "mycobacterial culture positive for tuberculosis",
     ],
     "COVID-19": [
-        "rapid antigen test", "rapid antigen positive", "covid antigen",
-        "sars-cov-2 antigen", "nucleocapsid antigen", "rat positive",
-        "positive rapid antigen", "lateral flow positive",
+        "sars-cov-2 antigen positive", "positive sars-cov-2 antigen",
+        "sars-cov-2 rapid antigen positive", "positive sars-cov-2 rapid antigen",
+        "covid-19 antigen positive", "positive covid-19 antigen",
+        "covid-19 rapid antigen positive", "positive covid-19 rapid antigen",
+        "covid antigen positive", "sars-cov-2 nucleocapsid antigen positive",
+        "positive rapid antigen test for sars-cov-2", "positive rapid antigen test for covid-19",
+        "sars-cov-2 ag-rdt positive", "covid-19 lateral flow positive",
     ],
     "HIV_AIDS": [
-        "pneumocystis jirovecii", "kaposi sarcoma", "kaposi's sarcoma",
-        "cryptococcal meningitis", "opportunistic infection",
-        "wasting syndrome", "oral candidiasis in hiv", "cd4 count < 200 in hiv",
-        "hiv-1 reactive", "reactive 4th generation", "reactive fourth generation",
-        "hiv positive antibody",
+        "hiv-1 rna detected", "hiv rna detected", "positive hiv-1 rna", "confirmed hiv-1 rna",
+        "hiv-1 nat positive", "positive hiv-1 nat", "hiv nat positive", "positive hiv naat",
+        "hiv-1 pcr positive", "positive hiv-1 pcr", "hiv pcr positive",
+        "hiv-1 proviral dna positive", "hiv-1 viral load detected", "quantifiable hiv-1 rna",
+        "concordant positive hiv serology",
+        "hiv-1 western blot positive", "positive hiv western blot", "western blot positive for hiv",
+        "hiv-positive", "hiv positive", "hiv-1 positive", "hiv-1-positive",
+        "hiv seropositive", "hiv-seropositive", "anti-hiv positive", "anti-hiv-1 positive",
     ],
     "Chikungunya": [
-        "chikungunya igm", "chkv igm", "chikungunya serology", "positive chkv igm",
-        "chikv igm", "anti-chikungunya igm", "severe polyarthralgia", "bilateral joint swelling",
-        "tenosynovitis in chikungunya",
+        "positive chikungunya igm", "chikungunya igm positive", "chikungunya igm reactive",
+        "positive chkv igm", "chkv igm positive", "chikv igm positive", "anti-chikungunya igm positive",
+        "chikungunya serology positive", "positive chikungunya serology",
+        "chikungunya prnt positive", "positive chikungunya prnt", "chikv prnt positive",
+        "plaque reduction neutralization test for chikungunya", "chikungunya neutralizing antibodies",
+        "chikungunya mac-elisa positive", "chikungunya igm mac-elisa",
+        "chikungunya seroconversion", "four-fold rise in chikungunya", "4-fold rise in chikungunya",
     ],
     "Zika": [
-        "zika igm", "zikv igm", "zika serology", "congenital zika syndrome",
-        "microcephaly", "positive zikv igm", "anti-zika igm", "fetal microcephaly",
-        "congenital zika", "intracranial calcifications with microcephaly",
+        "positive zika igm", "zika igm positive", "zika igm reactive",
+        "positive zikv igm", "zikv igm positive", "anti-zika igm positive",
+        "zika serology positive", "positive zika serology",
+        "zika prnt positive", "positive zika prnt", "zikv prnt positive",
+        "plaque reduction neutralization test for zika", "zika neutralizing antibodies",
+        "zika mac-elisa positive", "zika igm mac-elisa", "paired zika seroconversion",
     ],
     "Brucellosis": [
-        "standard tube agglutination", "wright test", "rose bengal", "brucellacapt",
-        "2-mercaptoethanol", "brucella agglutination", "brucella serology",
-        "sta titer", "wright agglutination", "tube agglutination test", "sat titer",
-        "coombs test for brucella", "positive rose bengal",
+        "standard tube agglutination positive", "positive standard tube agglutination",
+        "wright test positive", "positive wright test", "wright agglutination positive",
+        "positive rose bengal", "rose bengal test positive", "rose bengal positive", "rose bengal plate test positive",
+        "brucellacapt positive", "positive brucellacapt",
+        "brucella agglutination positive", "positive brucella agglutination",
+        "brucella serology positive", "positive brucella serology", "seropositive for brucella",
+        "coombs test for brucella positive", "positive coombs test for brucella",
+        "2-mercaptoethanol test positive for brucella", "brucella 2-mercaptoethanol positive",
+        "bmat positive", "brucella microagglutination positive",
+        "brucella igm positive", "brucella igg positive", "anti-brucella igm positive", "anti-brucella igg positive",
     ],
     "Leishmaniasis": [
-        "rk39", "rk-39", "direct agglutination test", "dat titer",
-        "visceral leishmaniasis serology", "kala-azar", "positive rk39",
-        "rk39 dipstick", "rk39 rapid test", "anti-leishmania antibodies",
+        "positive rk39", "rk39 positive", "rk-39 positive", "positive rk-39", "rk39 reactive",
+        "rk39 dipstick positive", "rk39 rapid test positive",
+        "visceral leishmaniasis serology positive", "leishmania serology positive",
+        "positive anti-leishmania antibodies", "anti-leishmania antibodies detected",
+        "leishmania elisa positive", "leishmania ifa positive",
+        "katex positive", "positive katex", "leishmania urine antigen positive",
     ],
     "Typhoid_Fever": [
-        "s. typhi pcr", "salmonella pcr", "rose spots", "relative bradycardia",
-        "faget sign", "faget's sign", "step-ladder fever", "stepladder fever",
-        "widal test positive", "widal o titer",
+        "s. typhi pcr positive", "positive s. typhi pcr",
+        "salmonella typhi pcr positive", "positive salmonella typhi pcr",
+        "s. paratyphi pcr positive", "salmonella paratyphi pcr positive",
+        "salmonella typhi dna detected", "s. typhi dna detected",
+        "stool culture positive for salmonella typhi", "stool culture positive for s. typhi",
+        "stool culture yielded salmonella typhi", "urine culture positive for salmonella typhi",
+        "urine culture positive for s. typhi",
+        "stool culture positive for salmonella paratyphi", "urine culture positive for salmonella paratyphi",
     ],
     "Cholera": [
-        "cholera rdt", "crystal vc", "rice-water stool", "rice-water diarrhea",
-        "rice water stool", "profuse watery diarrhea", "cholera rapid test",
-        "rice water diarrhea",
+        "cholera rdt positive", "positive cholera rdt", "rdt positive for cholera", "rdt positive for vibrio cholerae",
+        "crystal vc positive", "positive crystal vc", "cholera rapid test positive", "positive cholera rapid test",
+        "rapid diagnostic test positive for cholera", "sd bioline cholera positive",
+        "shooting-star motility", "darting motility immobilized by antisera",
     ],
     "Rabies": [
-        "hydrophobia", "aerophobia", "negri bodies", "progressive encephalomyelitis",
-        "hypersalivation and agitation", "autonomic instability with hydrophobia",
+        "negri bodies seen", "negri bodies detected", "presence of negri bodies",
+        "showed negri bodies", "revealed negri bodies", "demonstrated negri bodies",
+        "saliva rt-pcr positive for rabies", "positive saliva rt-pcr for rabies",
+        "rabies viral rna detected in saliva", "rabies rna in saliva",
+        "ante-mortem rabies pcr positive", "antemortem rabies pcr positive",
+        "rabies antigen in nuchal skin biopsy", "nuchal skin biopsy positive for rabies",
+        "rffit positive", "positive rffit", "rapid fluorescent focus inhibition test positive",
+        "favn positive for rabies", "rabies neutralizing antibody positive", "positive rabies neutralizing antibody",
+        "rabies serology positive", "positive rabies serology",
     ],
     "Leptospirosis": [
-        "leptospira igm", "leptospirosis serology", "mat titer >= 1:100",
-        "weil's disease", "weil disease", "conjunctival suffusion", "positive leptospira igm",
-        "anti-leptospira igm", "mat titer of 1:100", "mat titer of 1:200",
+        "leptospira igm positive", "positive leptospira igm", "leptospira igm reactive",
+        "anti-leptospira igm positive", "leptospira igm elisa positive",
+        "leptospirosis serology positive", "positive leptospirosis serology", "leptospira serology positive",
+        "leptospira rapid test positive", "positive mat", "positive microscopic agglutination test",
+        "mat titer >= 1:100", "mat titer of 1:100", "mat titer of 1:200",
     ],
     "Yellow_Fever": [
-        "yellow fever igm", "yfv igm", "faget sign", "black vomitus",
-        "vomito negro", "yellow fever serology", "anti-yfv igm",
+        "yellow fever igm positive", "positive yellow fever igm", "yellow fever igm reactive",
+        "yfv igm positive", "positive yfv igm", "anti-yfv igm positive", "anti-yellow fever igm positive",
+        "yellow fever mac-elisa positive", "yellow fever elisa igm positive",
+        "yellow fever serology positive", "positive yellow fever serology",
+        "yellow fever neutralizing antibodies", "four-fold rise in yellow fever", "seroconversion to yellow fever",
     ],
 }
 
@@ -489,6 +628,7 @@ DISEASE_HOMONYMS = {
     "Ebola_Filovirus": [
         "external ventricular drain", "evd drain", "evd catheter",
         "evd placement", "evd insertion",
+        "ebola vaccine", "ebola vaccination", "rvsv-zebov", "ervebo",
     ],
     "COVID-19": [
         "covid-19 vaccine", "covid-19 vaccination", "covid vaccine", "covid vaccination",
@@ -501,6 +641,8 @@ DISEASE_HOMONYMS = {
     "Yellow_Fever": [
         "yellow fever vaccine", "yellow fever vaccination", "17d vaccine",
         "17d vaccination", "stamaril", "received yellow fever vaccine",
+        "yf-vax", "yfv-17d", "yellow fever immunization", "yel-avd", "yel-and",
+        "vaccine-associated viscerotropic", "vaccine-associated neurotropic",
     ],
     "Tuberculosis": [
         "bcg vaccine", "bcg vaccination", "family history of tb",
@@ -508,6 +650,8 @@ DISEASE_HOMONYMS = {
     ],
     "Rabies": [
         "rabies vaccine", "rabies vaccination", "pre-exposure prophylaxis",
+        "rabies post-exposure prophylaxis", "rabies pep",
+        "rabies immunoglobulin", "rabies immune globulin", "hrig", "erig",
     ],
 }
 
@@ -620,14 +764,14 @@ NON_HUMAN_PATTERNS = [
 DISEASE_ORGANISMS = {
     "Dengue": ["dengue", "denv", "denv-1", "denv-2", "denv-3", "denv-4"],
     "Malaria": ["malaria", "plasmodium", "falciparum", "vivax", "plasmodium ovale", "p. ovale", "malariae", "knowlesi"],
-    "Ebola_Filovirus": ["ebola", "marburg", "filovirus", "ebolavirus", "zaire", "sudan ebolavirus"],
-    "Tuberculosis": ["tuberculosis", "mycobacterium", "m. tuberculosis", "mtb", "mtbc", "acid-fast", "afb", "tb", "tuberculous", "tubercular"],
+    "Ebola_Filovirus": ["ebola", "marburg", "filovirus", "ebolavirus", "zaire", "sudan ebolavirus", "bundibugyo ebolavirus", "orthoebolavirus", "orthomarburgvirus"],
+    "Tuberculosis": ["tuberculosis", "m. tuberculosis", "mycobacterium tuberculosis", "mtb", "mtbc", "tb", "tuberculous", "tubercular"],
     "COVID-19": ["sars-cov-2", "covid-19", "coronavirus disease 2019", "covid19", "2019-ncov", "omicron", "covid"],
     "HIV_AIDS": ["hiv", "human immunodeficiency virus", "aids", "hiv-1", "hiv-2", "antiretroviral", "haart"],
     "Chikungunya": ["chikungunya", "chkv", "chikv", "chicungunha"],
     "Zika": ["zika", "zikv"],
-    "Brucellosis": ["brucella", "brucellosis", "melitensis", "abortus", "suis", "canis"],
-    "Leishmaniasis": ["leishmania", "amastigote", "amastigotes", "ld body", "ld bodies", "kala-azar", "infantum", "donovani", "tropica", "braziliensis"],
+    "Brucellosis": ["brucella", "brucellosis", "melitensis", "abortus", "suis", "canis", "b. melitensis", "b. abortus", "b. suis", "b. canis"],
+    "Leishmaniasis": ["leishmania", "amastigote", "amastigotes", "ld body", "ld bodies", "kala-azar", "infantum", "donovani", "tropica", "braziliensis", "leishmania major", "leishmania mexicana", "leishmania panamensis", "leishmania guyanensis", "leishmania amazonensis", "leishmania chagasi", "leishmania aethiopica"],
     "Typhoid_Fever": ["salmonella typhi", "s. typhi", "salmonella paratyphi", "s. paratyphi", "typhoid fever", "enteric fever", "typhoid"],
     "Cholera": ["cholera", "vibrio cholerae", "v. cholerae", "vibrio cholera"],
     "Rabies": ["rabies", "lyssavirus", "negri bodies"],
@@ -645,10 +789,27 @@ LAB_CONFIRMATORY_ROOTS = [
 
 import re
 
-# Strict negation regex with word boundaries to avoid matching "abnormal" as "normal"
+# Strict negation regex with word boundaries
 COMPILED_NEGATIONS = re.compile(
-    r"\b(negative|not detected|no growth|non-reactive|nonreactive|undetectable|ruled out|no evidence|unremarkable|unrevealing|failed to detect|absence of|sterile|did not show|misinterpretation|misinterpreted|misidentification|misidentified)\b|(?<!ab)\bnormal\b",
-    re.IGNORECASE
+    r"\b(negative|not detected|no growth|non-reactive|nonreactive|undetectable|undetected|"
+    r"non-caseating|noncaseating|false positive|false-positive|without evidence|"
+    r"no parasites|no amastigotes|no negri|no acid-fast|did not reveal|did not demonstrate|"
+    r"ruled out|no evidence|unremarkable|unrevealing|failed to detect|absence of|sterile|"
+    r"did not show|misinterpretation|misinterpreted|misidentification|misidentified)\b",
+    re.IGNORECASE,
+)
+
+COMPILED_HYPOTHETICAL = re.compile(
+    r"\b(rule out|ruling out|differential diagnosis|pending|awaiting)\b",
+    re.IGNORECASE,
+)
+
+COMPILED_AFFIRMATORY = re.compile(
+    r"\b(positive|isolated|isolation|isolate|cultured|detected|detection|yielded|"
+    r"flagged positive|grew|growth|demonstrated|confirmed|visualized|visualization|"
+    r"revealed|identified|reactive|amplified|found|seen|present|seropositive|"
+    r"seroconversion|four-fold|4-fold|fourfold|rising|elevated|concordant|quantifiable)\b",
+    re.IGNORECASE,
 )
 
 COMPILED_PAST_OR_FAMILY = re.compile(
@@ -676,6 +837,16 @@ AFFIRMATORY_ACTION_WORDS = [
 #  Dynamic Mathematical Titer Parsers (Phase 2)
 # ═══════════════════════════════════════════════════════════════════════════════
 
+def _is_negated_or_subthreshold_titer(window: str, match_start_in_window: int) -> bool:
+    """Reject negated titers or '< 1:N' / 'below 1:N' comparisons in local window."""
+    if COMPILED_NEGATIONS.search(window):
+        return True
+    prefix = window[:match_start_in_window]
+    if re.search(r"(<|less than|below|under)\s*$", prefix):
+        return True
+    return False
+
+
 def parse_brucellosis_titer(text: str) -> bool:
     """
     Dynamic mathematical titer parser for Brucellosis.
@@ -684,17 +855,27 @@ def parse_brucellosis_titer(text: str) -> bool:
     """
     if not text:
         return False
-    t_lower = text.lower()
-    for m in re.finditer(r"1\s*[:/]\s*(\d+)", t_lower):
-        try:
-            denom = int(m.group(1))
-        except ValueError:
-            continue
-        start = max(0, m.start() - 60)
-        end = min(len(t_lower), m.end() + 60)
-        window = t_lower[start:end]
-        if any(w in window for w in ["sta", "sat", "wright", "agglutin", "brucell", "coombs", "tube"]):
-            if denom >= 160:
+    for clause in re.split(r"[.\n;]", text.lower()):
+        for m in re.finditer(r"\b1\s*[:/]\s*(\d+)\b", clause):
+            try:
+                denom = int(m.group(1))
+            except ValueError:
+                continue
+            if denom < 160:
+                continue
+            start = max(0, m.start() - 60)
+            end = min(len(clause), m.end() + 60)
+            window = clause[start:end]
+            if _is_negated_or_subthreshold_titer(window, m.start() - start):
+                continue
+            has_specific = re.search(
+                r"(\bbrucell|\bwright\b|\bbrucellacapt\b|\bbmat\b|\bstandard tube agglutination\b|\bserum agglutination)",
+                window,
+            )
+            has_sta_sat = re.search(r"\b(sta|sat)\b", window) and (
+                "brucell" in clause or "agglutin" in clause
+            )
+            if has_specific or has_sta_sat:
                 return True
     return False
 
@@ -706,17 +887,20 @@ def parse_leptospirosis_titer(text: str, min_denom: int = 100) -> bool:
     """
     if not text:
         return False
-    t_lower = text.lower()
-    for m in re.finditer(r"1\s*[:/]\s*(\d+)", t_lower):
-        try:
-            denom = int(m.group(1))
-        except ValueError:
-            continue
-        start = max(0, m.start() - 60)
-        end = min(len(t_lower), m.end() + 60)
-        window = t_lower[start:end]
-        if any(w in window for w in ["mat", "microscopic agglutin", "leptospir"]):
-            if denom >= min_denom:
+    for clause in re.split(r"[.\n;]", text.lower()):
+        for m in re.finditer(r"\b1\s*[:/]\s*(\d+)\b", clause):
+            try:
+                denom = int(m.group(1))
+            except ValueError:
+                continue
+            if denom < min_denom:
+                continue
+            start = max(0, m.start() - 60)
+            end = min(len(clause), m.end() + 60)
+            window = clause[start:end]
+            if _is_negated_or_subthreshold_titer(window, m.start() - start):
+                continue
+            if re.search(r"(\bmat\b|microscopic agglutin|\bleptospir)", window):
                 return True
     return False
 
@@ -724,90 +908,465 @@ def parse_leptospirosis_titer(text: str, min_denom: int = 100) -> bool:
 def parse_leishmaniasis_titer(text: str, min_denom: int = 800) -> bool:
     """
     Dynamic mathematical titer parser for Leishmaniasis.
-    Direct Agglutination Test (DAT) titer >= 1:800 (confirmatory/strong serology).
+    Direct Agglutination Test (DAT) titer >= 1:800 (strong serology E2).
     """
     if not text:
         return False
-    t_lower = text.lower()
-    for m in re.finditer(r"1\s*[:/]\s*(\d+)", t_lower):
-        try:
-            denom = int(m.group(1))
-        except ValueError:
-            continue
-        start = max(0, m.start() - 60)
-        end = min(len(t_lower), m.end() + 60)
-        window = t_lower[start:end]
-        if any(w in window for w in ["dat", "direct agglutin", "leishmani"]):
-            if denom >= min_denom:
+    for clause in re.split(r"[.\n;]", text.lower()):
+        for m in re.finditer(r"\b1\s*[:/]\s*(\d+)\b", clause):
+            try:
+                denom = int(m.group(1))
+            except ValueError:
+                continue
+            if denom < min_denom:
+                continue
+            start = max(0, m.start() - 60)
+            end = min(len(clause), m.end() + 60)
+            window = clause[start:end]
+            if _is_negated_or_subthreshold_titer(window, m.start() - start):
+                continue
+            if re.search(r"(\bdat\b|direct agglutin|\bleishmani)", window):
                 return True
     return False
 
 
 # ═══════════════════════════════════════════════════════════════════════════════
-#  Directional Predicate Frames & Relational Affirmation (Phase 2)
+#  Clause-Level E1 & E2 Relational Evidence Matchers
 # ═══════════════════════════════════════════════════════════════════════════════
 
-def is_valid_relational_affirmation(text: str, disease_name: str) -> bool:
-    """
-    Directional Predicate Frame matching:
-    Validates Clause = [Specimen] -> (<= 15 tokens) -> [Affirmatory Action] -> (<= 10 tokens) -> [Pathogen]
-    or reverse permutations, terminating at conjunctions, and strictly verifying absence of negation.
-    Also incorporates dynamic mathematical titer parsers.
-    """
+_STEM_ROOTS = {
+    "isolat", "serolog", "agglutin", "neutraliz", "histopatholog",
+    "microscopic agglutin", "slide agglutin", "direct agglutin",
+}
+
+
+def _compile_root_regex(terms: list) -> re.Pattern | None:
+    if not terms:
+        return None
+    parts = []
+    for t in terms:
+        esc = re.escape(t)
+        if t in _STEM_ROOTS or t == "leptospir":
+            parts.append(rf"\b{esc}")
+        elif t in {
+            "amastigote", "trophozoite", "schizont", "gametocyte",
+            "promastigote", "ring form", "smear", "culture", "dipstick",
+            "rapid test", "granuloma", "titer", "titre", "lesion", "abscess", "slide", "plate",
+        }:
+            parts.append(rf"\b{esc}s?\b")
+        elif t == "biopsy":
+            parts.append(r"\bbiops(?:y|ies)\b")
+        else:
+            parts.append(rf"\b{esc}\b")
+    return re.compile("|".join(parts), re.IGNORECASE)
+
+
+_DEFAULT_DIRECT_ACTIONS = [
+    "isolated", "isolation", "grew", "growth", "yielded", "cultured",
+    "detected", "detection", "amplified", "visualized", "identified",
+    "demonstrated", "revealed", "confirmed", "positive", "reactive",
+]
+
+DISEASE_E1_RELATIONAL_SPECS = {
+    "Dengue": {
+        "roots": ["ns1", "pcr", "rt-pcr", "rrt-pcr", "naat", "rna", "isolat", "viral culture"],
+        "unique_anchors": ["dengue ns1", "denv-1", "denv-2", "denv-3", "denv-4"],
+        "direct_pathogens": ["dengue virus", "denv", "denv-1", "denv-2", "denv-3", "denv-4"],
+        "direct_actions": ["isolated", "isolation", "detected", "detection", "amplified", "ns1"],
+    },
+    "Zika": {
+        "roots": ["pcr", "rt-pcr", "rrt-pcr", "naat", "rna", "isolat", "viral culture"],
+        "unique_anchors": [],
+        "direct_pathogens": ["zika virus", "zikv"],
+        "direct_actions": ["isolated", "isolation", "detected", "detection", "amplified", "pcr", "rt-pcr", "naat", "rna"],
+    },
+    "Chikungunya": {
+        "roots": ["pcr", "rt-pcr", "rrt-pcr", "naat", "rna", "isolat", "viral culture"],
+        "unique_anchors": [],
+        "direct_pathogens": ["chikungunya virus", "chikv", "chkv"],
+        "direct_actions": ["isolated", "isolation", "detected", "detection", "amplified", "pcr", "rt-pcr", "naat", "rna"],
+    },
+    "Yellow_Fever": {
+        "roots": ["pcr", "rt-pcr", "rrt-pcr", "naat", "rna", "isolat", "prnt", "immunohistochemistry", "ihc", "viral antigen"],
+        "unique_anchors": [],
+        "direct_pathogens": ["yellow fever virus", "yfv"],
+        "direct_actions": ["isolated", "isolation", "detected", "detection", "amplified", "pcr", "rt-pcr", "naat", "rna"],
+    },
+    "Malaria": {
+        "roots": [
+            "smear", "blood film", "thick film", "thin film", "giemsa", "rdt",
+            "rapid diagnostic", "rapid test", "antigen", "pfhrp2", "pldh", "pcr",
+            "lamp", "naat", "dna", "rna", "trophozoite", "schizont", "gametocyte",
+            "ring form", "parasitemia", "microscopy",
+        ],
+        "unique_anchors": ["pfhrp2", "pldh", "binaxnow malaria"],
+        "direct_pathogens": [
+            "plasmodium", "plasmodium falciparum", "plasmodium vivax",
+            "plasmodium malariae", "plasmodium ovale", "p. ovale", "plasmodium knowlesi",
+        ],
+        "direct_actions": _DEFAULT_DIRECT_ACTIONS,
+        "allow_quant": True,
+    },
+    "Leishmaniasis": {
+        "roots": [
+            "amastigote", "leishman-donovan", "ld bodies", "promastigote", "pcr",
+            "kdna", "its2", "dna", "culture", "nnn", "aspirate", "biopsy",
+            "smear", "trephine", "microscopy",
+        ],
+        "unique_anchors": ["leishman-donovan"],
+        "direct_pathogens": ["leishmania", "leishman-donovan", "amastigote", "amastigotes"],
+        "direct_actions": _DEFAULT_DIRECT_ACTIONS,
+    },
+    "Ebola_Filovirus": {
+        "roots": ["pcr", "rt-pcr", "naat", "rna", "antigen-capture", "antigen capture", "isolat", "viral culture"],
+        "unique_anchors": [],
+        "direct_pathogens": [
+            "ebola virus", "ebolavirus", "orthoebolavirus", "zaire ebolavirus",
+            "sudan ebolavirus", "bundibugyo ebolavirus", "marburg virus",
+            "orthomarburgvirus", "filovirus",
+        ],
+        "direct_actions": _DEFAULT_DIRECT_ACTIONS,
+    },
+    "Tuberculosis": {
+        "roots": [
+            "xpert", "genexpert", "truenat", "pcr", "naat", "tb-lamp", "lamp",
+            "line probe", "culture", "mgit", "lowenstein-jensen", "isolat",
+            "grew", "yielded", "dna", "sputum", "bal", "bronchoalveolar",
+            "pleural", "csf", "lymph node", "biopsy", "tissue",
+        ],
+        "unique_anchors": ["xpert mtb", "mtb/rif", "xpert ultra", "truenat mtb", "tb-lamp"],
+        "direct_pathogens": ["mycobacterium tuberculosis", "m. tuberculosis", "mtb", "mtbc"],
+        "direct_actions": _DEFAULT_DIRECT_ACTIONS,
+    },
+    "COVID-19": {
+        "roots": ["pcr", "rt-pcr", "naat", "rna", "nucleic acid", "molecular"],
+        "unique_anchors": [],
+        "direct_pathogens": ["sars-cov-2", "2019-ncov"],
+        "direct_actions": _DEFAULT_DIRECT_ACTIONS,
+    },
+    "HIV_AIDS": {
+        "roots": [
+            "differentiation", "geenius", "multispot", "completed algorithm", "confirmatory",
+            "western blot", "pcr", "nat", "naat", "rna", "proviral", "viral load", "copies",
+        ],
+        "unique_anchors": [
+            "geenius", "hiv-1/2 differentiation", "multispot",
+            "hiv-1 rna", "hiv viral load", "hiv-1 viral load",
+        ],
+        "allow_quant": True,
+    },
+    "Brucellosis": {
+        "roots": ["culture", "isolat", "grew", "yielded", "pcr", "rt-pcr", "dna"],
+        "unique_anchors": [],
+        "direct_pathogens": [
+            "brucella", "brucella melitensis", "brucella abortus", "brucella suis",
+            "brucella canis", "b. melitensis", "b. abortus", "b. suis", "b. canis",
+        ],
+        "direct_actions": ["isolated", "isolation", "grew", "growth", "yielded", "cultured", "detected", "detection", "amplified"],
+    },
+    "Typhoid_Fever": {
+        "roots": ["blood culture", "bone marrow culture", "culture", "isolat", "grew", "yielded"],
+        "unique_anchors": [],
+        "forbidden": ["widal", "stool", "urine"],
+        "direct_pathogens": ["salmonella typhi", "s. typhi", "salmonella paratyphi", "s. paratyphi", "serovar typhi"],
+        "direct_actions": ["isolated", "isolation", "grew", "growth", "yielded", "cultured", "identified"],
+    },
+    "Cholera": {
+        "roots": [
+            "culture", "tcbs", "isolat", "grew", "yielded", "seroagglutination",
+            "antisera", "pcr", "rt-pcr", "ctxa", "toxin", "dna",
+        ],
+        "unique_anchors": [],
+        "direct_pathogens": ["vibrio cholerae", "v. cholerae"],
+        "direct_actions": ["isolated", "isolation", "grew", "growth", "yielded", "cultured", "detected", "detection", "identified", "positive", "confirmed"],
+    },
+    "Rabies": {
+        "roots": [
+            "dfa", "dfat", "fluorescent antibody", "drit", "immunohistochemistry",
+            "ihc", "viral antigen", "brain", "rt-pcr", "pcr", "rna", "isolat", "csf",
+        ],
+        "unique_anchors": [],
+        "direct_pathogens": ["rabies virus", "lyssavirus"],
+        "direct_actions": _DEFAULT_DIRECT_ACTIONS,
+    },
+    "Leptospirosis": {
+        "roots": [
+            "pcr", "rt-pcr", "naat", "dna", "culture", "isolat", "grew", "yielded",
+            "emjh", "seroconversion", "four-fold", "4-fold", "fourfold",
+        ],
+        "unique_anchors": [],
+        "direct_pathogens": ["leptospira", "leptospira interrogans"],
+        "direct_actions": ["isolated", "isolation", "grew", "growth", "yielded", "cultured", "detected", "detection", "amplified"],
+    },
+}
+
+DISEASE_E2_RELATIONAL_SPECS = {
+    "Dengue": {
+        "roots": [
+            "igm", "mac-elisa", "elisa", "serolog", "seroconversion", "prnt",
+            "neutraliz", "paired sera", "four-fold", "4-fold", "dengue duo",
+            "antibody", "antibodies",
+        ],
+        "unique_anchors": ["dengue duo"],
+    },
+    "Zika": {
+        "roots": [
+            "igm", "mac-elisa", "elisa", "serolog", "seroconversion", "prnt",
+            "neutraliz", "paired sera", "antibody", "antibodies",
+        ],
+        "unique_anchors": [],
+    },
+    "Chikungunya": {
+        "roots": [
+            "igm", "mac-elisa", "elisa", "serolog", "seroconversion", "prnt",
+            "neutraliz", "paired sera", "four-fold", "4-fold", "antibody", "antibodies",
+        ],
+        "unique_anchors": [],
+    },
+    "Yellow_Fever": {
+        "roots": [
+            "igm", "mac-elisa", "elisa", "serolog", "seroconversion", "prnt",
+            "neutraliz", "four-fold", "4-fold", "antibody", "antibodies",
+        ],
+        "unique_anchors": [],
+    },
+    "Malaria": {
+        "roots": [
+            "rdt", "rapid diagnostic", "rapid test", "antigen", "pfhrp2", "pldh",
+            "smear", "blood film", "trophozoite", "schizont", "gametocyte",
+            "ring form", "parasitemia", "serolog", "microscopy",
+        ],
+        "unique_anchors": ["pfhrp2", "pldh", "binaxnow malaria"],
+        "allow_quant": True,
+    },
+    "Leishmaniasis": {
+        "roots": [
+            "rk39", "rk-39", "katex", "serolog", "elisa", "ifa", "dat",
+            "direct agglutin", "igg", "antibody", "antibodies", "dipstick",
+            "rapid test", "urine antigen",
+        ],
+        "unique_anchors": ["rk39", "rk-39", "katex"],
+    },
+    "Ebola_Filovirus": {
+        "roots": ["igm", "elisa", "serolog", "seroconversion", "antibody", "antibodies", "antigen", "rdt", "rapid antigen", "lateral flow"],
+        "unique_anchors": [],
+    },
+    "Tuberculosis": {
+        "roots": [
+            "caseating granuloma", "caseous necrosis", "tuberculous granuloma",
+            "lf-lam", "lipoarabinomannan", "histopatholog", "biopsy", "granuloma",
+            "culture", "pcr", "xpert", "genexpert", "naat",
+            "sputum", "bal", "bronchoalveolar", "pleural", "csf", "lymph node",
+        ],
+        "unique_anchors": [
+            "tuberculous granuloma", "urine lf-lam", "urine lam",
+            "lipoarabinomannan", "caseating granuloma", "caseous necrosis",
+        ],
+        "forbidden": ["non-caseating", "noncaseating"],
+    },
+    "COVID-19": {
+        "roots": ["antigen", "ag-rdt", "rapid antigen", "rapid test", "lateral flow", "nucleocapsid", "pcr", "rt-pcr", "naat", "swab"],
+        "unique_anchors": [],
+    },
+    "HIV_AIDS": {
+        "roots": [
+            "rna", "viral load", "copies", "nat", "naat", "pcr", "proviral",
+            "western blot", "elisa", "immunoassay", "4th generation", "fourth generation",
+            "ag/ab", "antigen/antibody", "p24", "serolog", "seropositive",
+            "antibody", "antibodies", "differentiation", "geenius", "rapid test",
+        ],
+        "unique_anchors": ["hiv-1 rna", "hiv viral load", "hiv-1 viral load"],
+        "allow_quant": True,
+    },
+    "Brucellosis": {
+        "roots": [
+            "serolog", "seropositive", "agglutin", "sta", "sat", "wright",
+            "rose bengal", "brucellacapt", "bmat", "coombs", "2-mercaptoethanol",
+            "2-me", "elisa", "igm", "igg", "antibody", "antibodies",
+            "titer", "titre", "paired",
+        ],
+        "unique_anchors": ["brucellacapt", "bmat"],
+    },
+    "Typhoid_Fever": {
+        "roots": [
+            "pcr", "rt-pcr", "naat", "dna", "stool culture", "urine culture",
+            "blood culture", "bone marrow culture", "culture", "isolat",
+        ],
+        "unique_anchors": [],
+        "forbidden": ["widal"],
+    },
+    "Cholera": {
+        "roots": [
+            "rdt", "rapid diagnostic", "rapid test", "dipstick", "crystal vc",
+            "sd bioline", "antigen", "stool", "rectal swab", "tcbs", "culture",
+            "pcr", "seroagglutination", "darkfield", "motility",
+        ],
+        "unique_anchors": ["crystal vc", "sd bioline cholera", "shooting-star motility"],
+    },
+    "Rabies": {
+        "roots": [
+            "negri", "saliva", "nuchal", "skin biopsy", "rffit", "favn",
+            "neutraliz", "antibody", "antibodies", "serolog", "rt-pcr", "pcr",
+            "rna", "dfa", "antigen",
+        ],
+        "unique_anchors": ["negri bodies", "negri body", "rffit", "favn"],
+    },
+    "Leptospirosis": {
+        "roots": [
+            "igm", "elisa", "serolog", "seropositive", "mat", "microscopic agglutin",
+            "antibody", "antibodies", "rapid test", "lateral flow", "slide agglutin",
+            "titer", "titre", "paired", "seroconversion",
+        ],
+        "unique_anchors": [],
+    },
+}
+
+_CLAUSE_SPLIT_RE = re.compile(
+    r"[.\n;]|,\s*(?:but|however|although|whereas|while|despite)\s+",
+    re.IGNORECASE,
+)
+_MALARIA_QUANT_RE = re.compile(
+    r"\b(?:[1-9]\d*(?:\.\d+)?|0\.[1-9]\d*)\s*(?:%|percent|parasites\s*/\s*[µu]?l)\b",
+    re.IGNORECASE,
+)
+_HIV_QUANT_RE = re.compile(
+    r"\b[1-9][\d,\.]*\s*(?:copies\s*/\s*ml|copies\s+per\s+ml|iu\s*/\s*ml)\b",
+    re.IGNORECASE,
+)
+_COMPILED_SPECIMEN = _compile_root_regex(
+    SPECIMEN_WORDS + ["oropharyngeal", "rectal", "pleural", "lymph node", "abscess", "lesion", "pus", "fluid", "slide", "plate", "agar"]
+)
+_COMPILED_E2_ONLY_TEST = re.compile(
+    r"\b(igm|igg|elisa|mac-elisa|serolog\w*|widal|antibod(?:y|ies)|rapid antigen|ag-rdt|lateral flow)\b",
+    re.IGNORECASE,
+)
+_COMPILED_RABIES_E2_ONLY = re.compile(
+    r"\b(igm|igg|elisa|serolog\w*|saliva|nuchal|rffit|favn|negri)\b",
+    re.IGNORECASE,
+)
+_COMPILED_CHOLERA_E2_ONLY = re.compile(
+    r"\b(rdt|rapid diagnostic|rapid test|crystal vc|sd bioline|dipstick)\b",
+    re.IGNORECASE,
+)
+
+_COMPILED_ORG_PATTERNS = {
+    d: _compile_root_regex(orgs)
+    for d, orgs in DISEASE_ORGANISMS.items()
+}
+
+
+def _compile_spec_dict(specs: dict) -> dict:
+    compiled = {}
+    for d, cfg in specs.items():
+        compiled[d] = {
+            "roots_re": _compile_root_regex(cfg.get("roots", [])),
+            "anchors_re": _compile_root_regex(cfg.get("unique_anchors", [])),
+            "forbidden_re": _compile_root_regex(cfg.get("forbidden", [])),
+            "direct_pathogens_re": _compile_root_regex(cfg.get("direct_pathogens", [])),
+            "direct_actions_re": _compile_root_regex(cfg.get("direct_actions", [])),
+            "allow_quant": bool(cfg.get("allow_quant", False)),
+        }
+    return compiled
+
+
+_COMPILED_E1_SPECS = _compile_spec_dict(DISEASE_E1_RELATIONAL_SPECS)
+_COMPILED_E2_SPECS = _compile_spec_dict(DISEASE_E2_RELATIONAL_SPECS)
+
+
+def _has_quantitative_burden(clause: str, disease_name: str) -> bool:
+    if disease_name == "Malaria":
+        if ("parasitemia" in clause or "plasmodium" in clause or "malaria" in clause) and _MALARIA_QUANT_RE.search(clause):
+            return True
+    elif disease_name == "HIV_AIDS":
+        if ("hiv" in clause or "viral load" in clause or "rna" in clause) and _HIV_QUANT_RE.search(clause):
+            if not re.search(r"<\s*\d", clause):
+                return True
+    return False
+
+
+def _match_relational_clause(text: str, disease_name: str, compiled_specs: dict, is_e1: bool = False) -> bool:
     if not text:
         return False
-
-    # Check disease-specific confirmatory mathematical titers (E1)
-    if disease_name == "Leptospirosis" and parse_leptospirosis_titer(text, min_denom=400):
-        return True
-    if disease_name == "Leishmaniasis" and parse_leishmaniasis_titer(text, min_denom=800):
-        return True
-
-    orgs = DISEASE_ORGANISMS.get(disease_name, [])
-    if not orgs:
+    spec = compiled_specs.get(disease_name)
+    org_re = _COMPILED_ORG_PATTERNS.get(disease_name)
+    if not spec or not org_re:
         return False
 
     homonyms = DISEASE_HOMONYMS.get(disease_name, [])
-    t_lower = text.lower()
+    roots_re = spec["roots_re"]
+    anchors_re = spec["anchors_re"]
+    forbidden_re = spec["forbidden_re"]
+    direct_pathogens_re = spec["direct_pathogens_re"]
+    direct_actions_re = spec["direct_actions_re"]
+    allow_quant = spec["allow_quant"]
 
-    # Split into clauses by sentence endings and conjunctions
-    clauses = re.split(r"[.\n;]|,\s*(?:but|however|although|whereas|while|despite)\s+", t_lower)
-    for clause in clauses:
-        clause = clause.strip()
+    for raw_clause in _CLAUSE_SPLIT_RE.split(text.lower()):
+        clause = raw_clause.strip()
         if not clause:
             continue
-
-        # Skip clauses matching known disease homonyms (e.g., rabies vaccine, foramen ovale)
         if any(h in clause for h in homonyms):
             continue
-
-        # Check if clause contains target pathogen
-        matched_orgs = [org for org in orgs if re.search(rf"\b{re.escape(org)}\b", clause)]
-        if not matched_orgs:
+        if forbidden_re and forbidden_re.search(clause):
             continue
-
-        # Check for confirmatory lab roots or affirmatory actions
-        has_lab = any(lab in clause for lab in LAB_CONFIRMATORY_ROOTS)
-        has_action = any(act in clause for act in AFFIRMATORY_ACTION_WORDS)
-        if not (has_lab or has_action):
-            continue
-
-        # Check if clause contains specimen context
-        has_specimen = any(spec in clause for spec in SPECIMEN_WORDS)
-
-        # Check negation: word boundary regex ensures 'abnormal' is not treated as 'normal'
         if COMPILED_NEGATIONS.search(clause):
             continue
-
-        # Check remote past or family member context
         if COMPILED_PAST_OR_FAMILY.search(clause):
             continue
+        if COMPILED_HYPOTHETICAL.search(clause):
+            continue
 
-        # Predicate frame satisfied
-        if has_specimen or has_action:
-            return True
+        has_affirmatory = bool(COMPILED_AFFIRMATORY.search(clause))
+        has_quant = allow_quant and _has_quantitative_burden(clause, disease_name)
+
+        if has_affirmatory or has_quant:
+            if anchors_re and anchors_re.search(clause):
+                return True
+            if org_re.search(clause) and (
+                (roots_re and roots_re.search(clause)) or has_quant
+            ):
+                return True
+            if is_e1 and disease_name != "HIV_AIDS":
+                if org_re.search(clause) and _COMPILED_SPECIMEN and _COMPILED_SPECIMEN.search(clause) and has_affirmatory:
+                    if not _COMPILED_E2_ONLY_TEST.search(clause):
+                        return True
+
+        if is_e1 and direct_pathogens_re and direct_actions_re:
+            if direct_pathogens_re.search(clause) and direct_actions_re.search(clause):
+                if _COMPILED_E2_ONLY_TEST.search(clause):
+                    continue
+                if disease_name == "Rabies" and _COMPILED_RABIES_E2_ONLY.search(clause) and not re.search(r"\b(dfa|dfat|brain|ihc|immunohistochemistry|csf)\b", clause):
+                    continue
+                if disease_name == "Cholera" and _COMPILED_CHOLERA_E2_ONLY.search(clause):
+                    continue
+                return True
 
     return False
+
+
+def is_valid_relational_affirmation(text: str, disease_name: str) -> bool:
+    """
+    E1 clause-level relational affirmation:
+    Validates [Disease/Organism + E1 Test Root/Specimen] or [Obligate Pathogen + Direct Detection]
+    (or unambiguous E1 anchor) + [Affirmatory Result] in the same clause, guarded against
+    negation, past/family history, hypotheticals, E2-only tests, and homonyms.
+    """
+    if not text:
+        return False
+    if disease_name == "Leptospirosis" and parse_leptospirosis_titer(text, min_denom=400):
+        return True
+    return _match_relational_clause(text, disease_name, _COMPILED_E1_SPECS, is_e1=True)
+
+
+def is_valid_e2_relational_affirmation(text: str, disease_name: str) -> bool:
+    """
+    E2 clause-level relational affirmation:
+    Validates [Disease/Organism + E2 Serology/Diagnostic Root] (or unambiguous E2 anchor)
+    + [Affirmatory Result or Quantitative Burden] in the same clause, guarded against
+    negation, past/family history, hypotheticals, forbidden tests, and homonyms.
+    """
+    if not text:
+        return False
+    return _match_relational_clause(text, disease_name, _COMPILED_E2_SPECS, is_e1=False)
 
 
 
