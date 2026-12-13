@@ -96,7 +96,7 @@ python3 submit/export_oss_extracted_cases.py \
 ## 4. Stage 2: Diagnostic Reasoning Stitching (`run_stitch.py`)
 
 ### What It Does
-Reads `case_prompt`, `diagnostic_reasoning` (`reasoning_points`), and `final_diagnosis` from either `oss_extracted_cases.jsonl` or directly from the `out_oss_Khoa29/` folder. It sends each case to a local Ollama model to stitch the numbered reasoning points and verbatim quotes into a single continuous, present-tense, third-person diagnostic narrative wrapped in `<stitched_reasoning>...</stitched_reasoning>`.
+Reads `case_prompt`, `diagnostic_reasoning` (`reasoning_points`), and `final_diagnosis` from `../oss_extracted_cases.jsonl` by default (falls back to `out_oss_Khoa29/` only if the JSONL file does not exist, or when explicitly overridden with `--input`). It sends each case to a local Ollama model to stitch the numbered reasoning points and verbatim quotes into a single continuous, present-tense, third-person diagnostic narrative wrapped in `<stitched_reasoning>...</stitched_reasoning>`.
 
 Valid stitched narratives are saved to `out_oss_Khoa29_stitch/<case_id>.md`.
 
@@ -118,19 +118,21 @@ Valid stitched narratives are saved to `out_oss_Khoa29_stitch/<case_id>.md`.
 
 ### How to Run `run_stitch.py`
 
+By default, `run_stitch.py` reads from `../oss_extracted_cases.jsonl` (since `out_oss_Khoa29/` currently holds dummy placeholder data).
+
 ```bash
-# 1. Dry run (offline, 0 requests) to verify input loading
-python3 run_stitch.py --dry-run --limit 5 --input out_oss_Khoa29
+# 1. Dry run (offline, 0 requests) to verify input loading from ../oss_extracted_cases.jsonl
+python3 run_stitch.py --dry-run --limit 5
 
 # 2. Run a single specific case (e.g., the longest case)
-python3 run_stitch.py --case-id PMC5437444_01__Histoplasmosis --input out_oss_Khoa29 --no-confirm
+python3 run_stitch.py --case-id PMC5437444_01__Histoplasmosis --no-confirm
 
-# 3. Run all 2,949 cases reading from the out_oss_Khoa29 folder
+# 3. Run all cases reading from ../oss_extracted_cases.jsonl (default)
 #    (Use 'caffeinate -i' on macOS so your computer doesn't sleep mid-run)
-caffeinate -i python3 run_stitch.py --input out_oss_Khoa29 --no-confirm
+caffeinate -i python3 run_stitch.py --no-confirm
 
-# Or run reading from oss_extracted_cases.jsonl in the parent directory:
-caffeinate -i python3 run_stitch.py --input ../oss_extracted_cases.jsonl --no-confirm
+# Optional: override input source to read from a populated markdown directory instead
+python3 run_stitch.py --input out_oss_Khoa29 --no-confirm
 ```
 
 ---

@@ -175,7 +175,7 @@ def format_payload(raw_case_text: str) -> str:
 # ==========================================
 # STITCHING PIPELINE CONFIGURATION
 # ==========================================
-STITCH_INPUT_JSONL = BASE_DIR / os.environ.get("STITCH_INPUT_JSONL", "oss_extracted_cases.jsonl")
+STITCH_INPUT_JSONL = BASE_DIR.parent / os.environ.get("STITCH_INPUT_JSONL", "oss_extracted_cases.jsonl")
 STITCH_INPUT_DIR = BASE_DIR / os.environ.get("STITCH_INPUT_DIR", "out_oss_Khoa29")
 STITCH_OUTPUT_DIR = BASE_DIR / os.environ.get("STITCH_OUTPUT_DIR", "out_oss_Khoa29_stitch")
 STITCH_MANIFEST_FILE = STITCH_OUTPUT_DIR / "manifest.jsonl"
