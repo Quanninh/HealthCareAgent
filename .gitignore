@@ -54,6 +54,7 @@ snorkel.db
 *.log
 *.bak
 *.tmp
+logs/
 
 # Operating System Artifacts
 .DS_Store
@@ -101,3 +102,5 @@ scripts/*
 related_materials
 .env
 rag-anything/rag_eval_langsmith_ragas
+
+*.slurm

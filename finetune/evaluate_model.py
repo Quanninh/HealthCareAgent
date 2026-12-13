@@ -10,6 +10,7 @@ import random
 import urllib.request
 from typing import Dict, List, Any, Tuple, Optional, Union
 from collections import defaultdict
+from datetime import datetime, timezone
 
 # Ensure repository root is on sys.path
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
@@ -23,6 +24,7 @@ from finetune.dataset_loader import (
     extract_claims_from_presentation,
     load_hf_token,
 )
+from finetune.generate_eval_report import generate_eval_report
 
 DEFAULT_BERTSCORE_MODEL = "microsoft/BiomedNLP-BiomedBERT-base-uncased-abstract-fulltext"
 
@@ -1768,6 +1770,7 @@ def main():
     )
     parser.add_argument("--gt_file", type=str, default=None, help="[Alias for --dataset_path]")
     parser.add_argument("--output_dir", type=str, default="./eval_results", help="Output directory for evaluation artifacts")
+    parser.add_argument("--report_dir", type=str, default="./output", help="Output directory for auto-generated Markdown evaluation report")
     parser.add_argument("--no_candidate_hint", action="store_true", help="Evaluate without candidate disease hint in prompt")
     parser.add_argument(
         "--bertscore_model",
@@ -1815,6 +1818,7 @@ def main():
     if args.eval_mode in ["compare", "finetuned"]:
         print(f" LoRA Adapter:    {args.adapter_path}")
     print(f" Output Dir:      {args.output_dir}")
+    print(f" Report Dir:      {args.report_dir}")
     print(f" Execution:       {'DRY RUN (Simulated)' if args.dry_run else 'MODEL INFERENCE'}")
     print("=" * 84)
 
@@ -2041,6 +2045,15 @@ def main():
         "embedding_model": args.embedding_model,
     }
 
+    run_metadata = {
+        "eval_mode": args.eval_mode,
+        "base_model": args.base_model,
+        "adapter_path": args.adapter_path if args.eval_mode in ["compare", "finetuned"] else None,
+        "dataset_path": data_path,
+        "bertscore_model_requested": args.bertscore_model,
+        "timestamp_utc": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC"),
+    }
+
     if args.eval_mode == "compare":
         base_records, base_metrics = evaluate_model_on_cases(
             model=base_model,
@@ -2067,6 +2080,7 @@ def main():
         comp_summary_file = os.path.join(args.output_dir, "comparison_summary.json")
         with open(comp_summary_file, "w", encoding="utf-8") as f:
             json.dump({
+                "metadata": run_metadata,
                 "comparison": {
                     "total_evaluated": comparison["total_evaluated"],
                     "clinical_metrics": comparison["clinical_metrics"],
@@ -2100,6 +2114,15 @@ def main():
         print(f"[SUCCESS] Clinical Wins Saved:        {wins_file}")
         print(f"[SUCCESS] Regressions (if any) Saved: {reg_file}")
 
+        report_file = os.path.join(args.report_dir, "finetune_eval_report.md")
+        generate_eval_report(
+            summary_path=comp_summary_file,
+            report_path=report_file,
+            regressions_path=reg_file,
+            metadata=run_metadata,
+        )
+        print(f"[SUCCESS] Markdown Report Saved:      {report_file}")
+
     elif args.eval_mode == "finetuned":
         if not os.path.exists(args.adapter_path):
             print(f"[ERROR] LoRA adapter path does not exist: {args.adapter_path}")
@@ -2122,6 +2145,14 @@ def main():
                 f.write(json.dumps(r, ensure_ascii=False) + "\n")
         print(f"\n[SUCCESS] Fine-Tuned evaluation completed! Saved to {summary_file}")
 
+        report_file = os.path.join(args.report_dir, "finetune_eval_report.md")
+        generate_eval_report(
+            summary_path=summary_file,
+            report_path=report_file,
+            metadata=run_metadata,
+        )
+        print(f"[SUCCESS] Markdown Report Saved:      {report_file}")
+
     elif args.eval_mode == "base":
         base_records, base_metrics = evaluate_model_on_cases(
             model=base_model,
@@ -2136,6 +2167,14 @@ def main():
             for r in base_records:
                 f.write(json.dumps(r, ensure_ascii=False) + "\n")
         print(f"\n[SUCCESS] Base model evaluation completed! Saved to {summary_file}")
+
+        report_file = os.path.join(args.report_dir, "finetune_eval_report.md")
+        generate_eval_report(
+            summary_path=summary_file,
+            report_path=report_file,
+            metadata=run_metadata,
+        )
+        print(f"[SUCCESS] Markdown Report Saved:      {report_file}")
 
 
 if __name__ == "__main__":
