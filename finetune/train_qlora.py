@@ -45,11 +45,18 @@ try:
                     self.response_token_ids = tokenizer.encode(response_template, add_special_tokens=False)
 
                 def __call__(self, examples):
-                    batch = self.tokenizer.pad(examples, return_tensors="pt")
+                    # Strip pre-populated `labels` (added by TRL >= 1.x SFTTrainer) before padding
+                    pad_inputs = [
+                        {k: v for k, v in ex.items() if k != "labels"}
+                        for ex in examples
+                    ]
+                    batch = self.tokenizer.pad(pad_inputs, return_tensors="pt")
                     labels = batch["input_ids"].clone()
+                    if "attention_mask" in batch:
+                        labels[batch["attention_mask"] == 0] = -100
+                    k = len(self.response_token_ids)
                     for i in range(len(labels)):
-                        seq = labels[i].tolist()
-                        k = len(self.response_token_ids)
+                        seq = batch["input_ids"][i].tolist()
                         match_idx = -1
                         for j in range(len(seq) - k + 1):
                             if seq[j:j + k] == self.response_token_ids:
@@ -57,6 +64,8 @@ try:
                                 break
                         if match_idx != -1:
                             labels[i, :match_idx] = -100
+                        else:
+                            labels[i, :] = -100
                     batch["labels"] = labels
                     return batch
     HF_PACKAGES_AVAILABLE = True
