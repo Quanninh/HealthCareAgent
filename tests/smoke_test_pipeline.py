@@ -1,138 +1,138 @@
-"""End-to-end smoke test script for MedGemma GraphRAG.
-Verifies data pipeline, graph retrieval, model inference (with --mock option), and clinical evaluation.
-"""
+"""Offline end-to-end smoke test for the rebuilt NetworkX + Embedding Clinical GraphRAG pipeline."""
 
-import sys
 import os
-import argparse
+import sys
+import tempfile
+from pathlib import Path
 
-# Add workspace root to Python path
+import pandas as pd
+
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
-from src.models.medgemma_loader import MedGemmaEngine
-from src.graph.neo4j_client import Neo4jClient
+from src.data_pipeline.dataset_loader import (
+    load_rag_knowledge_base,
+    load_test_benchmark,
+    verify_zero_leakage,
+)
+from src.evaluation.clinical_metrics import (
+    build_summary_dataframe,
+    export_evaluation_artifacts,
+    score_prediction,
+)
+from src.graph.kg_builder import build_knowledge_graph
+from src.graph.nx_knowledge_graph import ClinicalKnowledgeGraph
 from src.graphrag.graph_rag_engine import GraphRAGEngine
-from src.evaluation.clinical_metrics import compute_metrics_at_k, compute_clinical_benchmark, is_match
+from src.graphrag.graph_retriever import GraphRetriever
+from src.models.llama_loader import LlamaEngine
 
 
-class MockNeo4jClient:
-    """Mock Neo4j client for testing when local Neo4j database service is offline."""
+def run_smoke_test() -> None:
+    print("=" * 65)
+    print("CLINICAL GRAPHRAG OFFLINE SMOKE TEST")
+    print("=" * 65)
 
-    def __init__(self):
-        self.connected = True
+    # 1. Dataset loading & zero-leakage check
+    kb_records = load_rag_knowledge_base("dataset/rag_knowledge_base.jsonl")
+    test_records = load_test_benchmark("dataset/test_benchmark.jsonl")
+    verify_zero_leakage(kb_records, test_records)
+    assert len(kb_records) == 436, f"Expected 436 KB records, got {len(kb_records)}"
+    assert len(test_records) == 315, f"Expected 315 test records, got {len(test_records)}"
+    for rec in test_records:
+        assert "assessment_and_confirmation" not in rec["benchmark_prompt"].lower()
+        if rec["gold_reasoning"]:
+            assert rec["gold_reasoning"] not in rec["benchmark_prompt"]
+    print(f"[1/4] Dataset OK: {len(kb_records)} KB, {len(test_records)} Test, 0 patient leakage.")
 
-    def connect(self):
-        return True
+    # Select balanced 30 KB subset (positive + negative) and 10 test subset (positive + negative)
+    kb_pos = [r for r in kb_records if r["clinical_label"] == "POSITIVE"][:20]
+    kb_neg = [r for r in kb_records if r["clinical_label"] == "NEGATIVE"][:10]
+    kb_subset = kb_pos + kb_neg
 
-    def query(self, cypher: str, parameters=None):
-        parameters = parameters or {}
-        symptoms = parameters.get("symptoms", [])
-        labs = parameters.get("labs", [])
-        return [
-            {
-                "disease": "Tuberculosis",
-                "matched_symptoms_count": len(symptoms),
-                "matched_symptoms": symptoms[:3],
-                "matched_labs_count": len(labs),
-                "matched_labs": labs[:2],
-                "total_evidence_weight": 42
-            },
-            {
-                "disease": "Histoplasmosis",
-                "matched_symptoms_count": max(0, len(symptoms) - 1),
-                "matched_symptoms": symptoms[:2],
-                "matched_labs_count": 0,
-                "matched_labs": [],
-                "total_evidence_weight": 18
-            }
-        ]
+    test_pos = [r for r in test_records if r["clinical_label"] == "POSITIVE"][:6]
+    test_neg = [r for r in test_records if r["clinical_label"] == "NEGATIVE"][:4]
+    test_subset = test_pos + test_neg
 
+    with tempfile.TemporaryDirectory() as tmpdir:
+        tmp_path = Path(tmpdir)
+        kb_tmp = tmp_path / "kb_subset.jsonl"
+        with kb_tmp.open("w", encoding="utf-8") as f:
+            import json
+            for r in kb_subset:
+                f.write(json.dumps({
+                    "document_id": r["document_id"],
+                    "pair_id": r["pair_id"],
+                    "target_disease": r["target_disease"],
+                    "clinical_label": r["clinical_label"],
+                    "quality_ranking_score": r["quality_ranking_score"],
+                    "retrieval_context": r["retrieval_context"],
+                    "gold_diagnosis": r["gold_diagnosis"],
+                }) + "\n")
 
-def run_smoke_test(use_mock_model: bool = True, use_mock_neo4j: bool = False):
-    print("=" * 60)
-    print("STARTING MEDGEMMA GRAPHRAG SMOKE TEST")
-    print(f"Mock Model: {use_mock_model} | Mock Neo4j: {use_mock_neo4j}")
-    print("=" * 60)
+        kg_dir = tmp_path / "kg_wd"
+        out_dir = tmp_path / "output"
 
-    # 1. Setup Neo4j Client
-    if use_mock_neo4j:
-        print("[1/5] Using Mock Neo4j Client...")
-        client = MockNeo4jClient()
-    else:
-        print("[1/5] Connecting to Neo4j on bolt://localhost:7687...")
-        client = Neo4jClient()
-        if not client.connect():
-            print("  Neo4j service not running on port 7687. Switching to Mock Neo4j for pipeline verification.")
-            client = MockNeo4jClient()
+        # 2. Build & persist KG in mock mode, then reload from disk
+        engine = LlamaEngine(mock_mode=True)
+        engine.load_model()
+        kg = build_knowledge_graph(
+            kb_path=kb_tmp,
+            working_dir=kg_dir,
+            llama_engine=engine,
+            mock_mode=True,
+        )
+        orig_stats = kg.get_stats()
+        assert orig_stats["cases"] == 30
+        assert orig_stats["confirms_edges"] == 20
+        assert orig_stats["rules_out_edges"] == 10
+        assert orig_stats["entities"] > 0
 
-    # 2. Setup Model Engine
-    print("[2/5] Initializing MedGemma Engine...")
-    model_engine = MedGemmaEngine(mock_mode=use_mock_model)
-    model_engine.load_model()
+        loaded_kg = ClinicalKnowledgeGraph.load(kg_dir, mock_embeddings=True)
+        assert loaded_kg.get_stats() == orig_stats
+        assert loaded_kg.case_embeddings.shape == kg.case_embeddings.shape
+        assert loaded_kg.entity_embeddings.shape == kg.entity_embeddings.shape
+        print(f"[2/4] NetworkX + Embedding KG build/save/load OK: {orig_stats}")
 
-    # 3. Setup GraphRAG Engine
-    print("[3/5] Initializing GraphRAG Engine...")
-    rag_engine = GraphRAGEngine(neo4j_client=client, model_engine=model_engine)
+        # 3. Run GraphRAGEngine on 10 real test cases (6 positive, 4 negative)
+        retriever = GraphRetriever(kg=loaded_kg, entity_extractor=engine)
+        rag = GraphRAGEngine(retriever=retriever, model_engine=engine, top_k_cases=5, top_k_diseases=5)
 
-    # 4. Run Diagnostic Inference on Sample Case
-    print("[4/5] Executing GraphRAG Diagnosis on a clinical test case...")
-    sample_case = {
-        "case_id": "TEST_CASE_01",
-        "age": "24",
-        "gender": "Female",
-        "case_presentation": "Patient presents with persistent cough, hemoptysis, night sweats, and significant weight loss over 3 weeks. Chest CT shows cavitation in apical lung lobes.",
-        "extracted_symptoms": ["cough", "hemoptysis", "night sweats", "weight loss"],
-        "extracted_labs": ["chest ct", "cavitation"],
-        "ground_truth_dx": "Tuberculosis"
-    }
+        k_list = [1, 3, 5]
+        scored_rows = []
+        for case in test_subset:
+            pred = rag.diagnose(case)
+            assert pred["primary_diagnosis"]
+            assert isinstance(pred["differential_diagnoses"], list)
+            scored_rows.append(score_prediction(pred, k_list=k_list))
 
-    result = rag_engine.diagnose(sample_case)
-    print("\n--- Diagnostic Output ---")
-    print(f"Primary Diagnosis: {result['primary_diagnosis']}")
-    print(f"Differential Diagnoses: {result['differential_diagnoses']}")
-    print(f"Confidence Scores: {result['confidence_scores']}")
-    print(f"Retrieved Graph Candidates: {result['retrieved_graph_candidates']}")
-    print(f"Clinical Rationale:\n{result['clinical_rationale']}")
-    print("-" * 30)
+        results_df = pd.DataFrame(scored_rows)
+        summary_df = build_summary_dataframe(results_df, k_list=k_list)
+        assert len(summary_df) == 3  # Positive, Negative, Overall
+        for col in [
+            "Stage", "Samples", "Diag_Acc(%)",
+            "Recall@1", "Recall@3", "Recall@5",
+            "MRR@1", "MRR@3", "MRR@5",
+            "Diff_Recall@1", "Diff_Recall@3", "Diff_Recall@5",
+            "Diff_MRR@1", "Diff_MRR@3", "Diff_MRR@5",
+        ]:
+            assert col in summary_df.columns, f"Missing summary column: {col}"
 
-    # 5. Evaluate Clinical Metrics (Verifying 5 Standard Metrics at k=5 and multi-k)
-    print("\n[5/5] Testing Autonomous Evaluation Metrics (5 Core Metrics)...")
-    test_eval_results = [
-        {
-            "ground_truth_dx": "Tuberculosis",
-            "primary_diagnosis": result["primary_diagnosis"],
-            "differential_diagnoses": result["differential_diagnoses"],
-            "retrieved_graph_candidates": result["retrieved_graph_candidates"]
-        }
-    ]
-    metrics_at_5 = compute_metrics_at_k(test_eval_results, k=5)
-    print("\nEvaluated 5 Core Metrics (k=5):")
-    for k, v in metrics_at_5.items():
-        print(f"  '{k}': {v}")
+        artifacts = export_evaluation_artifacts(
+            results_df=results_df,
+            summary_df=summary_df,
+            output_dir=out_dir,
+            working_dir=kg_dir,
+            run_tag="smoke",
+        )
+        assert artifacts["csv"].exists()
+        assert artifacts["report_latest"].exists()
+        assert artifacts["report_timestamped"].exists()
+        print("[3/4] GraphRAG Inference + Metrics + Report Export OK.")
+        print("\n--- Smoke Summary Table ---")
+        print(summary_df.to_string(index=False))
 
-    # Assert exact key structure requested by user
-    assert "k" in metrics_at_5
-    assert "n" in metrics_at_5
-    assert "recall@k" in metrics_at_5
-    assert "top1_accuracy" in metrics_at_5
-    assert "mrr@k" in metrics_at_5
-    assert metrics_at_5["top1_accuracy"] == 1.0
-    assert metrics_at_5["recall@k"] == 1.0
-
-    multi_k_summary = compute_clinical_benchmark(test_eval_results, k_list=[3, 5])
-    print("\nMulti-k Benchmark Summary (k=3 & k=5):")
-    for k_key, metric_dict in multi_k_summary.items():
-        print(f"  [{k_key}]: {metric_dict}")
-
-    assert is_match(result["primary_diagnosis"], "Tuberculosis")
-    print("\n SMOKE TEST PASSED SUCCESSFULLY!")
-    print("=" * 60)
+    print("\n[4/4] ALL OFFLINE SMOKE CHECKS PASSED!")
+    print("=" * 65)
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="Run smoke test for MedGemma GraphRAG.")
-    parser.add_argument("--real_model", action="store_true", help="Load real MedGemma weights instead of mock")
-    parser.add_argument("--mock_neo4j", action="store_true", help="Force mock Neo4j client")
-    args = parser.parse_args()
-
-    run_smoke_test(use_mock_model=(not args.real_model), use_mock_neo4j=args.mock_neo4j)
+    run_smoke_test()

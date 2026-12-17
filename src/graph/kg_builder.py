@@ -1,121 +1,138 @@
-"""Ingests clinical cases into Neo4j to construct the Medical Knowledge Graph.
-"""
-import sys
-import os
-import json
-import argparse
-from typing import List, Dict, Any
+"""Builds and persists the Clinical Knowledge Graph from dataset/rag_knowledge_base.jsonl."""
 
-# Ensure project root is in sys.path when running script directly
+import argparse
+import json
+import os
+import sys
+from pathlib import Path
+from typing import Any, Dict, List, Optional
+
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "../..")))
 
-from src.graph.neo4j_client import Neo4jClient
-from src.graph.schema import SCHEMA_CONSTRAINTS, SCHEMA_INDEXES
+from src.data_pipeline.dataset_loader import load_rag_knowledge_base
+from src.graph.nx_knowledge_graph import ClinicalKnowledgeGraph
+from src.models.llama_loader import LlamaEngine
 
 
-def ingest_batch_cases(client: Neo4jClient, batch: List[Dict[str, Any]]):
-    """Batched Cypher ingestion of clinical cases into Neo4j."""
-    cypher = """
-    UNWIND $batch AS case
-    MERGE (d:Disease {name: case.target_disease})
-
-    MERGE (c:CaseReport {case_id: case.case_id})
-    SET c.age = case.age,
-        c.gender = case.gender,
-        c.title = case.title
-
-    MERGE (d)-[:DOCUMENTED_IN]->(c)
-
-    // Ingest Symptoms & update frequency weights
-    FOREACH (symptom_name IN case.extracted_symptoms |
-        MERGE (s:Symptom {name: symptom_name})
-        MERGE (d)-[r:PRESENTS_WITH]->(s)
-        ON CREATE SET r.frequency = 1
-        ON MATCH SET r.frequency = r.frequency + 1
-    )
-
-    // Ingest Lab Findings & update frequency weights
-    FOREACH (lab_name IN case.extracted_labs |
-        MERGE (l:LabFinding {name: lab_name})
-        MERGE (d)-[r:CONFIRMED_BY]->(l)
-        ON CREATE SET r.frequency = 1
-        ON MATCH SET r.frequency = r.frequency + 1
-    )
-    """
-    client.execute_write(cypher, {"batch": batch})
+def _load_extraction_cache(cache_file: Path) -> Dict[str, Dict[str, List[str]]]:
+    """Loads previously extracted KB entity records keyed by pair_id."""
+    cache: Dict[str, Dict[str, List[str]]] = {}
+    if not cache_file.exists():
+        return cache
+    with cache_file.open("r", encoding="utf-8") as f:
+        for line in f:
+            line = line.strip()
+            if not line:
+                continue
+            rec = json.loads(line)
+            pid = rec.get("pair_id")
+            if pid and "extracted_entities" in rec:
+                cache[pid] = rec["extracted_entities"]
+    return cache
 
 
 def build_knowledge_graph(
-    train_path: str = "data/train_cases.jsonl",
-    neo4j_uri: str = "bolt://localhost:7687",
-    neo4j_user: str = "neo4j",
-    neo4j_password: str = "password",
-    batch_size: int = 100,
-    clear_existing: bool = False
-):
-    """Main builder function to initialize Neo4j schema and ingest training set."""
-    client = Neo4jClient(uri=neo4j_uri, user=neo4j_user, password=neo4j_password)
-    print(f"Connecting to Neo4j at {neo4j_uri}...")
-    if not client.connect():
-        raise ConnectionError(f"Could not connect to Neo4j at {neo4j_uri}. Make sure Neo4j is running.")
+    kb_path: str | Path = "dataset/rag_knowledge_base.jsonl",
+    working_dir: str | Path = "graphrag_kb_wd",
+    llama_engine: Optional[LlamaEngine] = None,
+    embedding_model: str = "sentence-transformers/all-MiniLM-L6-v2",
+    entity_merge_threshold: float = 0.86,
+    limit: Optional[int] = None,
+    mock_mode: bool = False,
+) -> ClinicalKnowledgeGraph:
+    """Extracts clinical entities from KB cases, constructs NetworkX+embedding KG, and saves to disk."""
+    kb_records = load_rag_knowledge_base(kb_path)
+    if limit is not None and limit > 0:
+        kb_records = kb_records[:limit]
 
-    if clear_existing:
-        print("Clearing existing database nodes and relations...")
-        client.execute_write("MATCH (n) DETACH DELETE n;")
+    work_path = Path(working_dir)
+    work_path.mkdir(parents=True, exist_ok=True)
+    cache_file = work_path / "extracted_kb_entities.jsonl"
+    cached_entities = _load_extraction_cache(cache_file)
 
-    print("Applying schema constraints and indexes...")
-    client.apply_schema(SCHEMA_CONSTRAINTS, SCHEMA_INDEXES)
+    owns_engine = llama_engine is None
+    if llama_engine is None:
+        llama_engine = LlamaEngine(mock_mode=mock_mode)
+        llama_engine.load_model()
+    elif not llama_engine.mock_mode and llama_engine.model is None:
+        llama_engine.load_model()
 
-    print(f"Loading training cases from {train_path}...")
-    batch = []
-    total_ingested = 0
+    print(
+        f"[KGBuilder] Indexing {len(kb_records)} KB records from {kb_path} "
+        f"(cached: {sum(1 for r in kb_records if r['pair_id'] in cached_entities)})...",
+        flush=True,
+    )
 
-    with open(train_path, "r", encoding="utf-8") as f:
-        for line in f:
-            if not line.strip():
-                continue
-            record = json.loads(line)
-            batch.append(record)
-            if len(batch) >= batch_size:
-                ingest_batch_cases(client, batch)
-                total_ingested += len(batch)
-                print(f"  Ingested {total_ingested} cases...")
-                batch = []
+    extracted_records: List[Dict[str, Any]] = []
+    new_cache_entries: List[Dict[str, Any]] = []
 
-        if batch:
-            ingest_batch_cases(client, batch)
-            total_ingested += len(batch)
+    def _flush_cache() -> None:
+        if not new_cache_entries:
+            return
+        with cache_file.open("a", encoding="utf-8") as cf:
+            for item in new_cache_entries:
+                cf.write(json.dumps(item, ensure_ascii=False) + "\n")
+        new_cache_entries.clear()
 
-    # Summary query
-    stats = client.query("""
-        RETURN
-          COUNT { MATCH (:Disease) } AS diseases,
-          COUNT { MATCH (:Symptom) } AS symptoms,
-          COUNT { MATCH (:LabFinding) } AS labs,
-          COUNT { MATCH ()-[:PRESENTS_WITH]->() } AS presents_rels,
-          COUNT { MATCH ()-[:CONFIRMED_BY]->() } AS confirmed_rels
-    """)
+    for idx, rec in enumerate(kb_records, start=1):
+        pair_id = rec["pair_id"]
+        if pair_id in cached_entities:
+            entities = cached_entities[pair_id]
+        else:
+            full_text = (
+                f"Target Disease ({rec['clinical_label']}): {rec['canonical_disease']}\n"
+                f"{rec['retrieval_context']}\n\n"
+                f"Definitive Diagnosis & Plan:\n{rec['gold_diagnosis']}"
+            )
+            entities = llama_engine.extract_entities(full_text, include_mimics=True)
+            cached_entities[pair_id] = entities
+            new_cache_entries.append({"pair_id": pair_id, "extracted_entities": entities})
+            if len(new_cache_entries) >= 10:
+                _flush_cache()
 
-    print(f"Successfully constructed Medical Knowledge Graph!")
-    print(f"Graph Statistics: {stats[0] if stats else 'N/A'}")
-    client.close()
+        extracted_records.append({**rec, "extracted_entities": entities})
+        if idx % 25 == 0 or idx == len(kb_records):
+            print(f"  [KGBuilder] Processed entities for {idx}/{len(kb_records)} KB cases", flush=True)
+
+    _flush_cache()
+
+    kg = ClinicalKnowledgeGraph(
+        embedding_model_name=embedding_model,
+        mock_embeddings=mock_mode,
+    )
+    kg.build_from_extracted_records(
+        extracted_records,
+        entity_merge_threshold=entity_merge_threshold,
+    )
+    kg.save(work_path)
+
+    if owns_engine and not mock_mode:
+        llama_engine.unload_model()
+
+    return kg
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="Build Neo4j Medical Knowledge Graph from training split.")
-    parser.add_argument("--train_path", type=str, default="data/train_cases.jsonl")
-    parser.add_argument("--uri", type=str, default="bolt://localhost:7687")
-    parser.add_argument("--user", type=str, default="neo4j")
-    parser.add_argument("--password", type=str, default="password")
-    parser.add_argument("--batch_size", type=int, default=100)
-    parser.add_argument("--clear", action="store_true", help="Clear existing database prior to ingestion")
+    parser = argparse.ArgumentParser(description="Build persistent Clinical Knowledge Graph from rag_knowledge_base.jsonl.")
+    parser.add_argument("--kb_path", type=str, default="dataset/rag_knowledge_base.jsonl")
+    parser.add_argument("--working_dir", type=str, default="graphrag_kb_wd")
+    parser.add_argument("--llm_model", type=str, default="meta-llama/Llama-3.1-8B-Instruct")
+    parser.add_argument("--embedding_model", type=str, default="sentence-transformers/all-MiniLM-L6-v2")
+    parser.add_argument("--merge_threshold", type=float, default=0.86)
+    parser.add_argument("--limit", type=int, default=None)
+    parser.add_argument("--use_4bit", action="store_true")
+    parser.add_argument("--mock", action="store_true")
     args = parser.parse_args()
 
+    engine = LlamaEngine(model_id=args.llm_model, use_4bit=args.use_4bit, mock_mode=args.mock)
+    engine.load_model()
     build_knowledge_graph(
-        train_path=args.train_path,
-        neo4j_uri=args.uri,
-        neo4j_user=args.user,
-        neo4j_password=args.password,
-        batch_size=args.batch_size,
-        clear_existing=args.clear
+        kb_path=args.kb_path,
+        working_dir=args.working_dir,
+        llama_engine=engine,
+        embedding_model=args.embedding_model,
+        entity_merge_threshold=args.merge_threshold,
+        limit=args.limit,
+        mock_mode=args.mock,
     )
+    engine.unload_model()

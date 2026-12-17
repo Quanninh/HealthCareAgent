@@ -1,139 +1,128 @@
-"""Independent, modular GraphRAG engine for Clinical Diagnosis using MedGemma.
-"""
-import sys
-import os
+"""End-to-end Text GraphRAG diagnostic engine using NetworkX KG and Llama-3.1-8B-Instruct."""
+
 import re
-import json
-from typing import Dict, Any, Optional
+from typing import Any, Dict, List
 
-# Ensure project root is in sys.path
-sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "../..")))
-
-from configs.prompts import CLINICAL_SYSTEM_PROMPT, GRAPH_RAG_DIAGNOSIS_PROMPT
-from src.graph.neo4j_client import Neo4jClient
+from configs.prompts import (
+    CLINICAL_DIAGNOSIS_SYSTEM_PROMPT,
+    CLINICAL_DIAGNOSIS_USER_PROMPT,
+    TARGET_DISEASES_21,
+)
+from src.data_pipeline.dataset_loader import canonicalize_disease
 from src.graphrag.graph_retriever import GraphRetriever
-from src.models.medgemma_loader import MedGemmaEngine
+from src.models.llama_loader import LlamaEngine
 
 
 class GraphRAGEngine:
-    """End-to-end GraphRAG pipeline for clinical differential diagnosis."""
+    """Executes hybrid KG retrieval + LLM clinical diagnostic reasoning."""
 
     def __init__(
         self,
-        neo4j_client: Neo4jClient,
-        model_engine: Any,
-        top_k_candidates: int = 5,
-        entity_extractor: Optional[Any] = None
+        retriever: GraphRetriever,
+        model_engine: LlamaEngine,
+        top_k_cases: int = 5,
+        top_k_diseases: int = 5,
+        max_new_tokens: int = 512,
+        temperature: float = 0.0,
     ):
-        self.client = neo4j_client
+        self.retriever = retriever
         self.model_engine = model_engine
-        self.retriever = GraphRetriever(neo4j_client=self.client)
-        self.top_k_candidates = top_k_candidates
-        self.entity_extractor = entity_extractor
+        self.top_k_cases = top_k_cases
+        self.top_k_diseases = top_k_diseases
+        self.max_new_tokens = max_new_tokens
+        self.temperature = temperature
 
-    def _parse_model_output(self, raw_output: str) -> Dict[str, Any]:
-        """Extracts JSON object from model's generation with resilient multi-tier fallback."""
-        clean_text = raw_output.strip()
-        match = re.search(r"```(?:json)?\s*(\{.*?\})\s*```", clean_text, re.DOTALL)
-        if match:
-            json_str = match.group(1)
+    @staticmethod
+    def _strip_thinking_trace(raw_text: str) -> str:
+        """Removes stray model thinking markers if present."""
+        cleaned = re.sub(r"<unused94>thought.*?(?=DIAGNOSIS:|$)", "", raw_text, flags=re.DOTALL | re.IGNORECASE)
+        cleaned = re.sub(r"<think>.*?</think>", "", cleaned, flags=re.DOTALL | re.IGNORECASE)
+        return cleaned.strip()
+
+    def _parse_response(self, raw_output: str) -> Dict[str, Any]:
+        """Parses DIAGNOSIS / DIFFERENTIALS / REASONING lines cleanly without truncation loss."""
+        text = self._strip_thinking_trace(raw_output or "")
+
+        # 1. Primary diagnosis
+        diag_match = re.search(r"(?:^|\n)\s*\*?\*?DIAGNOSIS\*?\*?\s*:\s*([^\n]+)", text, re.IGNORECASE)
+        if diag_match:
+            raw_diag = diag_match.group(1).strip().strip("*`<> .")
         else:
-            match_brace = re.search(r"(\{.*\})", clean_text, re.DOTALL)
-            json_str = match_brace.group(1) if match_brace else clean_text
+            raw_diag = text.splitlines()[0].strip()[:120] if text else "Unknown"
 
-        try:
-            return json.loads(json_str)
-        except Exception:
-            pass
+        is_oos = bool(re.search(r"\bout[_\s-]*of[_\s-]*scope\b", raw_diag, re.IGNORECASE))
+        if is_oos:
+            primary_diagnosis = "OUT_OF_SCOPE"
+        else:
+            primary_diagnosis = canonicalize_disease(raw_diag)
 
-        # Resilient Tier 2: Regex extraction to salvage truncated or broken JSON
-        primary_dx = "Unspecified"
-        differentials = []
-        confidence_scores = []
-        rationale = clean_text
+        # 2. Ranked differentials (ordered list, primary at rank 1 if in-scope, deduplicated)
+        diff_match = re.search(r"(?:^|\n)\s*\*?\*?DIFFERENTIALS\*?\*?\s*:\s*([^\n]+)", text, re.IGNORECASE)
+        parsed_diffs: List[str] = []
+        if diff_match:
+            raw_list = diff_match.group(1).strip()
+            for item in re.split(r"[,;|]", raw_list):
+                tok = item.strip().strip("*`<> .")
+                if not tok or re.search(r"\bout[_\s-]*of[_\s-]*scope\b", tok, re.IGNORECASE):
+                    continue
+                canon = canonicalize_disease(tok)
+                if canon in TARGET_DISEASES_21 and canon not in parsed_diffs:
+                    parsed_diffs.append(canon)
 
-        m_prim = re.search(r'"primary_diagnosis":\s*"([^"]+)"', clean_text)
-        if m_prim:
-            primary_dx = m_prim.group(1).strip()
+        ranked_differentials: List[str] = []
+        if not is_oos and primary_diagnosis in TARGET_DISEASES_21:
+            ranked_differentials.append(primary_diagnosis)
+        for cand in parsed_diffs:
+            if cand not in ranked_differentials:
+                ranked_differentials.append(cand)
+        ranked_differentials = ranked_differentials[:5]
 
-        m_diff = re.search(r'"differential_diagnoses":\s*\[(.*?)\]', clean_text, re.DOTALL)
-        if m_diff:
-            items = re.findall(r'"([^"]+)"', m_diff.group(1))
-            differentials = [it.strip() for it in items if it.strip()]
-
-        m_conf = re.search(r'"confidence_scores":\s*\[(.*?)\]', clean_text, re.DOTALL)
-        if m_conf:
-            scores = re.findall(r'([0-9]*\.?[0-9]+)', m_conf.group(1))
-            confidence_scores = [float(s) for s in scores if s]
-
-        m_rat = re.search(r'"clinical_rationale":\s*"([^"]*)', clean_text)
-        if m_rat:
-            rationale = m_rat.group(1).strip()
+        # 3. Reasoning
+        reason_match = re.search(r"(?:^|\n)\s*\*?\*?REASONING\*?\*?\s*:\s*(.*)", text, re.IGNORECASE | re.DOTALL)
+        reasoning = reason_match.group(1).strip() if reason_match else text
 
         return {
-            "primary_diagnosis": primary_dx,
-            "differential_diagnoses": differentials,
-            "confidence_scores": confidence_scores,
-            "clinical_rationale": rationale
+            "primary_diagnosis": primary_diagnosis,
+            "is_out_of_scope": is_oos,
+            "differential_diagnoses": ranked_differentials,
+            "reasoning": reasoning,
         }
 
     def diagnose(self, case: Dict[str, Any]) -> Dict[str, Any]:
-        """Executes full GraphRAG pipeline for a given patient case:
-
-        1. Extracts entities via LLM if available, or uses pre-extracted fields.
-        2. Retrieves knowledge graph evidence.
-        3. Constructs grounded clinical prompt.
-        4. Executes model inference.
-        5. Returns standardized diagnosis output dictionary.
-        """
-        case_id = case.get("case_id", "UNKNOWN")
-        age = case.get("age", "Unknown")
-        gender = case.get("gender", "Unknown")
-        narrative = case.get("case_presentation", "")
-        symptoms = case.get("extracted_symptoms", [])
-        labs = case.get("extracted_labs", [])
-
-        # Role A: Semantic extraction via LLM if enabled and available
-        if self.entity_extractor is not None and hasattr(self.entity_extractor, "extract_entities"):
-            extracted = self.entity_extractor.extract_entities(case_presentation=narrative)
-            if extracted.get("symptoms"):
-                symptoms = extracted["symptoms"]
-            if extracted.get("labs"):
-                labs = extracted["labs"]
-
-        # 1. Retrieve Knowledge Graph Subgraph
-        linearized_evidence, raw_graph_records = self.retriever.retrieve_subgraph(
-            symptoms=symptoms,
-            labs=labs,
-            top_k=self.top_k_candidates
-        )
-        retrieved_disease_candidates = [r["disease"] for r in raw_graph_records]
-
-        # 2. Formulate Prompt
-        prompt = GRAPH_RAG_DIAGNOSIS_PROMPT.format(
-            age=age,
-            gender=gender,
-            case_presentation=narrative,
-            graph_evidence=linearized_evidence
+        """Runs GraphRAG retrieval + diagnostic generation on a single benchmark record."""
+        case_text = case.get("benchmark_prompt", "")
+        retrieval = self.retriever.retrieve(
+            case_text=case_text,
+            top_k_cases=self.top_k_cases,
+            top_k_diseases=self.top_k_diseases,
         )
 
-        # 3. Model Generation
+        user_prompt = CLINICAL_DIAGNOSIS_USER_PROMPT.format(
+            graph_evidence=retrieval["linearized_context"],
+            patient_presentation=case_text,
+        )
         raw_generation = self.model_engine.generate(
-            prompt=prompt,
-            system_prompt=CLINICAL_SYSTEM_PROMPT
+            prompt=user_prompt,
+            system_prompt=CLINICAL_DIAGNOSIS_SYSTEM_PROMPT,
+            max_new_tokens=self.max_new_tokens,
+            temperature=self.temperature,
         )
+        parsed = self._parse_response(raw_generation)
 
-        # 4. Parse Structured Diagnostic Output
-        parsed_diagnosis = self._parse_model_output(raw_generation)
-
-        # Standardized output interface for benchmarking
         return {
-            "case_id": case_id,
-            "primary_diagnosis": parsed_diagnosis.get("primary_diagnosis", "Unknown"),
-            "differential_diagnoses": parsed_diagnosis.get("differential_diagnoses", []),
-            "confidence_scores": parsed_diagnosis.get("confidence_scores", []),
-            "clinical_rationale": parsed_diagnosis.get("clinical_rationale", ""),
-            "retrieved_subgraph": linearized_evidence,
-            "retrieved_graph_candidates": retrieved_disease_candidates,
-            "raw_generation": raw_generation
+            "case_id": case.get("case_id", ""),
+            "pair_id": case.get("pair_id", ""),
+            "target_disease": case.get("target_disease", ""),
+            "canonical_disease": case.get("canonical_disease", ""),
+            "clinical_label": case.get("clinical_label", "POSITIVE"),
+            "split": case.get("split", "positive"),
+            "primary_diagnosis": parsed["primary_diagnosis"],
+            "is_out_of_scope": parsed["is_out_of_scope"],
+            "differential_diagnoses": parsed["differential_diagnoses"],
+            "reasoning": parsed["reasoning"],
+            "raw_generation": raw_generation,
+            "retrieved_cases": retrieval["retrieved_cases"],
+            "retrieved_diseases": retrieval["retrieved_diseases"],
+            "matched_query_entities": retrieval["matched_query_entities"],
+            "linearized_context": retrieval["linearized_context"],
         }

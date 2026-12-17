@@ -2,3 +2,5 @@
 medical_datasets
 docs
 multicare
+*.slurm
+logs/
