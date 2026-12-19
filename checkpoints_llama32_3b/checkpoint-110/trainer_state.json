@@ -1,0 +1,144 @@
+{
+  "best_global_step": null,
+  "best_metric": null,
+  "best_model_checkpoint": null,
+  "epoch": 1.0,
+  "eval_steps": 500,
+  "global_step": 110,
+  "is_hyper_param_search": false,
+  "is_local_process_zero": true,
+  "is_world_process_zero": true,
+  "log_history": [
+    {
+      "entropy": 1.6448917761445045,
+      "epoch": 0.09111617312072894,
+      "grad_norm": 0.7890625,
+      "learning_rate": 0.00018,
+      "loss": 1.803908920288086,
+      "mean_token_accuracy": 0.6290690384805202,
+      "num_tokens": 145046.0,
+      "step": 10
+    },
+    {
+      "entropy": 1.4656305760145187,
+      "epoch": 0.18223234624145787,
+      "grad_norm": 0.5703125,
+      "learning_rate": 0.00019909497617679348,
+      "loss": 1.5051101684570312,
+      "mean_token_accuracy": 0.669870912283659,
+      "num_tokens": 292787.0,
+      "step": 20
+    },
+    {
+      "entropy": 1.4360647022724151,
+      "epoch": 0.2733485193621868,
+      "grad_norm": 0.671875,
+      "learning_rate": 0.0001959875241542889,
+      "loss": 1.405367946624756,
+      "mean_token_accuracy": 0.6839161172509194,
+      "num_tokens": 440431.0,
+      "step": 30
+    },
+    {
+      "entropy": 1.3782678470015526,
+      "epoch": 0.36446469248291574,
+      "grad_norm": 0.58203125,
+      "learning_rate": 0.0001907358694567865,
+      "loss": 1.3451428413391113,
+      "mean_token_accuracy": 0.6940569661557674,
+      "num_tokens": 592067.0,
+      "step": 40
+    },
+    {
+      "entropy": 1.3546393409371376,
+      "epoch": 0.45558086560364464,
+      "grad_norm": 0.67578125,
+      "learning_rate": 0.00018345732537213027,
+      "loss": 1.347491455078125,
+      "mean_token_accuracy": 0.6932955503463745,
+      "num_tokens": 740284.0,
+      "step": 50
+    },
+    {
+      "entropy": 1.341040938347578,
+      "epoch": 0.5466970387243736,
+      "grad_norm": 0.59765625,
+      "learning_rate": 0.00017431448254773944,
+      "loss": 1.3285816192626954,
+      "mean_token_accuracy": 0.6980085976421833,
+      "num_tokens": 884574.0,
+      "step": 60
+    },
+    {
+      "entropy": 1.2950553104281426,
+      "epoch": 0.6378132118451025,
+      "grad_norm": 0.640625,
+      "learning_rate": 0.0001635115769842179,
+      "loss": 1.2770418167114257,
+      "mean_token_accuracy": 0.7055434726178647,
+      "num_tokens": 1032682.0,
+      "step": 70
+    },
+    {
+      "entropy": 1.3175418332219124,
+      "epoch": 0.7289293849658315,
+      "grad_norm": 0.6953125,
+      "learning_rate": 0.00015128992774059063,
+      "loss": 1.3051660537719727,
+      "mean_token_accuracy": 0.6974405691027641,
+      "num_tokens": 1182773.0,
+      "step": 80
+    },
+    {
+      "entropy": 1.287845316529274,
+      "epoch": 0.8200455580865603,
+      "grad_norm": 0.58984375,
+      "learning_rate": 0.00013792254626529286,
+      "loss": 1.2692428588867188,
+      "mean_token_accuracy": 0.7055292464792728,
+      "num_tokens": 1330170.0,
+      "step": 90
+    },
+    {
+      "entropy": 1.2187131188809872,
+      "epoch": 0.9111617312072893,
+      "grad_norm": 0.69921875,
+      "learning_rate": 0.00012370803777154977,
+      "loss": 1.2103595733642578,
+      "mean_token_accuracy": 0.7149475105106831,
+      "num_tokens": 1483496.0,
+      "step": 100
+    },
+    {
+      "entropy": 1.2686211443864381,
+      "epoch": 1.0,
+      "grad_norm": 0.75390625,
+      "learning_rate": 0.00010896393089034336,
+      "loss": 1.2299355506896972,
+      "mean_token_accuracy": 0.7115449966528476,
+      "num_tokens": 1629417.0,
+      "step": 110
+    }
+  ],
+  "logging_steps": 10,
+  "max_steps": 220,
+  "num_input_tokens_seen": 0,
+  "num_train_epochs": 2,
+  "save_steps": 500,
+  "stateful_callbacks": {
+    "TrainerControl": {
+      "args": {
+        "should_epoch_stop": false,
+        "should_evaluate": false,
+        "should_log": false,
+        "should_save": true,
+        "should_training_stop": false
+      },
+      "attributes": {}
+    }
+  },
+  "total_flos": 3.112367381655552e+16,
+  "train_batch_size": 2,
+  "trial_name": null,
+  "trial_params": null
+}
