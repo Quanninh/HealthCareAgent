@@ -91,7 +91,7 @@ class TestQLoRAPipeline(unittest.TestCase):
         self.assertGreaterEqual(len(claims), 5)
 
     def test_prompt_formatting(self):
-        """Verifies candidate verification prompt (default include_candidate_hint=True) and open-ended mode (include_candidate_hint=False)."""
+        """Verifies candidate verification prompt (include_candidate_hint=True) and default open-ended mode (include_candidate_hint=False)."""
         findings = "A 42-year-old farmer presented with a 3-week history of fever and night sweats."
 
         prompt_hinted = format_positive_diseases_prompt(

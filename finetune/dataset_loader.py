@@ -152,7 +152,7 @@ def format_positive_diseases_prompt(
     clinical_findings: str,
     question_text: Optional[str] = None,
     target_disease: Optional[str] = None,
-    include_candidate_hint: bool = True,
+    include_candidate_hint: bool = False,
 ) -> str:
     """
     Constructs the clinical evaluation user prompt for the concatenated presentation
@@ -164,8 +164,8 @@ def format_positive_diseases_prompt(
                        question when `include_candidate_hint=True` and `target_disease` is set,
                        otherwise uses open-ended diagnosis question.
         target_disease: Target infectious disease being evaluated.
-        include_candidate_hint: Defaults to True (candidate verification for POSITIVE/NEGATIVE
-                                pairs). Set False for un-hinted open-ended diagnosis.
+        include_candidate_hint: Defaults to False (open-ended diagnosis without leaking candidate
+                                target disease). Set True for candidate verification.
     """
     use_hint = bool(include_candidate_hint and target_disease)
     if question_text is None:
@@ -316,7 +316,7 @@ def load_dataset_from_path(
     format_type: str = "chatml",
     system_prompt: Optional[str] = None,
     question_text: Optional[str] = None,
-    include_candidate_hint: bool = True,
+    include_candidate_hint: bool = False,
     split: Optional[str] = None,
     label_filter: Optional[str] = None,
     max_samples: Optional[int] = None,
@@ -331,7 +331,7 @@ def load_dataset_from_path(
         format_type: 'chatml' for conversational models or 'alpaca' for instruction models.
         system_prompt: Custom system prompt (defaults to DEFAULT_SYSTEM_PROMPT).
         question_text: Optional custom question text.
-        include_candidate_hint: Whether to include `Candidate Target Disease` in prompt (default True).
+        include_candidate_hint: Whether to include `Candidate Target Disease` in prompt (default False).
         split: Optional split selector ('train' -> train_sft.jsonl, 'test' -> test_benchmark.jsonl)
                used when `data_path` is not explicitly provided.
         label_filter: Optional filter on `clinical_label` ('all', 'POSITIVE', 'NEGATIVE').
@@ -476,7 +476,8 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Test clinical dataset loader")
     parser.add_argument("--data_path", default=DEFAULT_TRAIN_FILE, help="Path to JSONL dataset or SOAP directory")
     parser.add_argument("--format", default="chatml", choices=["chatml", "alpaca"])
-    parser.add_argument("--no_candidate_hint", action="store_true", help="Omit candidate target disease hint")
+    parser.add_argument("--include_candidate_hint", action="store_true", help="Include candidate target disease hint (default: False)")
+    parser.add_argument("--no_candidate_hint", action="store_true", help="Omit candidate target disease hint (default behavior)")
     parser.add_argument("--label_filter", default="all", choices=["all", "POSITIVE", "NEGATIVE"])
     parser.add_argument("--limit", type=int, default=2)
     args = parser.parse_args()
@@ -484,7 +485,7 @@ if __name__ == "__main__":
     ds = load_clinical_soap_dataset(
         data_path=args.data_path,
         format_type=args.format,
-        include_candidate_hint=not args.no_candidate_hint,
+        include_candidate_hint=args.include_candidate_hint and not args.no_candidate_hint,
         label_filter=args.label_filter,
         max_samples=args.limit,
     )

@@ -34,11 +34,11 @@ def build_chat_prompt(
     candidate_disease: Optional[str] = None,
     question_text: Optional[str] = None,
     system_prompt: str = DEFAULT_SYSTEM_PROMPT,
-    include_candidate_hint: bool = True,
+    include_candidate_hint: bool = False,
 ) -> str:
     """
     Builds the model prompt formatted according to the model's native chat template.
-    Defaults to include_candidate_hint=True for binary POSITIVE/NEGATIVE candidate verification.
+    Defaults to include_candidate_hint=False (open-ended clinical diagnosis).
     """
     user_prompt = format_positive_diseases_prompt(
         clinical_findings=findings,
@@ -64,7 +64,7 @@ def run_inference(
     max_new_tokens: int = 512,
     temperature: float = 0.2,
     top_p: float = 0.9,
-    include_candidate_hint: bool = True,
+    include_candidate_hint: bool = False,
 ) -> str:
     """Runs generation for a clinical case presentation."""
     prompt_text = build_chat_prompt(
@@ -131,9 +131,14 @@ def main():
         help="Optional custom question text override",
     )
     parser.add_argument(
+        "--include_candidate_hint",
+        action="store_true",
+        help="Include Candidate Target Disease in user prompt (default: False)",
+    )
+    parser.add_argument(
         "--no_candidate_hint",
         action="store_true",
-        help="Omit Candidate Target Disease from user prompt (open-ended diagnosis mode)",
+        help="Omit Candidate Target Disease from user prompt (default behavior)",
     )
     parser.add_argument(
         "--disease",
@@ -185,7 +190,7 @@ def main():
 
     args = parser.parse_args()
     load_hf_token(login_hub=not args.dry_run)
-    include_candidate_hint = not args.no_candidate_hint
+    include_candidate_hint = args.include_candidate_hint and not args.no_candidate_hint
 
     candidate_disease = args.disease
     clinical_label = "POSITIVE"

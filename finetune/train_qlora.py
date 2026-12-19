@@ -127,9 +127,14 @@ def parse_arguments():
         help="Optional custom question text override (defaults to candidate verification or open diagnosis based on hint setting)",
     )
     parser.add_argument(
+        "--include_candidate_hint",
+        action="store_true",
+        help="Include Candidate Target Disease in user prompt (default: False)",
+    )
+    parser.add_argument(
         "--no_candidate_hint",
         action="store_true",
-        help="Omit Candidate Target Disease from user prompt (open-ended diagnosis ablation)",
+        help="Omit Candidate Target Disease from user prompt (default behavior)",
     )
     parser.add_argument(
         "--label_filter",
@@ -267,7 +272,7 @@ def main():
 
     model_name = args.student_model if args.student_model is not None else args.model_name_or_path
     dataset_path = args.gt_file if args.gt_file is not None else args.dataset_path
-    include_candidate_hint = not args.no_candidate_hint
+    include_candidate_hint = args.include_candidate_hint and not args.no_candidate_hint
 
     if args.teacher_model or args.alpha is not None or args.temperature is not None:
         print("\n[NOTE] Online distillation arguments (--teacher_model, --alpha, --temperature) are deprecated.")

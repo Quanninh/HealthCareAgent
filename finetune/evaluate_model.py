@@ -1583,7 +1583,7 @@ def format_prompt(
     claims: Optional[Union[List[Dict[str, Any]], str]] = None,
     question_text: Optional[str] = None,
     clinical_presentation: Optional[str] = None,
-    include_candidate_hint: bool = True,
+    include_candidate_hint: bool = False,
 ) -> str:
     if clinical_presentation:
         findings_text = clinical_presentation
@@ -1609,7 +1609,7 @@ def evaluate_model_on_cases(
     max_new_tokens: int = 512,
     temperature: float = 0.0,
     model_tag: str = "Model",
-    include_candidate_hint: bool = True,
+    include_candidate_hint: bool = False,
     bertscore_model: str = DEFAULT_BERTSCORE_MODEL,
     use_llm_judge: bool = False,
     judge_model: str = "gemini-2.0-flash",
@@ -1771,7 +1771,8 @@ def main():
     parser.add_argument("--gt_file", type=str, default=None, help="[Alias for --dataset_path]")
     parser.add_argument("--output_dir", type=str, default="./eval_results", help="Output directory for evaluation artifacts")
     parser.add_argument("--report_dir", type=str, default="./output", help="Output directory for auto-generated Markdown evaluation report")
-    parser.add_argument("--no_candidate_hint", action="store_true", help="Evaluate without candidate disease hint in prompt")
+    parser.add_argument("--include_candidate_hint", action="store_true", help="Include candidate disease hint in prompt (default: False)")
+    parser.add_argument("--no_candidate_hint", action="store_true", help="Evaluate without candidate disease hint in prompt (default behavior)")
     parser.add_argument(
         "--bertscore_model",
         type=str,
@@ -1804,7 +1805,7 @@ def main():
     if args.compare_base:
         args.eval_mode = "compare"
 
-    include_candidate_hint = not args.no_candidate_hint
+    include_candidate_hint = args.include_candidate_hint and not args.no_candidate_hint
     os.makedirs(args.output_dir, exist_ok=True)
     data_path = args.gt_file if args.gt_file is not None else args.dataset_path
 
