@@ -1,0 +1,25 @@
+<case_analysis>
+1. Target Diagnosis & Scope Check: disseminated mucormycosis – not in the 21 SELECTED diseases list (OUT_OF_SCOPE).
+2. Best breakpoint: End the case presentation after the negative urine cultures and the decision to stop amphotericin B due to worsening renal function. This supplies the clinical picture (post‑transplant, acute kidney injury, renal biopsy with non‑septate hyphae, pulmonary nodules/cystic mass, negative bacterial and common fungal work‑up) while omitting the definitive tissue culture results and autopsy findings that clinch the diagnosis.
+3. Key analytic distinctions: The authors ruled out acute rejection (biopsy), bacterial infection (sterile urine cultures), tacrolimus toxicity, Aspergillus infection (negative galactomannan), and CMV infection (negative PCR). The renal biopsy showed branching non‑septate hyphae characteristic of Mucorales, and the radiographic pattern (multiple nodules, cavitary lesion) supported an invasive fungal process, leading to the provisional diagnosis of disseminated mucormycosis.
+</case_analysis>
+
+<case_prompt>
+A 48‑year‑old African‑American man presented with progressive generalized weakness three months after receiving a living unrelated kidney transplant for end‑stage renal disease of unknown cause. He had been on hemodialysis for four years prior to transplantation. Induction immunosuppression comprised antithymocyte globulin and methylprednisolone; maintenance therapy included mycophenolate mofetil, tacrolimus, and corticosteroids, plus trimethoprim/sulfamethoxazole and valganciclovir for prophylaxis. The postoperative course was complicated by delayed graft function requiring dialysis, ureteral obstruction requiring revision of the ureterocystostomy and placement of a double‑J ureteral stent on day 7, and a kidney biopsy that showed no acute rejection. Serum creatinine nadired at 159 µmol/L at discharge; ferritin was 1815 ng/mL with an iron saturation of 63%. The stent was removed after 20 days. Subsequent imaging showed no chest abnormalities, and the patient developed new‑onset diabetes mellitus with normal bicarbonate.
+
+At admission his creatinine had risen to 406 µmol/L (acute kidney injury) without evidence of volume depletion or tacrolimus toxicity. Blood glucose was 24.3 mmol/L, requiring three days of control. Renal ultrasound revealed an enlarged transplanted kidney. A renal biopsy demonstrated acute fungal pyelonephritis with severe granulomatous inflammation; numerous branching non‑septate hyphae were seen throughout the tissue, and the morphology was suggestive of Mucorales. Chest CT showed bilateral ground‑glass infiltrates, multiple nodular opacities, and a 3.1 × 3 cm cystic mass in the left lower lobe. Head CT was unremarkable. The patient was started on liposomal amphotericin B (5 mg/kg daily) for presumed disseminated mucormycosis, mycophenolate and tacrolimus were stopped, and prednisone was reduced. Persistent neutropenia prompted discontinuation of trimethoprim/sulfamethoxazole and valganciclovir and initiation of filgrastim. A nephrostomy tube was placed for ongoing hydronephrosis. Urine cultures from the nephrostomy and urinary catheter showed no microbial growth. Due to rapidly worsening renal function, amphotericin B was discontinued.
+</case_prompt>
+
+<diagnostic_reasoning>
+1. Acute rejection was excluded because kidney biopsy revealed no evidence of rejection. | "A kidney biopsy showed no evidence of acute rejection."
+2. Bacterial pyelonephritis was ruled out as urine cultures from both the nephrostomy and catheter were sterile. | "Urine cultures obtained from both the nephrostomy and the urinary catheter did not demonstrate any microbial growth."
+3. Tacrolimus toxicity was considered unlikely; there was no laboratory or clinical indication of drug toxicity. | "There was no evidence of volume depletion or tacrolimus toxicity."
+4. Aspergillus infection was deemed improbable because serum and BAL galactomannan assays were negative and BAL cultures yielded no growth. | "Cultures of the bronchoalveolar lavage (BAL) fluid were negative. Serum and BAL Aspergillus galactomannan antigen assays were negative."
+5. Cytomegalovirus infection was excluded by a negative PCR assay for CMV DNA in serum. | "Polymerase chain reaction (PCR) assay of the serum was negative for cytomegalovirus DNA."
+6. Candida or other yeast infections were less likely given the histopathology demonstrating branching non‑septate hyphae typical of Mucorales rather than yeast forms. | "Numerous branching nonseptate fungal hyphae were seen throughout the renal tissue... The fungal morphology was suggestive of Mucorales."
+7. The combination of immunosuppressed status, renal biopsy showing Mucorales‑compatible hyphae, and pulmonary nodules/cavitary lesion on CT supported a diagnosis of disseminated mucormycosis. | (implied by the collective findings leading to initiation of amphotericin B for suspected disseminated mucormycosis).
+</diagnostic_reasoning>
+
+<final_diagnosis>
+disseminated mucormycosis -> OUT_OF_SCOPE
+</final_diagnosis>

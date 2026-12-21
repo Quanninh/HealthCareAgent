@@ -1,0 +1,6 @@
+<flags>
+OTHER
+</flags>
+<editor_comments>
+The diagnostic reasoning section does not list all alternative diagnoses explicitly mentioned in the source article (e.g., aspergillosis, mucormycosis, candidiasis, tuberculosis) and therefore does not fully meet the requirement to include every alternative diagnosis cited.
+</editor_comments>

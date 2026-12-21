@@ -1,0 +1,24 @@
+<case_analysis>
+1. Target Diagnosis & Scope Check: complex mycetoma with locally invasive aspergillosis → includes aspergillosis (selected) and mycetoma (out‑of‑scope).
+2. Best breakpoint: End the prompt after the pre‑operative work‑up – include chief complaint, history of ABPA, prior treatments, current symptoms, vital signs, chest X‑ray, CT findings, negative sputum cultures, oxygen saturation, and decision to proceed to thoracotomy. Omit all operative and histopathologic findings that reveal tissue invasion.
+3. Key analytic distinctions: – Prior ABPA established by positive skin test and elevated IgE. – Recurrent hemoptysis and CT “air‑crescent” sign suggested aspergilloma/mycetoma, but progressive dense opacity bulging across fissure raised concern for invasive disease. – Negative sputum for mycobacteria and fungi argued against tuberculosis or other fungal infection. – Definitive diagnosis rested on surgical pathology showing septate, acutely branching hyphae invading bronchi, alveoli, and vessels, distinguishing invasive aspergillosis from simple aspergilloma.
+</case_analysis>
+
+<case_prompt>
+A 28‑year‑old man, non‑smoker, known case of allergic bronchopulmonary aspergillosis (ABPA) for 10 years, presented with a one‑month history of cough with scant expectoration and recurrent hemoptysis for the past 5 days. He had a history of positive skin prick test to Aspergillus fumigatus, flavus, and niger, total serum IgE 1200 KU/L, and specific IgE/IgG to A. fumigatus. He had been on long‑term oral steroids (prednisone up to 60 mg tapered, later deflazacort 12 mg) and intermittent itraconazole or voriconazole courses. Five years earlier he was hospitalized for mild hemoptysis, fever, and dyspnea; CT showed mucoid impaction (high‑attenuation mucus) and central bronchiectasis in the right upper lobe, for which he received itraconazole. Subsequent yearly admissions revealed a fibro‑calcific lesion with a cavity displaying soft‑tissue attenuation and an air‑crescent sign, interpreted as a mycetoma; surgery was advised but declined, and he received further antifungal therapy.  
+
+On this admission his resting peripheral capillary oxygen saturation was 89 % on room air. Chest radiograph showed hyperinflated lungs with a focal homogeneous opacity and infiltrates in the right upper zone. Contrast‑enhanced CT of the thorax demonstrated a homogeneous dense round opacity in the right upper lobe that replaced the prior fibro‑calcific bronchiectatic lesion, with a cavity and aspergilloma bulging across the major fissure and fibrotic strands extending peripherally. Sputum smears and cultures for mycobacteria and fungi were negative. Given recurrent hemoptysis, unilateral disease progression, and acceptable lung function, the team proceeded to thoracotomy with a plan for pneumonectomy.
+</case_prompt>
+
+<diagnostic_reasoning>
+1. Recurrent hemoptysis in a patient with long‑standing ABPA raises the possibility of an aspergilloma (mycetoma) superimposed on pre‑existing bronchiectasis. | "CT done revealed fibrocalcific lesion… with a cavity showing soft tissue attenuation and air crescent sign suggestive of mycetoma."
+2. Prior episodes of hemoptysis, fever, and bronchiectasis could also be due to active pulmonary tuberculosis; however, sputum smears and cultures for mycobacteria were negative. | "Sputum smears and culture examinations for mycobacteria, and fungi were negative."
+3. Non‑invasive fungal colonisation (simple aspergilloma) was considered, but the new dense round opacity bulging across the major fissure and progressive radiologic worsening suggested tissue invasion rather than a static fungus ball. | "CT Thorax revealed homogenous dense round opacity… bulging across the major fissure with fibrotic strands extending to periphery."
+4. Other invasive fungal infections (e.g., mucormycosis, histoplasmosis) were unlikely given the patient’s longstanding Aspergillus sensitisation and negative fungal cultures. | "Sputum smears and culture examinations for … fungi were negative."
+5. Malignancy (lung carcinoma) can mimic a cavitary lesion with hemoptysis, but the patient’s history of ABPA, characteristic CT features of an aspergilloma, and lack of systemic features made this less likely. | "CT Thorax revealed… dense round opacity… with cavitary lesion…" (implied by discussion of aspergilloma pattern rather than mass lesion).
+6. Definitive confirmation of invasive disease required histopathologic evidence of hyphal invasion of lung tissue, which differentiated locally invasive aspergillosis from a non‑invasive aspergilloma. | "Microscopic examination shows fungal colonies comprising of acutely branching septate fungal hyphae with invasion of surrounding bronchi, alveolar tissues and blood vessels."
+</diagnostic_reasoning>
+
+<final_diagnosis>
+aspergillosis, mycetoma
+</final_diagnosis>

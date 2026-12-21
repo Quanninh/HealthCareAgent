@@ -1,0 +1,30 @@
+<case_analysis>
+1. Target Diagnosis & Scope Check: The target diagnosis is drug-induced liver injury, which is not among the 21 SELECTED diseases; under Rule 7.4, it is OUT_OF_SCOPE.
+2. Audit Resolution: Removed the unsupported claim that chronic liver disease related to prior tuberculosis was considered and deemed unlikely. The temporal-relationship reasoning now includes a direct quote from the case report.
+3. Revised breakpoint: The case prompt includes the voriconazole exposure, liver enzyme elevations, improvement after discontinuation, subsequent posaconazole treatment, and enzyme elevations after voriconazole was reintroduced. It stops before the report’s explicit RUCAM-based assessment and diagnosis of drug-induced liver injury.
+4. Key analytic distinctions from the case report: Viral hepatitis and autoimmune liver disease tests revealed no abnormalities, and serum ceruloplasmin was within the normal range. The report describes improvement after voriconazole discontinuation and liver enzyme elevations after re-exposure. The RUCAM assessment and characterization of the injury are withheld from the prompt as post-breakpoint interpretation.
+</case_analysis>
+
+<case_prompt>
+A 44-year-old man patient was admitted to another hospital for hemoptysis and diagnosed with pulmonary aspergillosis based on the pathological result. The patient had a history of old tuberculosis and chronic gastritis, not currently treated with any medication. Subsequently, the patient was admitted to Tongji Hospital for fungal infection and started antifungal treatment with a standard dose (200 mg twice daily) of intravenous voriconazole for one week without liver enzyme abnormalities. After discharge, he was prescribed oral voriconazole at the same dose.
+
+After six weeks, severe hepatotoxicity with significant liver enzyme elevations was found at the first liver function test, including alanine transaminase (ALT) [899U/L (<=41 U/L)], aspartate transaminase (AST) [821 U/L (<=40 U/L)], alkaline phosphatase (ALP) [256 U/L (40~130U/L)], and gamma-glutamyl transpeptidase (gamma-GGT) [451 U/L (10~71U/L)]. It was worth noting that the patient has not received any other medications recently, including herbal products or dietary supplements, besides voriconazole. Therefore, he was advised to discontinue voriconazole due to consideration of voriconazole-induced hepatotoxicity and elevations of ALT and AST more than five times the upper limit of normal (ULN). After five days, liver enzymes slightly declined, including ALT (826 U/L), AST (598 U/L), ALP (227 U/L), and gamma-GGT (427 U/L). As a result, the patient was re-admitted to our hospital with hepatic insufficiency.
+
+After admission, laboratory tests revealed increased levels of ALT (879 U/L), AST (529 U/L), ALP (219 U/L), gamma-GGT (410U/L), direct bilirubin [16.7 mumol/L (<=8.0 mumol/L)], lactate dehydrogenase [409 U/L (135~225 U/L)], 5'-nucleotidase [11.2 U/L (<=10 U/L)], alpha-L-fucosidase [52 IU/L (5~40 IU/L)], and blood ammonia [91 mumol/L (16~60 mumol/L)]. The patient was then given hepatoprotective medications for injection (Polyene Phosphatidylcholine, Glutathione, Compound Ammonium Glycyrrhetate S) and Micafungin Sodium for injection (150 mg once daily). Some examinations, including ultrasound and tests for viral hepatitis and autoimmune liver diseases, revealed no abnormalities except for small cysts. Serum ceruloplasmin was within the normal range [0.49 g/L (0.22~0.58 g/L)]. After eight days of discontinuation and three days of treatment, the patient was discharged with a significant decline of liver enzymes, including ALT (350 U/L), AST (100 U/L), ALP (145 U/L) and gamma-GGT (309 U/L). The blood ammonia also returned to normal (58 mumol/L).
+
+After discharge, the patient was advised to continue hepatoprotective therapy and to follow up regularly. One week later, liver enzymes declined further, including ALT (123 U/L), AST (69 U/L), APL (116 U/L), and gamma-GGT (225 U/L). Then the patient was prescribed posaconazole suspension at 100 mg once daily due to concerns about the same adverse event. Fortunately, liver enzymes remained progressively lower after two weeks. But posaconazole trough concentrations were below the therapeutic range (>=1.0 mug/mL) according to weekly therapeutic drug monitoring. Hence, he was prescribed posaconazole suspension at 100 mg twice daily starting the third week. The trough concentration reached 1.17 mug/mL, within the therapeutic range. All liver enzymes returned to normal after three weeks and to the baselines after five weeks. During antifungal therapy, the patient's symptoms gradually resolved, and chest computed tomography showed gradual resorption of the lesion in the upper lobe of the right lung.
+
+However, the patient strongly requested antifungal therapy with the remaining previous voriconazole for his family economy. Considering its safety, the patient was advised to take oral voriconazole at 50 mg twice daily. One week later, liver enzyme elevations, including ALT (111 U/L) and AST (60 U/L), were found again.
+</case_prompt>
+
+<diagnostic_reasoning>
+1. Tests for viral hepatitis revealed no abnormalities | "tests for viral hepatitis ... revealed no abnormalities."
+2. Tests for autoimmune liver diseases revealed no abnormalities | "tests for ... autoimmune liver diseases, revealed no abnormalities."
+3. Serum ceruloplasmin was within the normal range | "Serum ceruloplasmin was within the normal range [0.49 g/L (0.22~0.58 g/L)]."
+4. The report records no recent medication, herbal product, or dietary supplement exposure other than voriconazole | "the patient has not received any other medications recently, including herbal products or dietary supplements, besides voriconazole."
+5. Liver enzymes declined after voriconazole was discontinued, then rose again after voriconazole was reintroduced | "After five days, liver enzymes slightly declined" and "One week later, liver enzyme elevations, including ALT (111 U/L) and AST (60 U/L), were found again."
+</diagnostic_reasoning>
+
+<final_diagnosis>
+drug-induced liver injury -> OUT_OF_SCOPE
+</final_diagnosis>

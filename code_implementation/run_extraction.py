@@ -17,7 +17,7 @@ from config import (
     BASE_DIR,
     CONFIRM_FIRST,
     DRY_RUN,
-    EXTRACTION_PROMPT,
+    EXTRACTION_PROMPT_LABELS,
     INPUT_FILE,
     MANIFEST_FILE,
     MAX_DELAY_SEC,
@@ -29,6 +29,7 @@ from config import (
     SELECTED_DISEASES,
     TIMEOUT_SEC,
     format_payload,
+    get_extraction_prompt,
     sanitize_case_id,
 )
 from api_helpers import (
@@ -73,13 +74,13 @@ def append_manifest_record(manifest_path: Path, record: dict) -> None:
         f.flush()
 
 
-def validate_reply(reply_text: str) -> tuple[bool, str]:
+def validate_reply(reply_text: str, prompt_version: int = 2) -> tuple[bool, str]:
     """Constraint 6. Validate output:
     Check that the response contains <case_prompt>, <diagnostic_reasoning>, and <final_diagnosis>.
-    In the <final_diagnosis> block, ensure it strictly adheres to the disease classification rules
+    For ver 1 and ver 2, ensure <final_diagnosis> strictly adheres to the disease classification rules
     (checking for either one of the 21 SELECTED diseases or the OUT_OF_SCOPE format).
     """
-    return validate_case_content(reply_text)
+    return validate_case_content(reply_text, prompt_version=prompt_version)
 
 
 def main():
@@ -92,6 +93,34 @@ def main():
     parser.add_argument("--api-key", type=str, default=None, help="API key (overrides API_KEY or OPENAI_API_KEY env vars)")
     parser.add_argument("--api-base", type=str, default=API_BASE, help=f"API base URL (default: {API_BASE})")
     parser.add_argument("--max-retries", type=int, default=MAX_RETRIES, help=f"Max retries on transient errors (default: {MAX_RETRIES})")
+    parser.add_argument(
+        "--ver",
+        type=int,
+        choices=[0, 1, 2],
+        default=2,
+        help="Extraction prompt version: 0 = ORIGINAL_EXTRACTION_PROMPT, 1 = EXTRACTION_PROMPT_OLD, 2 = current EXTRACTION_PROMPT (default: 2)",
+    )
+    parser.add_argument(
+        "--ver0",
+        action="store_const",
+        const=0,
+        dest="ver",
+        help="Shorthand for --ver 0 (use ORIGINAL_EXTRACTION_PROMPT)",
+    )
+    parser.add_argument(
+        "--ver1",
+        action="store_const",
+        const=1,
+        dest="ver",
+        help="Shorthand for --ver 1 (use EXTRACTION_PROMPT_OLD)",
+    )
+    parser.add_argument(
+        "--ver2",
+        action="store_const",
+        const=2,
+        dest="ver",
+        help="Shorthand for --ver 2 (use current EXTRACTION_PROMPT)",
+    )
     args = parser.parse_args()
 
     input_path = Path(args.input)
@@ -146,6 +175,8 @@ def main():
 
     endpoint_url = resolve_endpoint_url(api_base)
     masked_key = (api_key[:4] + "..." + api_key[-4:]) if len(api_key) >= 8 else ("SET" if api_key else "NOT SET")
+    system_prompt = get_extraction_prompt(prompt_version=args.ver)
+    prompt_label = EXTRACTION_PROMPT_LABELS[args.ver]
 
     print("=" * 65)
     print(" Autonomous Clinical Extraction Pipeline (Universal LLM API)")
@@ -155,6 +186,7 @@ def main():
     print(f" Output Directory:  {OUTPUT_DIR}")
     print(f" Reasoning Logs:    {REASONING_LOG_DIR}")
     print(f" Manifest File:     {MANIFEST_FILE}")
+    print(f" Prompt Version:    ver {args.ver} ({prompt_label})")
     print(f" API Base URL:      {api_base}")
     print(f" API Endpoint:      {endpoint_url}")
     print(f" Target Model:      {model}")
@@ -215,12 +247,13 @@ def main():
         if args.dry_run:
             print(
                 f"[{i}/{len(cases)}] [DRY-RUN] Would process {case_id} "
-                f"(system={len(EXTRACTION_PROMPT)} chars, user={len(payload)} chars, 0 API credits)"
+                f"(ver={args.ver}, system={len(system_prompt)} chars, user={len(payload)} chars, 0 API credits)"
             )
             manifest_record = {
                 "case_id": case_id,
                 "sample_id": sample_id,
                 "status": "dry_run",
+                "prompt_version": args.ver,
                 "timestamp": datetime.datetime.now().isoformat(),
                 "error": None,
             }
@@ -235,7 +268,7 @@ def main():
         try:
             reply = query_llm_api(
                 prompt=payload,
-                system_prompt=EXTRACTION_PROMPT,
+                system_prompt=system_prompt,
                 api_key=api_key,
                 api_base=api_base,
                 model=model,
@@ -251,6 +284,7 @@ def main():
                 "case_id": case_id,
                 "sample_id": sample_id,
                 "status": "failed",
+                "prompt_version": args.ver,
                 "timestamp": datetime.datetime.now().isoformat(),
                 "error": err_msg,
             })
@@ -258,11 +292,11 @@ def main():
 
         # Step 4: Validate XML structure and adhere to classification rules
         # First, run local repair for minor LLM formatting errors (inline tags, numbering)
-        cleaned_reply, fixes = clean_and_fix_case(reply)
+        cleaned_reply, fixes = clean_and_fix_case(reply, prompt_version=args.ver)
         if fixes:
             print(f" [FIXED {len(fixes)}: {'; '.join(fixes)}]", end="", flush=True)
 
-        is_valid, validation_err = validate_reply(cleaned_reply)
+        is_valid, validation_err = validate_reply(cleaned_reply, prompt_version=args.ver)
         if not is_valid:
             print(f" -> [INVALID FORMAT] ({validation_err})")
             # Save raw copy for inspection
@@ -273,6 +307,7 @@ def main():
                 "case_id": case_id,
                 "sample_id": sample_id,
                 "status": "failed",
+                "prompt_version": args.ver,
                 "timestamp": datetime.datetime.now().isoformat(),
                 "error": validation_err,
                 "fixes": fixes,
@@ -288,6 +323,7 @@ def main():
             "case_id": case_id,
             "sample_id": sample_id,
             "status": "done",
+            "prompt_version": args.ver,
             "timestamp": datetime.datetime.now().isoformat(),
             "error": None,
             "fixes": fixes,

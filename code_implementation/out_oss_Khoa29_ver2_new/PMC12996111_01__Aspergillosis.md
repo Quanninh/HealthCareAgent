@@ -1,0 +1,27 @@
+<case_analysis>
+1. Target Diagnosis & Scope Check: is Immunodeficiency, centromeric instability and facial anomalies syndrome type 2 (ICF2), which is not among the 21 SELECTED diseases; therefore it will be formatted as “ICF2 -> OUT_OF_SCOPE”.
+2. Best breakpoint: present the entire clinical course, laboratory and imaging findings up to the moment the clinicians first suspect a genetic disorder and report abnormal immune‑cell proportions, but stop before the whole‑exome sequencing (WES) result is revealed. This gives the learner enough data (refractory infections, persistent cytopenias, facial dysmorphism, abnormal B‑cell/T‑cell ratios) to consider an underlying primary immunodeficiency without yet disclosing the definitive genetic diagnosis.
+3. Key analytic distinctions: septic shock from bacterial pathogens was confirmed by mNGS and cultures; leukemia was excluded by bone‑marrow aspiration; stress cardiomyopathy explained cardiac findings; persistent, multifocal infections despite broad‑spectrum antibiotics, together with facial anomalies and extreme B‑cell deficiency, pointed toward a hereditary immunodeficiency; WES then identified a pathogenic ZBTB24 variant establishing ICF2.
+</case_analysis>
+
+<case_prompt>
+The patient, a 28‑year‑old female, was admitted with a five‑day history of fever (up to 39.4 °C), cough with sputum, rapid progression of dyspnea, and subsequent loss of consciousness. She required emergent tracheal intubation, mechanical ventilation, and vasopressor support (norepinephrine, metaraminol). Initial laboratory testing showed profound leukopenia, anemia, thrombocytopenia, markedly elevated CRP, IL‑6, and procalcitonin, and evidence of multi‑organ dysfunction (abnormal liver, kidney, and coagulation parameters). Bone‑marrow aspiration demonstrated infection and excluded leukemia. Metagenomic next‑generation sequencing (mNGS) of sputum and blood identified Haemophilus influenzae. Initial diagnosis was septic shock (SOFA score 18).
+
+Physical examination revealed right‑sided periorbital edema with purulent discharge, widespread herpetic lesions on the face, perioral region, lips, and lower extremities (some ulcerated), purpuric macules on the trunk and extremities, and cyanosis of the fingers and fingernails. Chest CT showed bilateral lower‑lobe patchy consolidations. Subsequent cultures and mNGS from bronchoalveolar lavage fluid (BALF) and blood uncovered Staphylococcus aureus, later MRSA, and on day 9 Aspergillus flavus in blood. On day 18 the patient redeveloped fever, respiratory failure, and shock; repeat CT demonstrated new consolidations and right pleural effusion. BALF mNGS then identified Haemophilus influenzae, Acinetobacter baumannii, Klebsiella pneumoniae, and Aspergillus flavus; blood cultures grew Klebsiella pneumoniae. Despite aggressive antimicrobial therapy (meropenem, vancomycin, linezolid switched to vancomycin, antifungal agents, gamma‑globulin) and supportive measures (CRRT, anticoagulation), the patient experienced recurrent fevers and continued inflammation (elevated WBC, CRP, PCT, cytokines).
+
+During the ICU stay, the patient exhibited facial dysmorphism (round face, broad flat nasal bridge, low‑set ears) and profound lymphocyte abnormalities on immune‑cell profiling: B‑lymphocytes 0.14 % and T‑lymphocytes 99.39 %. The treating physician noted these findings and “suspected she may have a genetic disorder.”
+</case_prompt>
+
+<diagnostic_reasoning>
+1. Septic shock due to bacterial infection was considered because the patient presented with fever, hypotension, multi‑organ failure, and mNGS identified Haemophilus influenzae in sputum and blood. | “initial diagnosis was septic shock.”
+2. Specific bacterial pathogens (Staphylococcus aureus/MRSA, Klebsiella pneumoniae, Acinetobacter baumannii) were identified by cultures and mNGS, explaining ongoing infection despite broad‑spectrum antibiotics. | “On the fourth day of ICU admission, Methicillin‑resistant Staphylococcus aureus (MRSA) was identified.” and “Blood cultures confirmed the presence of Klebsiella pneumoniae.”
+3. Fungal infection (Aspergillus flavus) was detected in blood and BALF, accounting for persistent fever and pulmonary infiltrates. | “mNGS identified Aspergillus flavus in the blood.”
+4. Stress cardiomyopathy was noted on ECG and bedside ultrasound, accounting for cardiac biomarker elevation but not the refractory infections. | “all of which are indicative of stress cardiomyopathy.”
+5. Hematologic malignancy (leukemia) was ruled out because bone‑marrow aspiration showed infection without leukemic blasts. | “Bone marrow aspiration revealed an infection and ruled out leukemia.”
+6. Primary immunodeficiency was considered when infections persisted despite appropriate antimicrobial therapy, facial dysmorphism was noted, and immune‑cell profiling showed near‑absent B cells with predominant T cells. | “immune cell detection results revealed abnormalities ... B lymphocytes accounting for 0.14% and T lymphocytes accounting for 99.39%” and “the doctor suspects she may have a genetic disorder.”
+7. Whole‑exome sequencing later identified a homozygous pathogenic ZBTB24 variant, confirming the diagnosis of ICF2. | “WES identified a homozygous pathogenic variant in the zinc‑finger‑ and BTB‑domain‑containing 24 (ZBTB24)... Pathogenic variant in the ZBTB24 cause the patient to develop ICF2.”
+</diagnostic_reasoning>
+
+<final_diagnosis>
+ICF2 -> OUT_OF_SCOPE
+</final_diagnosis>

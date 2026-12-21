@@ -1,0 +1,23 @@
+<case_analysis>
+1. Target Diagnosis & Scope Check: mucormycosis (OUT_OF_SCOPE disease).
+2. Best breakpoint: End the case presentation after the operative decision to add lipid‑complex amphotericin B for suspected invasive mucormycosis, but before any microbiology results (culture/speciation) are disclosed. This provides the learner with the traumatic hand injury, postoperative necrosis, the clinical suspicion of invasive mold infection, and the therapeutic response, without revealing the definitive pathogen.
+3. Key analytic distinctions: the authors confirmed invasive mucormycosis by tissue culture growing Mucor spp. (and also Aspergillus fumigatus), distinguished it from bacterial infection (coagulase‑negative Staphylococcus, Pseudomonas spp.) by fungal morphology and growth, ruled out tuberculosis despite a positive AFB probe (negative PPD, normal chest X‑ray, deemed environmental contaminant), and demonstrated that neutropenia was transient and unrelated to a persistent infection.
+</case_analysis>
+
+<case_prompt>
+A 28‑year‑old right‑hand‑dominant man was airlifted to a Level 1 trauma center after an agricultural accident in which his left hand was pulled into a corn auger. The injury involved fractures of the index through ring fingers, extensive lacerations, exposed flexor tendons, and a partial degloving injury of the left palm. He was otherwise stable and had no additional injuries. He was taken emergently to the operating room for irrigation and debridement, primary fusion of the destroyed proximal interphalangeal joints of the index, long, and ring fingers with Kirschner wires, and a split‑thickness skin graft to the left palm and long finger harvested from the left forearm. Intravenous vancomycin and ampicillin/sulbactam were started. He recovered uneventfully and was discharged home four days later without additional antibiotic therapy.
+
+At his first postoperative visit two weeks later he had no systemic signs of infection but demonstrated extensive necrosis involving part of the left long finger and the palmar skin graft. Surgical debridement with amputation of the long finger was scheduled; the procedure was performed with a filet‑flap closure of the second webspace. Tissue samples revealed bacterial and mold growth, prompting Infectious Diseases consultation. Because of concern for an invasive mucormycosis, he was taken the next morning for additional irrigation and debridement, and lipid‑complex amphotericin B was added to his antibacterial regimen. He was later discharged home on hospital day 5 with a Hickman catheter and an outpatient plan of vancomycin, continuous‑infusion piperacillin‑tazobactam (Zosyn), and oral posaconazole suspension.
+</case_prompt>
+
+<diagnostic_reasoning>
+1. Bacterial soft‑tissue infection was considered due to the traumatic wound and initial necrosis; however, the lack of systemic signs and the presence of mold on tissue prompted additional evaluation. | "Tissue samples revealed both bacterial and mold growth..."
+2. Invasive mucormycosis was the leading suspicion because of rapid necrosis in a traumatic setting and the presence of mold; amphotericin B was initiated empirically. | "Due to the suspicion for an invasive mucor mycosis he was taken the next morning for additional irrigation and debridement, and lipid‑complex amphotericin B was added..."
+3. Aspergillus infection was a potential alternative mold pathogen; culture later identified Aspergillus fumigatus, but the clinical picture (necrotic tissue, angioinvasion) favored mucormycosis as the primary invasive pathogen. | "Cultures were speciated to ... mycotic species including Mucor and Aspergillus fumigates."
+4. Tuberculosis was evaluated after an intra‑operative AFB culture turned positive; it was excluded because the patient had a recent negative PPD, a repeat PPD read negative, and a normal chest radiograph, leading the team to attribute the result to environmental contamination. | "AFB cultures ... turned positive ... a new PPD was placed and later found to be negative ... chest radiograph also showed no sign of TB infection. Ultimately the positive AFB was attributed to an environmental mycobacterial contaminant."
+5. Drug‑induced neutropenia was considered when the patient became neutropenic three weeks after discharge; however, his counts recovered after holding antibiotics, and no ongoing infection was identified, indicating the neutropenia was transient and unrelated to the invasive mold. | "He was found to be neutropenic ... all of his antibiotics and antifungals were held. He was discharged ... after recovery of his white blood cell count without sign of infection."
+</diagnostic_reasoning>
+
+<final_diagnosis>
+mucormycosis -> OUT_OF_SCOPE
+</final_diagnosis>

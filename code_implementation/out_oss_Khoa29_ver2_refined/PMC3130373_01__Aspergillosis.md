@@ -1,0 +1,27 @@
+<case_analysis>
+1. Target Diagnosis & Scope Check: The target diagnosis is aspergillosis, which is in the SELECTED list.
+2. Audit Resolution: The INSUFFICIENT_INFO_FOR_DIAGNOSIS flag is valid in noting that the prior prompt did not establish a definitive diagnosis. The revised prompt restores the pre-biopsy findings and the decision to biopsy both lesions, but withholds the confirmatory specimen findings to avoid naming or giving away the diagnosis. I also removed reasoning based on post-breakpoint biopsy and nucleic acid test results, and unsupported differentials.
+3. Revised breakpoint: Include the clinical presentation, examination, thoracic and brain imaging, initial laboratory and infectious workup, the reason CSF was not sampled, and the decision that both lesions required biopsy. Stop immediately before the biopsy results; the septated hyphae and culture identification are excluded.
+4. Key analytic distinctions from the case report: The authors considered infection, while the patient’s prior squamous cell carcinoma and recent transplant prompted concern for recurrent or metastatic malignancy and post-transplant lymphoproliferative disease. Initial cultures and listed antigen and serology tests were negative, but did not provide a diagnosis. The target was ultimately established by tissue findings and culture, which are beyond the breakpoint.
+</case_analysis>
+
+<case_prompt>
+The patient was a 71-year-old female with a history of adult-onset diabetes mellitus, hypertension, rectal cancer, and end-stage renal disease who had a successful deceased donor renal transplant 18 months prior to presentation. Her immunosuppression included belatacept, administered as part of an institutional review board (IRB) approved study. She presented acutely with complaints of breathing difficulties and substernal chest pain that was initially pleuritic in nature but had become constant. She was also noted to have new onset of word-finding difficulty with inappropriate word substitution approximately 7 days prior to evaluation. She denied fever, chills, weight loss, or other constitutional symptoms.
+
+Her clinical examination was significant for aphasia and a substernal mass that was firm and tender to palpation. She had no other focal neurologic or physical findings. The routine chest roentgenograph demonstrated a mediastinal mass with a left lower lobe process. A subsequent computerized tomography (CT) scan confirmed a mediastinal mass that was adherent to the pericardium and extended anteriorly.
+
+Following admission for further workup, she rapidly developed right retro-orbital pain with ipsilateral decreased vision. On re-examination, she had a predominantly expressive aphasia, a mild right pronator drift, and slight right nasolabial fold flattening. Ophthalmologic evaluation revealed corneal erosion for which she received topical ophthalmologic polymyxin B. Head imaging with CT and magnetic resonance imaging (MRI) revealed a deep-seated left frontal lesion. The lesion was heterogeneously contrast enhancing after intravenous gadolinium administration, measured 25 x 18 x 10 mm, and showed associated perifocal edema resulting in a mild midline shift. She was started on dexamethasone for the edema and levetiracetam for seizure prophylaxis.
+
+Routine blood work included complete blood count and differential, electrolytes, and chemistries, all of which were within normal limits. Her baseline creatinine was 0.8 mg/dl. Infectious causes were considered. Blood cultures for bacteria and fungus were obtained but showed no growth. Serum toxoplasma IgG and IgM, cryptococcal antigen, galactomannan, and beta-d-glucan antigen tests were negative; urinary histoplasma antigen was also negative. Sampling of her CSF was not performed because of concerns of increased intracranial pressure. Given her history of a distant squamous cell carcinoma of the anus, the presence of an erosive mediastinal mass, and being a relatively recent solid organ transplant recipient, metastatic or recurrent malignancy as well as post-transplant lymphoproliferative disease were of concern, and it was felt that a biopsy was needed of both foci.
+</case_prompt>
+
+<diagnostic_reasoning>
+1. Recent renal transplant and immunosuppression provide a relevant host context for the infectious causes considered, but do not identify a specific infection. | "Her immunosuppression included belatacept, administered as part of an institutional review board (IRB) approved study."
+2. The combination of a left lower lobe process and a deep-seated brain lesion formed part of the clinical picture prompting consideration of infection; the initial tests did not identify an organism. | "The routine chest roentgenograph demonstrated a mediastinal mass with a left lower lobe process." "Blood cultures for bacteria and fungus were obtained (but showed no growth)"
+3. Metastatic or recurrent malignancy was considered in light of her cancer history and mediastinal mass. | "Given her history of a distant squamous cell carcinoma of the anus, the presence of an erosive mediastinal mass ... metastatic or recurrent malignancy ... were of concern."
+4. Post-transplant lymphoproliferative disease was also a stated concern in the setting of a relatively recent solid organ transplant. | "... and being a relatively recent solid organ transplant recipient, metastatic or recurrent malignancy as well as post-transplant lymphoproliferative disease were of concern"
+</diagnostic_reasoning>
+
+<final_diagnosis>
+aspergillosis
+</final_diagnosis>

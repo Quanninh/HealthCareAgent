@@ -1,0 +1,22 @@
+<case_analysis>
+1. Target Diagnosis & Scope Check: The target diagnosis is Toxic epidermal necrolysis (TEN), which is not on the 21 SELECTED diseases list; therefore it is OUT_OF_SCOPE.
+2. Audit Resolution: FINAL_DIAGNOSIS_IN_CASE_PROMPT was addressed by removing the phrase “consistent with TEN” from the case prompt while retaining the pre-breakpoint clue of 45% total body surface area involvement. DIAGNOSTIC_REASONING_HALLUCINATION was addressed by deleting all reasoning entries that cited post-breakpoint cultures, sepsis, laparotomy, abdominal lavage, or fungal speciation results not present in the prompt; the revised reasoning uses only facts included in the revised prompt. No audit comments were rejected as false positives.
+3. Revised breakpoint: The prompt ends on hospital day 5 after methylprednisolone was decreased to 30 mg daily. It includes the GPA/DAH presentation, ECMO/plasmapheresis/steroid/IVIG/rituximab exposure, rapidly progressing skin sloughing, skin biopsy interpreted as Steven-Johnson syndrome thought secondary to rituximab, transfer to a burn ICU, 45% total body surface area wound reassessment, xeroform and bacitracin dressings, and steroid weaning. It excludes the operations, line and BAL cultures, sepsis course, abdominal perforation and laparotomy, fungal cultures, and VAC/HOCl irrigation details.
+4. Key analytic distinctions from the case report: The authors linked the severe cutaneous reaction to rituximab by temporal association and biopsy wording, then used the 45% total body surface area extent to support TEN rather than limited Stevens-Johnson syndrome. GPA with diffuse alveolar hemorrhage explains the initial pulmonary disease but not the rapidly progressive epidermal sloughing.
+</case_analysis>
+
+<case_prompt>
+A 47-year-old man with granulomatosis polyangiitis (GPA) (formerly known as Wegener's granulomatosis) was admitted to a local medical center for new-onset hemoptysis secondary to diffuse alveolar hemorrhage (DAH) that eventually required a tracheostomy for respiratory failure. During that hospitalization, he was treated with extracorporeal membrane oxygenation (ECMO), plasmapheresis, intravenous methylprednisolone, intravenous immunoglobulin (IVIG), and rituximab (Genentech, San Francisco, Calif) weekly for 1 month. The patient developed rapidly progressing skin sloughing. Results of a skin biopsy were consistent with Steven-Johnson syndrome thought to be secondary to rituximab, which was immediately stopped.
+The patient was promptly transferred to an American Burn Association-verified burn center intensive care unit (ICU) where his methylprednisolone was continued for the treatment of GPA and initiated on a second 3-day course of 1g/kg/24 hours IVIG. On arrival his wounds were reassessed to be 45% total body surface area and were treated with xeroform and bacitracin dressings to his bilateral upper/lower extremities and torso. On hospital day (HOD) 5, methylprednisolone was decreased to 30 mg daily in an attempt to wean the steroids.
+</case_prompt>
+
+<diagnostic_reasoning>
+1. The temporal association with rituximab and the biopsy interpretation of a drug-related Stevens-Johnson reaction support a severe drug-induced cutaneous adverse reaction. | "Results of a skin biopsy were consistent with Steven-Johnson syndrome thought to be secondary to rituximab, which was immediately stopped."
+2. Rapidly progressive skin sloughing involving 45% total body surface area supports extensive epidermal loss consistent with TEN rather than limited Stevens-Johnson syndrome. | "The patient developed rapidly progressing skin sloughing... On arrival his wounds were reassessed to be 45% total body surface area"
+3. GPA with diffuse alveolar hemorrhage explains the initial pulmonary presentation but does not account for the rapidly progressive skin sloughing. | "A 47-year-old man with granulomatosis polyangiitis (GPA) ... was admitted to a local medical center for new-onset hemoptysis secondary to diffuse alveolar hemorrhage (DAH)... The patient developed rapidly progressing skin sloughing."
+4. Stevens-Johnson syndrome was the initial biopsy interpretation, but the marked extent of skin involvement (45% total body surface area) is more consistent with TEN. | "Results of a skin biopsy were consistent with Steven-Johnson syndrome ... On arrival his wounds were reassessed to be 45% total body surface area"
+</diagnostic_reasoning>
+
+<final_diagnosis>
+Toxic epidermal necrolysis -> OUT_OF_SCOPE
+</final_diagnosis>

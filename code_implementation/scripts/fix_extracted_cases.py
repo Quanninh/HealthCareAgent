@@ -202,13 +202,20 @@ def fix_final_diagnosis(diag_text: str) -> Tuple[str, List[str]]:
         return resolved, changes
 
     parts = [p.strip() for p in re.split(r"[,;\n]+", cleaned) if p.strip()]
-    if len(parts) > 1:
+    if len(parts) > 1 and "->" not in cleaned:
         resolved_parts = [_resolve_selected_token(p) for p in parts]
         if all(rp is not None for rp in resolved_parts):
             canonical_multi = ", ".join(resolved_parts)  # type: ignore[arg-type]
             if cleaned != canonical_multi:
                 changes.append(f"Normalized multiple SELECTED diseases '{cleaned}' -> '{canonical_multi}'")
             return canonical_multi, changes
+        # Rule 7.3 / plain+normalized: normalize any SELECTED disease token(s) while keeping other text as written
+        if any(rp is not None for rp in resolved_parts):
+            normalized_parts = [rp if rp is not None else orig for orig, rp in zip(parts, resolved_parts)]
+            canonical_mixed = ", ".join(normalized_parts)
+            if cleaned != canonical_mixed:
+                changes.append(f"Normalized SELECTED disease(s) in mixed diagnosis '{cleaned}' -> '{canonical_mixed}'")
+            return canonical_mixed, changes
 
     oos_match = re.match(r"^(.+?)\s*->\s*OUT_OF_SCOPE$", cleaned, re.IGNORECASE)
     if oos_match:
@@ -239,12 +246,29 @@ def _find_section_match(text: str, tag_name: str) -> Optional[re.Match]:
     return pattern.search(text, pos=start_pos)
 
 
-def clean_and_fix_case(text: str) -> Tuple[str, List[str]]:
+def _find_real_case_prompt_open(text: str) -> int:
+    """Locate the real opening <case_prompt> section tag, ignoring prose mentions inside <case_analysis>.
+
+    Prefers the last line-anchored `<case_prompt>` before `</case_prompt>` (or EOF),
+    falling back to the last `<case_prompt>` before `</case_prompt>` (or EOF).
+    """
+    close_idx = text.find("</case_prompt>")
+    search_end = close_idx if close_idx != -1 else len(text)
+    window = text[:search_end]
+
+    line_matches = list(re.finditer(r"^[ \t]*(<case_prompt>)", window, re.MULTILINE))
+    if line_matches:
+        return line_matches[-1].start(1)
+
+    return window.rfind("<case_prompt>")
+
+
+def clean_and_fix_case(text: str, prompt_version: int = 2) -> Tuple[str, List[str]]:
     """Perform end-to-end cleaning and repair on extracted case markdown text."""
     all_changes = []
 
     # 0. Strip leading preamble before <case_analysis> (or first XML tag if missing)
-    cp_idx = text.find("<case_prompt>")
+    cp_idx = _find_real_case_prompt_open(text)
     if cp_idx != -1:
         analysis_idx = text.rfind("<case_analysis>", 0, cp_idx)
         if analysis_idx > 0:
@@ -259,8 +283,17 @@ def clean_and_fix_case(text: str) -> Tuple[str, List[str]]:
                 text = text[first_tag_idx:]
 
     if "<case_analysis>" in text and "</case_analysis>" not in text and "<case_prompt>" in text:
-        text = text.replace("<case_prompt>", "</case_analysis>\n\n<case_prompt>", 1)
-        all_changes.append("Inserted missing closing </case_analysis> tag before <case_prompt>")
+        real_cp_idx = _find_real_case_prompt_open(text)
+        if real_cp_idx != -1:
+            text = text[:real_cp_idx] + "</case_analysis>\n\n" + text[real_cp_idx:]
+            all_changes.append("Inserted missing closing </case_analysis> tag before <case_prompt>")
+
+    # 0b. Repair truncated closing </final_diagnosis> tag at EOF (e.g. "</final_diagnosis" or "</final")
+    if "<final_diagnosis>" in text and "</final_diagnosis>" not in text:
+        trunc_match = re.search(r"(</[a-z_]+)\s*$", text, re.IGNORECASE)
+        if trunc_match and "</final_diagnosis>".startswith(trunc_match.group(1).lower()):
+            text = text[:trunc_match.start(1)] + "</final_diagnosis>"
+            all_changes.append(f"Repaired truncated closing tag '{trunc_match.group(1)}' -> '</final_diagnosis>'")
 
     # 1. Fix tag newlines
     text, nl_changes = fix_tag_newlines(text)
@@ -282,13 +315,14 @@ def clean_and_fix_case(text: str) -> Tuple[str, List[str]]:
             text = text[:reasoning_match.start(1)] + f"\n{fixed_reasoning}\n" + text[reasoning_match.end(1):]
             all_changes.extend(reasoning_changes)
 
-    # 4. Fix <final_diagnosis> block
-    diag_match = _find_section_match(text, "final_diagnosis")
-    if diag_match:
-        fixed_diag, diag_changes = fix_final_diagnosis(diag_match.group(1))
-        if diag_changes:
-            text = text[:diag_match.start(1)] + f"\n{fixed_diag}\n" + text[diag_match.end(1):]
-            all_changes.extend(diag_changes)
+    # 4. Fix <final_diagnosis> block (Rule 7 normalization applies to ver 1 and ver 2 only)
+    if prompt_version != 0:
+        diag_match = _find_section_match(text, "final_diagnosis")
+        if diag_match:
+            fixed_diag, diag_changes = fix_final_diagnosis(diag_match.group(1))
+            if diag_changes:
+                text = text[:diag_match.start(1)] + f"\n{fixed_diag}\n" + text[diag_match.end(1):]
+                all_changes.extend(diag_changes)
 
     # 5. Normalize spacing between XML blocks
     text = re.sub(r"(</case_analysis>)\s*(<case_prompt>)", r"\1\n\n\2", text)
@@ -298,8 +332,8 @@ def clean_and_fix_case(text: str) -> Tuple[str, List[str]]:
     return text.strip() + "\n", all_changes
 
 
-def validate_case_content(reply_text: str) -> Tuple[bool, str]:
-    """Constraint 6: Verify required XML tags and Rule 7 <final_diagnosis> formatting."""
+def validate_case_content(reply_text: str, prompt_version: int = 2) -> Tuple[bool, str]:
+    """Constraint 6: Verify required XML tags and (for ver 1/2) Rule 7 <final_diagnosis> formatting."""
     # check if the answer has all starting and closing tag
     missing = [tag for tag in REQUIRED_XML_TAGS if tag not in reply_text]
     if missing:
@@ -321,6 +355,10 @@ def validate_case_content(reply_text: str) -> Tuple[bool, str]:
     if not final_diag:
         return False, "<final_diagnosis> is empty"
 
+    # Version 0 (ORIGINAL_EXTRACTION_PROMPT) uses free-form single disease names without SELECTED/OUT_OF_SCOPE rules.
+    if prompt_version == 0:
+        return True, ""
+
     # Rule 7.3: [Exact disease name] -> OUT_OF_SCOPE
     oos_match = re.match(r"^(.+?)\s*->\s*OUT_OF_SCOPE$", final_diag, re.IGNORECASE)
     if oos_match:
@@ -333,11 +371,13 @@ def validate_case_content(reply_text: str) -> Tuple[bool, str]:
             return False, f"Disease '{oos_disease}' is in SELECTED_DISEASES, cannot be OUT_OF_SCOPE (Rule 7.2/7.3)"
         return True, ""
 
-    # Rule 7.1 & 7.2: One or more SELECTED diseases (reject trailing/empty separators)
-    raw_parts = re.split(r"[,;\n]+", final_diag)
+    # Rule 7.2 & 7.3: One or more SELECTED diseases, optionally paired with OUT_OF_SCOPE or plain-language
+    # disease names (in any order, separated by commas/semicolons/newlines or spaced dashes, with no empty parts and no '->').
+    raw_parts = re.split(r"[,;\n]+|\s+[–—-]\s+", final_diag)
     parts = [p.strip() for p in raw_parts]
-    if parts and all(p and p.lower() in SELECTED_SET for p in parts):
-        return True, ""
+    if parts and all(parts) and "->" not in final_diag:
+        if any(p.lower() in SELECTED_SET for p in parts):
+            return True, ""
 
     return False, (
         f"Invalid <final_diagnosis>: '{final_diag}'. "

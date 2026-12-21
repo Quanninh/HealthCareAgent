@@ -1,0 +1,8 @@
+<flags>
+CASE_PROMPT_HALLUCINATION
+DIAGNOSTIC_REASONING_HALLUCINATION
+</flags>
+<editor_comments>
+CASE_PROMPT_HALLUCINATION: The prompt mentions “no defect was found in his humeral and cellular immunity,” but the source article states “humoral and cellular immunity,” introducing an inaccurate term. 
+DIAGNOSTIC_REASONING_HALLUCINATION: In reasoning point 3 the quoted text contains the same misspelling “humeral” which does not appear verbatim in the article, violating the requirement for direct quotes. 
+</editor_comments>

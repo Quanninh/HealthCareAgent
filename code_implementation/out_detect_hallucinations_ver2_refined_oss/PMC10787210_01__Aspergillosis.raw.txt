@@ -1,0 +1,6 @@
+<flags>
+OTHER
+</flags>
+<editor_comments>
+The diagnostic reasoning section omits discussion of the negative MPO‑ANCA result as a factor that argues against ANCA‑associated vasculitis, which is mentioned in the article and should be included as an alternative diagnosis that was considered and excluded.
+</editor_comments>

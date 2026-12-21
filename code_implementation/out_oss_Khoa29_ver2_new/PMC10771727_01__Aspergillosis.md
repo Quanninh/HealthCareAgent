@@ -1,0 +1,26 @@
+<case_analysis>
+1. Target Diagnosis & Scope Check: The case centers on Pichia ohmeri fungemia (with associated complicated urinary tract infection) and concurrent pulmonary thromboembolism. Neither disease appears in the 21 SELECTED list, so the final diagnosis is OUT_OF_SCOPE.
+2. Best breakpoint: End the presentation after the description of persistent low‑grade fever despite empirical levofloxacin, the positive fungal growth in blood cultures, the imaging findings (pulmonary emboli, DVT), and the initial laboratory work‑up (elevated galactomannan, β‑D‑glucan, D‑dimer, etc.). Do not reveal the species identification (P. ohmeri) or antifungal susceptibility results.
+3. Key analytic distinctions: The authors distinguished the fungal etiology by (a) persistent fever despite antibacterial therapy, (b) positive blood culture for fungus, (c) elevated fungal biomarkers (galactomannan, β‑D‑glucan) with negative cryptococcal antigen, (d) exclusion of bacterial causes through repeat cultures, and (e) confirmation of the exact yeast species and its susceptibility before initiating targeted fluconazole therapy.
+</case_analysis>
+
+<case_prompt>
+A 66‑year‑old man was admitted on June 23, 2021 with a 7‑day history of fever up to 39 °C accompanied by chills, sweating, nausea, fatigue, and oliguria. He denied cough, dyspnea, or chest pain. Two weeks earlier he had presented to a local emergency department, where imaging revealed a left upper ureteral calculus with left hydronephrosis and infection; he received imipenem/cilastatin but continued to have recurrent fevers. On arrival, a blood culture grew a fungus, and a chest CT showed multiple patchy shadows in both lungs, bilateral pleural effusion, and segmental atelectasis adjacent to the lesions. Physical examination noted coarse breath sounds bilaterally and crackles over the left lung; the remainder of the exam was unremarkable. Arterial blood gas demonstrated PaO₂ 60 mm Hg without hypercapnia or acidosis. Laboratory studies revealed leukocytosis with neutrophilia, procalcitonin 0.370 ng/mL (↑), hs‑CRP 62.09 mg/L (↑), urinalysis positive for leukocytes and glucose (4+), HbA1c 12.5 %, D‑dimer 10.95 mg/L (↑), Aspergillus galactomannan antigen 1.10 µg/L (↑), and 1‑3‑β‑D‑glucan 279.5 pg/mL (↑). Total IgE and cryptococcal antigen were normal. Abdominal contrast‑enhanced CT confirmed multiple bilateral renal stones, a lower left ureteral calculus, and mild hydronephrosis of the left kidney. Because of the markedly elevated D‑dimer and hypoxemia, a pulmonary CT angiogram was performed, revealing scattered emboli in the right upper and lower pulmonary arteries, consistent with pulmonary thromboembolism. Lower‑extremity venous Doppler ultrasound demonstrated echogenic material in the left posterior tibial and a branch of the peroneal vein, indicative of deep‑vein thrombosis. The patient was started on levofloxacin, enoxaparin, antihypertensive, and insulin therapy. Despite this regimen, he experienced intermittent low‑grade fevers (37.5–37.8 °C) over the ensuing days.
+</case_prompt>
+
+<diagnostic_reasoning>
+1. Persistent fever despite broad‑spectrum antibiotics suggests a non‑bacterial cause. | "He continued to experience intermittent low‑grade fever... despite levofloxacin for empirical antibacterial therapy."  
+2. Positive fungal growth in blood cultures points toward fungemia. | "A blood culture yielded positive results for fungal growth."  
+3. Elevated galactomannan and β‑D‑glucan support invasive fungal infection but are not pathogen‑specific. | "Aspergillus galactomannan antigen was measured at 1.10 µg/L... and 1‑3‑β‑D‑glucan was 279.50 pg/mL."  
+4. Normal cryptococcal antigen and IgE make cryptococcosis and allergic fungal disease unlikely. | "Total IgE and cryptococcal antigen tests showed no abnormalities."  
+5. Pulmonary embolism explains hypoxemia and may cause low‑grade fever, yet does not account for fungemia. | "Pulmonary CT angiography... revealed scattered multiple emboli... suggestive of pulmonary thromboembolism."  
+6. Documented deep‑vein thrombosis provides a thrombotic source for the emboli but not an infectious source. | "Lower extremity venous ultrasound showed abnormal solid echoes... indicating deep venous thrombosis."  
+7. Urinary obstruction from ureteral calculus creates a nidus for infection; leukocytes in urine indicate a urinary tract infection component. | "Urinalysis revealed positive leukocytes and glucose (4+)."  
+8. Negative bacterial cultures after initial therapy argue against persistent bacterial urosepsis. | "Repeat blood culture yielded no bacterial growth one week later."  
+9. Species identification of the fungus (P. ohmeri) and its susceptibility profile confirmed the need for targeted azole therapy. | "Isolation of P. ohmeri growth in both urine and blood cultures... The strain was found to be sensitive to fluconazole, voriconazole, itraconazole, and amphotericin B."  
+10. The combination of fungemia with urinary tract obstruction and concurrent pulmonary thromboembolism best fits the final diagnosis. | "Considering the rare pathogen infection and the presence of PTE, a screening test revealed mild abnormalities in ANA..."  
+</diagnostic_reasoning>
+
+<final_diagnosis>
+[Pichia ohmeri fungemia, pulmonary thromboembolism] -> OUT_OF_SCOPE
+</final_diagnosis>

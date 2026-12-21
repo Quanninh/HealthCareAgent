@@ -1,0 +1,23 @@
+<case_analysis>
+1. Target Diagnosis & Scope Check: The case concerns plastic bronchitis, which is not included in the 21 SELECTED diseases list; therefore the final diagnosis will be formatted as OUT_OF_SCOPE.
+2. Best breakpoint: Present the clinical course up to the fiberoptic bronchoscopy that demonstrates complete left‑bronchial obstruction with removal of bronchial casts, but stop before the microscopic description that labels the casts as “type‑1”. This provides enough data (refractory pneumonia, hypoxemia, cast removal) for the learner to infer plastic bronchitis without explicitly revealing the disease name.
+3. Key analytic distinctions: The authors ruled out atopy, cystic fibrosis, primary immunodeficiencies, common viral pathogens (CMV, EBV, pneumotropic viruses), and fungal organisms (Aspergillus, Candida) through clinical history, laboratory testing, and negative cultures. Persistence of symptoms despite broad antimicrobial and supportive therapy, together with bronchoscopy showing obstructive casts, led them to the diagnosis of plastic bronchitis.
+</case_analysis>
+
+<case_prompt>
+An 18‑month‑old female with a history of congenital heart disease (double‑inlet and double‑outlet ventricle with common atrioventricular canal) had undergone a palliative bidirectional Glenn procedure at 6 months of age. She was previously hospitalized at 2 months for pneumonia. At 18 months she was readmitted for pneumonia that did not improve after three courses of outpatient antibiotics. Physical examination revealed dullness and diminished breath sounds over the left upper lung field; a chest X‑ray confirmed infiltration and atelectasis of the left upper lobe. Blood pressure was normal, but pulse oximetry showed an SpO₂ of approximately 50% (previously 70–80%). Laboratory testing identified hypogammaglobulinemia. The working differential excluded atopy, cystic fibrosis, immunodeficiency disorders, viral infections (including cytomegalovirus, Epstein–Barr virus, and pneumotropic viruses), and fungal infections (Aspergillus spp. and Candida spp.). Despite continued antibiotic therapy, gamma‑globulin replacement, oxygen supplementation, intensive chest physiotherapy, nebulized bronchodilators, and mucolytics, the patient’s condition did not improve. On hospital day 17, fiberoptic bronchoscopy showed complete obstruction of the left main bronchus. Suction was applied, and bronchial casts were extracted, followed by lavage of the affected region. Cultures of the lavage fluid were negative for bacteria and fungi. After the procedure, the inflammatory changes in the left lung resolved. Subsequent management included azithromycin, systemic and inhaled steroids, enalapril, and nebulized 3 % saline with a bronchodilator. One week later a repeat bronchoscopy showed only small fragments of casts that were easily removed. The patient was discharged on hospital day 33.
+</case_prompt>
+
+<diagnostic_reasoning>
+1. Persistent pneumonia despite multiple antibiotic courses suggested an atypical cause rather than simple bacterial infection | "remained unresolved after three courses of antibiotics in the home setting."
+2. Hypogammaglobulinemia raised concern for immune deficiency, yet specific immunodeficiency disorders were excluded by work‑up | "In the differential diagnosis, we excluded … immunodeficiency disorders."
+3. Atopic disease and cystic fibrosis were considered because they can cause chronic airway obstruction, but clinical assessment and testing ruled them out | "we excluded atopy, cystic fibrosis."
+4. Viral pathogens (CMV, EBV, pneumotropic viruses) can produce severe lower‑respiratory tract disease; targeted virologic studies were negative, leading to exclusion | "viral infections (with cytomegalovirus, Epstein‑Barr virus, and pneumotropic viruses)… were excluded."
+5. Fungal infections (Aspergillus, Candida) were considered given the patient’s immunocompromised state; broncho‑alveolar cultures were negative, supporting exclusion | "fungal infections (Aspergillus sp. and Candida sp.)… Cultures of the bronchial lavage fluid were negative for fungi and bacteria."
+6. The presence of obstructive material retrieved during bronchoscopy strongly indicated a cast‑forming airway process rather than pure infection or inflammation | "Application of suction allowed to remove bronchial casts, followed by bronchial lavage of that region."
+7. The rapid resolution of left‑lung inflammation after cast removal further supported that the casts, not infection, were the primary pathology | "After the bronchoscopy, the inflammation of the left lobes was resolved."
+</diagnostic_reasoning>
+
+<final_diagnosis>
+plastic bronchitis -> OUT_OF_SCOPE
+</final_diagnosis>

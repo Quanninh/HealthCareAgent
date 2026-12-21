@@ -1,0 +1,10 @@
+<flags>
+CASE_PROMPT_HALLUCINATION
+DIAGNOSTIC_REASONING_HALLUCINATION
+INSUFFICIENT_INFO_FOR_DIAGNOSIS
+</flags>
+<editor_comments>
+CASE_PROMPT_HALLUCINATION: The case prompt describes “a filamentous fungus” whereas the source article specifies “A. fumigatus”.  
+DIAGNOSTIC_REASONING_HALLUCINATION: The diagnostic reasoning cites A. fumigatus, which is not present in the case prompt.  
+INSUFFICIENT_INFO_FOR_DIAGNOSIS: Because the prompt only mentions a generic filamentous fungus, learners cannot uniquely deduce aspergillosis from the presented data.  
+</editor_comments>

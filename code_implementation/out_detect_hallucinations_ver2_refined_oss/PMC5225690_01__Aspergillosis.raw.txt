@@ -1,0 +1,8 @@
+<flags>
+CASE_PROMPT_HALLUCINATION
+DIAGNOSTIC_REASONING_HALLUCINATION
+</flags>
+<editor_comments>
+CASE_PROMPT_HALLUCINATION: The case prompt adds the sentence “In the same reported series, other sphenoid sinus lesions included …” which is not a direct fact from the original case report and introduces extraneous information. 
+DIAGNOSTIC_REASONING_HALLUCINATION: Diagnostic entries 5‑10 reference other case diagnoses and quote text that were not presented in the case prompt, violating the requirement that reasoning be based solely on the information given to the learner. 
+</editor_comments>

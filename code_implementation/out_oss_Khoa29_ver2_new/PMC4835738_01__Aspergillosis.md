@@ -1,0 +1,26 @@
+<case_analysis>
+1. Target Diagnosis & Scope Check: The paper’s final diagnosis is invasive Aspergillus infection of the thyroid (aspergillosis), which is on the SELECTED diseases list.
+2. Best breakpoint: End the presentation just before the histopathologic confirmation. Include the initial GI bleed, development of a painful right‑neck mass with thyrotoxicosis, serial ultrasonography showing rapid thyroid enlargement, scintigraphic photon defect, clinical suspicion of fungal or suppurative thyroiditis, worsening dyspnea with intubation, and decision to proceed to total thyroidectomy. Omit any description of the intra‑operative microscopic findings or silver stain results.
+3. Key analytic distinctions: The authors distinguished subacute thyroiditis (clinical picture, transient hyperthyroidism, steroid responsiveness) from infectious thyroiditis by noting poor vascularity on Doppler, rapid bilateral gland enlargement, lack of response to steroids/PTU, photon‑defect on scintigraphy, and eventual necrotic tissue with fungal elements on pathology, thereby confirming Aspergillus infection and ruling out other inflammatory or bacterial etiologies.
+</case_analysis>
+
+<case_prompt>
+A 29‑year‑old woman with systemic lupus erythematosus diagnosed three months earlier and end‑stage renal disease presented with melena. On examination she was febrile (38.4 °C), blood pressure 130/90 mmHg, pulse 90 bpm, and appeared anemic. Laboratory studies showed severe anemia (hemoglobin 5.8 g/dL), thrombocytopenia (platelets 79 × 10³/mm³), and leukopenia (WBC 1,050/mm³). Chest radiograph was normal and a focus of infection could not be identified. Emergency gastroduodenoscopy revealed several gastric and duodenal ulcers with hematoma; bleeding was controlled with hemoclips and she received transfusions.
+
+Four days later she complained of a right‑neck mass and palpitations. Thyroid ultrasound demonstrated diffuse enlargement of the right lobe (AP 2.1 cm) with an ill‑defined hypoechoic, tender lesion; Doppler showed poor vascularity. The left lobe was normal and no cervical lymphadenopathy was seen. Thyroid function tests showed suppressed TSH (<0.02 µIU/mL) and elevated free T4 (4.05 ng/dL), consistent with thyrotoxicosis. Subacute thyroiditis with hyperthyroidism was presumed and she was started on a beta‑blocker and steroids.
+
+Despite therapy she remained symptomatic; repeat thyroid function showed further rise in free T4 (7.83 ng/dL) with persistently low TSH. Propylthiouracil was added without clinical improvement, and the neck swelling progressed. Two weeks after the initial sonography, repeat ultrasound showed both thyroid lobes enlarged to a 4 cm AP diameter with lobulated contours, irregular hypoechogenicity peripherally and isoechogenic central tissue, indicating marked progression of thyroiditis. Thyroid scintigraphy demonstrated large photon defects in both glands. The team considered alternative etiologies such as fungal or suppurative thyroiditis.
+
+The patient subsequently developed severe dyspnea and hypoxemia, required endotracheal intubation, and after stabilization of thyroid hormone levels to prevent thyroid storm, she was taken to the operating room for total thyroidectomy.
+</case_prompt>
+
+<diagnostic_reasoning>
+1. Subacute (de Quervain) thyroiditis was initially favored because of acute painful thyroid enlargement, transient hyperthyroidism, and a recent viral‑like illness, but the lack of response to steroids and rapid bilateral gland growth argued against it. | "We considered subacute thyroiditis with hyperthyroidism. She was empirically treated with beta blocker and steroid for subacute thyroiditis. However, the patient continued to complain of palpitation with a growing neck mass."
+2. Suppurative (bacterial) thyroiditis was contemplated due to the painful, tender thyroid lesion and necrotic‑appearing tissue on imaging, yet there was no evidence of bacterial infection on cultures, no sinus disease, and imaging showed poor vascularity rather than abscess formation. | "We suspected other diseases such as fungal or suppurative thyroiditis rather than subacute thyroiditis. There was no evidence of fungal infection involving the lung in chest CT. She had no symptoms of sinusitis."
+3. Fungal thyroiditis (aspergillosis) became the leading diagnosis after rapid bilateral enlargement, photon‑defect on scintigraphy, poor vascularity on Doppler, and lack of improvement with anti‑thyroid drugs and steroids, suggesting an invasive infectious process. | "Sonographic findings suggested marked progression of thyroiditis. On scintigraphy, both thyroid glands were noted as large photon defect... We suspected other diseases such as fungal or suppurative thyroiditis rather than subacute thyroiditis."
+4. Thyroid storm was considered as a life‑threatening complication of uncontrolled thyrotoxicosis, prompting urgent intubation and preparation for surgery, but the primary issue remained the unidentified infectious cause of the thyroiditis. | "The next day, the patient was found to have severe dyspnea and hypoxemia. She was endotracheally intubated. After stabilizing her thyroid hormone levels in order to prevent thyrotoxic crisis (thyroid storm)..."
+</diagnostic_reasoning>
+
+<final_diagnosis>
+aspergillosis
+</final_diagnosis>

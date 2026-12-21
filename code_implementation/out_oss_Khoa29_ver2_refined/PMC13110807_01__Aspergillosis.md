@@ -1,0 +1,29 @@
+<case_analysis>
+1. Target Diagnosis & Scope Check: The case is a localized cutaneous/soft-tissue infection caused by Aspergillus flavus, which normalizes to the SELECTED disease “aspergillosis.”
+2. Audit Resolution: INSUFFICIENT_INFO was partially valid. I restored all non-spoiler pre-confirmatory details from the case report—occupational chicken-farm exposure, scab manipulation, progressive swelling/numbness, bullae, restricted elbow movement, negative bacterial cultures, second debridement with negative-pressure wound therapy, wound samples sent for bacterial and fungal detection, afebrile/stable vital signs, normal or mildly abnormal inflammatory markers, and negative serum (1-3)-beta-D-glucan/galactomannan. The audit’s specific request to include the culture identifying Aspergillus flavus was rejected because it would directly name/give away the final diagnosis and violate the spoiler rule; the breakpoint remains immediately before that named result. DIAGNOSTIC_REASONING_HALLUCINATION was valid: I removed the unsupported viral/atypical reason with no quote, removed the post-breakpoint Aspergillus culture citation, and limited all reasoning to pre-breakpoint facts with verbatim quotes.
+3. Revised breakpoint: Included through “The wound samples were sent for bacterial and fungal detection,” plus the non-spoiler systemic data (afebrile course, normal/mild inflammatory markers, negative serum G/GM). Excluded the fungal culture/tissue smear result naming Aspergillus flavus, subsequent confirmation, voriconazole, wound closure, and discharge.
+4. Key analytic distinctions: The authors distinguished a localized fungal wound infection from a bacterial process using negative bacterial cultures and lack of systemic inflammatory response, and from invasive fungal disease using negative serum G/GM and stable vital signs; definitive mycologic confirmation was by culture and smear, which remains withheld from the prompt.
+</case_analysis>
+
+<case_prompt>
+A 26-year-old man with no medical history presented to the emergency department of a local hospital with swelling in the right forearm. The patient had no history of smoking, alcohol consumption, or drug use. He worked as a feeder at a local chicken farm. He reported a superficial abrasion on the back of the right elbow 10 days prior to when work. The wound was scarbed after self-disinfection with iodophor. He had manually removed part of the scab 3 days prior and subsequently noticed slight swelling around the wound, accompanied by oozing from the wound surface the next day.
+
+On arrival, he complained of progressive swelling and numbness in the right forearm with no fever or chills. Physical examination revealed oozing of the wound and erythema around the skin of the elbow, with increased skin tension and multiple tense bullae. Movement of the elbow joint was restricted. Vital signs were as follows: blood pressure, 113/62 mmHg; pulse rate, 72 beats/min; respiratory rate, 15 breaths/min; temperature, 36.7 °C.
+
+Routine blood tests revealed a normal white blood cell (WBC) count of 6.02 x 10^9/L with 63% neutrophils and a normal lymphocyte count of 1.57 x 10^9/L. Inflammatory biomarkers showed that the C-reactive protein (CRP) level was slightly increased (9.43 mg/L, normal range <8.200 mg/L). All other laboratory values were within the reference ranges. Empirical cephalosporin antibiotics were administered intravenously and the patient underwent emergent fasciotomy. The initial treatment was left open with a sterile dressing. The tense bullae subsided after fasciotomy. Wound samples and multiple secretion cultures were negative for bacteria. Six days later, the patient underwent a second debridement and negative-pressure wound therapy was applied to promote healing. The wound samples were sent for bacterial and fungal detection.
+
+During hospitalization, the patient had no fever or other vital signs that fluctuated throughout the disease course. Infection and inflammation indicators such as WBC, CRP, interleukin-6 (IL-6), and procalcitonin (PCT) levels were normal or showed only mild abnormalities. Serum (1-3)-beta-D-glucan (G) and galactomannan (GM) assays were negative.
+</case_prompt>
+
+<diagnostic_reasoning>
+1. Bacterial soft-tissue infection was considered, as reflected by empirical cephalosporin therapy and bacterial wound cultures, but multiple wound and secretion cultures were negative for bacteria. | "Wound samples and multiple secretion cultures were negative for bacteria."
+2. The need for a second debridement and negative-pressure wound therapy, together with submission of wound samples for fungal detection, pointed toward a nonbacterial process. | "The wound samples were sent for bacterial and fungal detection."
+3. Occupational exposure at a chicken farm provided a plausible risk for environmental fungal inoculation after a traumatic wound. | "He worked as a feeder at a local chicken farm."
+4. The patient remained afebrile with stable vital signs throughout the course, arguing against a systemic bacterial infection. | "The patient had no fever or other vital signs that fluctuated throughout the disease course."
+5. Inflammatory markers were normal or only mildly abnormal, further supporting a localized process rather than severe systemic infection. | "During hospitalization, infection and inflammation indicators such as WBC, CRP, interleukin-6 (IL-6), and procalcitonin (PCT) levels were normal or showed only mild abnormalities."
+6. Negative serum (1-3)-beta-D-glucan and galactomannan argued against disseminated or invasive fungal disease, consistent with a localized wound infection; definitive mycologic confirmation was pending at the breakpoint. | "Serum (1-3)-beta-D-glucan (G) and galactomannan (GM) assays were negative."
+</diagnostic_reasoning>
+
+<final_diagnosis>
+aspergillosis
+</final_diagnosis>

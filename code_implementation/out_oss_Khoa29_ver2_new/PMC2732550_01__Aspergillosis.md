@@ -1,0 +1,32 @@
+<case_analysis>
+1. Target Diagnosis & Scope Check: aspergillosis (disease falls within the SELECTED list).
+2. Best breakpoint: End the case presentation after the second cerebral drainage when cultures again grew the same fungus and before the authors’ morphologic species identification (i.e., before the paragraph beginning “On the basis of the above characteristics… we identified the isolate as N. hiratsukae”). This includes all clinical features, imaging, initial laboratory findings, antimicrobial therapy, and repeat culture results, giving students enough data to infer a fungal brain abscess without revealing the exact species.
+3. Key analytic distinctions: highlighted by the authors: (a) exclusion of bacterial and mycobacterial causes by repeated negative cultures and lack of response to antibiotics; (b) demonstration of septate hyphae in sterile brain material ruling out neoplasm and supporting a true fungal pathogen rather than a contaminant; (c) differentiation of the isolate from other Neosartorya/Aspergillus spp. by unique ascospore ornamentation and growth characteristics; (d) correlation of antifungal susceptibility (poor response to amphotericin B, good response to itraconazole) with clinical course.
+</case_analysis>
+
+<case_prompt>
+A 75‑year‑old Brazilian woman was admitted on May 5, 1999, with progressive memory loss, confusion, and involuntary movements of the right upper arm that began after a fall one year earlier. She also had gait disturbance with short steps and loss of balance, leading to a diagnosis of Parkinson’s disease in March 1999, which did not respond to therapy. A brain CT on April 30 showed multiple bilateral lesions, prompting referral.
+
+Past history included a 1996 episode of productive cough with hemoptysis, night sweats, and intermittent fever; bronchoscopy showed vascular congestion and intra‑alveolar edema, but no pathogen was identified.
+
+On examination she appeared chronically ill, mildly pale, disoriented, and confused, yet followed simple commands. Lung fields had decreased breath sounds in the lower thirds with rales. The upper arms moved slowly and repetitively with weakness; tendon reflexes were normal.
+
+She underwent surgical drainage of frontal and occipital brain lesions. Four samples of a yellowish, dense liquid were obtained. Laboratory analysis revealed no neoplastic cells or neutrophils; direct microscopy showed septate hyphae in all samples. Cultures were negative for aerobic and anaerobic bacteria and mycobacteria, while two samples grew a fungus tentatively identified as *Aspergillus* spp.
+
+Initial therapy with ceftriaxone, oxacillin, and metronidazole for 21 days produced no major improvement. After fungal isolation, amphotericin B was started, followed by post‑drainage MRI that demonstrated multifocal brain abscesses, both supratentorial and infratentorial. Chest X‑ray and CT revealed a small bilateral pleural effusion and a left pulmonary cavitary lesion. Pleural drainage yielded clear yellow fluid (pH 7.5) with 19,870 leukocytes/mL; cultures were negative for mycobacteria, bacteria, and fungi. Refractory hypokalemia after a cumulative 1 g dose of amphotericin B led to its discontinuation, and treatment with amphotericin B + itraconazole (400 mg/day) was begun.
+
+On the first day of itraconazole, repeat MRI showed increased abscess volume. Over the next days the patient’s mental status declined, and a second cerebral drainage was performed eight days later. Yellowish opaque fluid with a white granular deposit was obtained from frontal and parietal abscesses. Histology of a brain fragment showed only reactive tissue. All bacterial cultures remained negative, but the same fungus as previously isolated was again recovered. The patient’s neurologic condition subsequently improved, and she was discharged to a nursing home on July 20, 1999, continuing itraconazole 400 mg/day.
+</case_prompt>
+
+<diagnostic_reasoning>
+1. Bacterial brain abscess was considered because of acute neurologic decline, but was excluded by repeated negative bacterial and mycobacterial cultures and lack of response to 21 days of broad‑spectrum antibiotics. | "Cultures were negative for aerobic and anaerobic bacteria and mycobacteria... The patient was initially treated for 21 days with ceftriaxone, oxacillin, and metronidazole without major improvement."
+2. Pulmonary tuberculosis was a possible antecedent given prior cough, hemoptysis, and cavitary lung lesion, yet pleural fluid and brain cultures were negative for mycobacteria, ruling it out. | "Pleural drainage... negative cultures for mycobacteria, aerobic and anaerobic bacteria, and fungi."
+3. Neoplastic/metastatic lesions were suspected after CT showed multiple brain lesions, but surgical samples lacked neoplastic cells and demonstrated septate hyphae, indicating a fungal rather than malignant process. | "Laboratory examination did not show neoplastic cells... Direct microscopic examination showed septate hyphae in all the samples."
+4. Environmental contaminant fungus was considered because Aspergillus‑type organisms can be lab contaminants; however, identical fungus was isolated from separate sterile brain sites on two occasions, supporting true infection. | "All cultures were negative for bacteria but positive for the same fungus that had been isolated previously."
+5. Other Aspergillus/Neosartorya species, especially *Neosartorya pseudofischeri*, were entertained as the etiologic agent, but were distinguished by unique ascospore morphology (reticulated walls) and restricted growth on Czapek agar, leading authors to identify the isolate as *N. hiratsukae*. | "N. pseudofischeri... is easily distinguished because its ascospore walls are ornamented with raised flaps... N. hiratsukae is the only species of Neosartorya with reticulated ascospores that grow restrictedly on Czapek agar."
+6. The combination of septate hyphae in sterile brain material, repeated isolation of the same fungus, radiologic progression responsive to azole therapy, and definitive morphologic identification as *Neosartorya hiratsukae* (the sexual state of *Aspergillus*) established the diagnosis of aspergillosis. | "On the basis of the above characteristics, and especially taking into account the ascospore ornamentation... we identified the isolate as N. hiratsukae."
+</diagnostic_reasoning>
+
+<final_diagnosis>
+aspergillosis
+</final_diagnosis>

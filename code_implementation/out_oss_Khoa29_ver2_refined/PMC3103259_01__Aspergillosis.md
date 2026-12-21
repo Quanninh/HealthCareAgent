@@ -1,0 +1,31 @@
+<case_analysis>
+1. Target Diagnosis & Scope Check: Diagnosis is invasive pulmonary aspergillosis; aspergillosis is in the SELECTED list, so the normalized final diagnosis is aspergillosis.
+2. Audit Resolution: Removed “high-dose steroids,” which is not stated in the source. Removed the unsupported drug-induced pneumonitis and pulmonary GVHD differentials. The other diagnostic-reasoning entries are limited to considerations stated in the report and evidence available by the breakpoint.
+3. Revised breakpoint: Include the evolving clinical course through the second HRCT showing new cavitary lesions and the decision for close monitoring. Exclude the subsequent readmission, enlarged cavitary lesions, pneumothorax, surgery, histology, and tissue culture, which provide later confirmation.
+4. Key analytic distinctions from the case report: The report describes bacterial pneumonia, possible Pneumocystis jiroveci pneumonitis, and influenza-associated pneumonia as initial considerations. It records negative routine cultures and serial galactomannan, a positive RSV PCR with negative viral culture, and new cavitary lesions despite clinical improvement. The report does not state that drug-induced pneumonitis or pulmonary GVHD was considered.
+</case_analysis>
+
+<case_prompt>
+A 40-year-old male of Chinese ethnicity received allogeneic filgastrim-mobilised peripheral blood HSCT from his HLA 6/6 matched sister using a reduced-intensity conditioning regimen. He was in his first complete remission from B-cell prolymphocytic leukemia, diagnosed 6 months earlier. The transplantation course was complicated by steroid-refractory grade III acute GVHD of the liver that began 7 months post-transplantation, requiring intensive immunosuppressive therapy with prednisolone followed by tacrolimus, mycopheolate mofetil and sirolimus for steroid-sparing purposes. He continued to receive dapsone and acyclovir prophylaxis, but was not on any antifungal prophylaxis.
+
+In December 2007, at 9 months post-transplantation, he presented with acute-onset dry cough and shortness of breath following close contact with a client who had an upper respiratory tract infection. The initial chest X-ray was unremarkable with no evidence of pneumonia. His symptoms worsened over the ensuing few days, culminating one week later in acute respiratory failure requiring hospitalization and non-invasive mechanical ventilation in the ICU. The patient was afebrile, with bilateral respiratory rhonchi on chest auscultation. Laboratory studies showed normal blood counts, renal and liver function. A chest X-ray showed patchy bilateral lower-zone and right-upper-zone air-space changes.
+
+High-resolution computed tomography of the thorax showed bilateral extensive, circumscribed areas of ground-glass opacification throughout both lung fields associated with a fine reticular pattern in keeping with pneumonitis. There were no nodules or pleural-based lesions to suggest a concomitant invasive fungal infection. Empirical antimicrobial therapy with intravenous levofloxacin and trimethoprim/sulfamethoxazole was prescribed for community-acquired bacterial pneumonia and possible pneumocystis jiroveci pneumonitis. Oseltamivir (Tamiflu) was added as the possibility of influenza-associated pneumonia was entertained.
+
+All microscopy and cultures of clinical samples were negative for aerobic bacteria, acid-fast bacilli or fungi. Reverse-transcriptase polymerase chain reactions (PCR) performed on nasopharyngeal specimens were positive for RSV, although viral culture from the same swab was negative. Serial serum galactomannan screening and quantitative real-time PCR for cytomegalovirus DNA from peripheral blood were all negative. Diagnostic bronchoalveolar lavage (BAL) was not performed at this point owing to concern of worsening hypoxemia.
+
+The patient's overall condition improved gradually over one week, with reduced oxygen requirement and dyspnea. However, a repeat HRCT thorax 4 weeks later showed new cavitary lesions. Nonetheless, a conservative approach of close clinical monitoring and radiological follow-up was adopted as the serial serum galactomannan tests remained negative and the patient's overall clinical condition continued to improve. He was discharged one week following the second HRCT.
+</case_prompt>
+
+<diagnostic_reasoning>
+1. Community-acquired bacterial pneumonia was considered and treated empirically, but clinical samples were negative for aerobic bacteria. | "Empirical antimicrobial therapy with intravenous levofloxacin and trimethoprim/sulfamethoxazole was prescribed for community-acquired bacterial pneumonia and possible pneumocystis jiroveci pneumonitis."
+2. Possible pneumocystis jiroveci pneumonitis was considered and treated empirically; the report does not provide a test result specifically excluding it. | "Empirical antimicrobial therapy with intravenous levofloxacin and trimethoprim/sulfamethoxazole was prescribed for community-acquired bacterial pneumonia and possible pneumocystis jiroveci pneumonitis."
+3. Influenza-associated pneumonia was entertained, prompting oseltamivir; the report does not state that influenza was confirmed. | "Oseltamivir (Tamiflu) was added as the possibility of influenza-associated pneumonia was entertained."
+4. RSV was detected by nasopharyngeal PCR, although viral culture from the same swab was negative. | "Reverse-transcriptase polymerase chain reactions (PCR) performed on nasopharyngeal specimens were positive for RSV, although viral culture from the same swab was negative."
+5. Routine clinical-sample microscopy and cultures were negative for aerobic bacteria, acid-fast bacilli, and fungi; serial serum galactomannan and peripheral-blood CMV DNA PCR were also negative. | "All microscopy and cultures of clinical samples were negative for aerobic bacteria, acid-fast bacilli or fungi. ... Serial serum galactomannan screening and quantitative real-time PCR for cytomegalovirus DNA from peripheral blood were all negative."
+6. New cavitary lesions appeared on follow-up HRCT despite gradual clinical improvement, a key evolving finding in the eventual diagnosis. | "However, a repeat HRCT thorax (Figure 3) 4 weeks later showed new cavitary lesions."
+</diagnostic_reasoning>
+
+<final_diagnosis>
+aspergillosis
+</final_diagnosis>

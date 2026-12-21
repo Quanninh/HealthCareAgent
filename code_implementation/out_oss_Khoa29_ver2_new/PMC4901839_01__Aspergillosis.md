@@ -1,0 +1,22 @@
+<case_analysis>
+1. Target Diagnosis & Scope Check: Chronic Granulomatous Disease (out‑of‑scope) with invasive Aspergillus infection and pulmonary Mycobacterium tuberculosis (both selected diseases).
+2. Best breakpoint: End the presentation after the operative pathology and culture identified Aspergillus spp., but before the Nitroblue‑tetrazolium test result that confirmed CGD. This gives the learner the clinical picture (persistent fever, headaches, ring‑enhancing brain lesions, neutrophilic leukocytosis, granulomas with fungal hyphae, and positive TB PCR from airway) without revealing the immune‑deficiency diagnosis.
+3. Key analytic distinctions: The authors distinguished Aspergillus brain abscess from tuberculous meningitis/brain tuberculoma by (a) histopathology showing granulomas with fungal hyphae, (b) culture growth of Aspergillus, and (c) negative CSF cultures despite prior ATT; they ruled out simple bacterial abscess by absence of bacterial organisms on microscopy; CGD was confirmed by a negative Nitroblue‑tetrazolium test, explaining the susceptibility to both Aspergillus and TB.
+</case_analysis>
+
+<case_prompt>
+A 4‑year‑old boy from a rural area was brought to the Emergency Department with a 4‑month history of fever, headache, weight loss, and worsening symptoms over the past week. His past history included multiple respiratory infections and several hospital admissions since infancy. Over the last month he developed severe, persistent diffuse headaches associated with nausea, vomiting, and anorexia, along with intermittent low‑grade fever. Two months earlier, based on an MRI that showed meningeal enhancement and small ring‑enhancing lesions, he was started on antituberculosis therapy by local physicians. His brother had died at age 8 from disseminated tuberculosis. On examination the child was listless, emaciated, extremely irritable, and had left‑sided weakness of the upper and lower extremities. 
+
+Urgent head CT revealed multiple ring‑enhancing lesions in the left parieto‑occipital region with marked surrounding edema and mass effect. Laboratory studies showed a white blood cell count of 17,900/µL (neutrophils 77.4%, lymphocytes 15.7%), hemoglobin 10.9 g/dL, and erythrocyte sedimentation rate 88 mm/h. A neuronavigation‑guided craniotomy was performed to excise the lesions and their walls, which contained thick purulent material. Microscopic examination demonstrated granulomas with fungal hyphae, and culture confirmed the presence of Aspergillus species. 
+</case_prompt>
+
+<diagnostic_reasoning>
+1. Tuberculous meningitis / tuberculoma was initially considered because of chronic fever, weight loss, MRI findings of meningeal enhancement and ring‑enhancing lesions, and a family history of disseminated TB; however, histopathology showed fungal hyphae rather than granulomatous caseation, and cultures grew Aspergillus, not Mycobacterium tuberculosis. | "Physicians ... started him on antituberculosis (ATT) drugs 2 months back after an MRI, which suggested meningeal enhancement and small ring enhancing lesions." … "Microscopic examination revealed granulomas with fugal hyphae... Presence of Aspergillus was further confirmed on culture."
+2. Bacterial brain abscess was a possible differential given purulent material and neutrophilic leukocytosis, but no bacteria were seen on microscopy and cultures grew only Aspergillus. | "His white blood cell count was 17900/uL, with neutrophils 77.4%... Microscopic examination revealed granulomas with fugal hyphae... Presence of Aspergillus was further confirmed on culture."
+3. Other fungal infections (e.g., cryptococcosis, histoplasmosis) could present with brain lesions, yet the organism was identified morphologically as Aspergillus and culture confirmed it, excluding other fungi. | "Microscopic examination revealed granulomas with fugal hyphae... Presence of Aspergillus was further confirmed on culture."
+4. Underlying immune deficiency (e.g., chronic granulomatous disease) was investigated because of recurrent infections and unusual opportunistic pathogens; a negative Nitroblue‑tetrazolium test later established CGD, explaining susceptibility to both Aspergillus and Mycobacterium tuberculosis. | "We screened the child for immune deficiency disorders. Nitroblue-tetrazolium (NBT) was found to be negative, which established the diagnosis of CGD."
+</diagnostic_reasoning>
+
+<final_diagnosis>
+aspergillosis, tuberculosis, chronic granulomatous disease
+</final_diagnosis>

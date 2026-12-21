@@ -1,0 +1,6 @@
+<flags>
+OTHER
+</flags>
+<editor_comments>
+The <final_diagnosis> tag appends descriptive text ("with hemolytic anemia") before the required "-> OUT_OF_SCOPE" arrow, violating Rule 7.4 which mandates only the exact disease name(s) prior to the arrow.
+</editor_comments>
