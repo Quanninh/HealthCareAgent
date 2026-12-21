@@ -1,6 +1,6 @@
-# Clinical Diagnostic Case Extraction & Reasoning Stitching Pipeline
+# Clinical Diagnostic Case Extraction, Stitching, Hallucination Audit & Refinement Pipeline
 
-This directory (`code_implementation`) contains the two-stage pipeline for transforming raw published clinical case reports into structured teaching cases (`run_extraction.py`) and stitching their bulleted diagnostic reasoning points into cohesive, present-tense diagnostic reasoning narratives (`run_stitch.py`).
+This directory (`code_implementation`) contains the four-stage pipeline for transforming raw published clinical case reports into structured teaching cases (`run_extraction.py`), stitching their bulleted diagnostic reasoning points into cohesive, present-tense diagnostic reasoning narratives (`run_stitch.py`), auditing generated cases for hallucinations and guideline violations (`run_detectHallucinations.py`), and iteratively refining flagged cases (`run_refinement.py`).
 
 Built exclusively with Python's standard library (`urllib.request`, `json`, `re`, `pathlib`)—**no third-party `pip` packages are required**.
 
@@ -14,6 +14,8 @@ code_implementation/
 ├── api_helpers.py                   # Stateless HTTP client for OpenAI-compatible, Anthropic, and Ollama APIs
 ├── run_extraction.py                # Stage 1: Extract <case_prompt>, <diagnostic_reasoning>, <final_diagnosis>
 ├── run_stitch.py                    # Stage 2: Stitch reasoning bullets into <stitched_reasoning> via local Ollama
+├── run_detectHallucinations.py      # Stage 3: Audit generated cases against source reports (<flags>, <editor_comments>)
+├── run_refinement.py                # Stage 4: Iteratively refine flagged cases using audit feedback
 ├── scripts/
 │   ├── __init__.py
 │   └── fix_extracted_cases.py       # XML tag normalizer, disease synonym mapper, and Rule 7 validator
@@ -23,7 +25,12 @@ code_implementation/
 │   ├── export_oss_extracted_cases.py# Joins out_oss_Khoa29/*.md with inputs into oss_extracted_cases.jsonl
 │   └── export_openrouter_jsonl.py   # Legacy markdown-to-JSONL converter
 ├── out_oss_Khoa29/                  # Stage 1 extracted markdown outputs (<case_id>.md) + manifest.jsonl (currently contains DUMMY data)
-└── out_oss_Khoa29_stitch/           # Stage 2 stitched reasoning outputs (<case_id>.md) + manifest.jsonl
+├── out_oss_Khoa29_stitch/           # Stage 2 stitched reasoning outputs (<case_id>.md) + manifest.jsonl
+├── out_oss_Khoa29_ver2_new/         # Prompt 1 v2 extracted drafts (<case_id>.md) + manifest.jsonl
+├── out_oss_Khoa29_ver2_refined/     # Stage 4 refined outputs (<case_id>.md) + manifest.jsonl
+├── out_detect_hallucinations_ver2_1612/                 # Stage 3 initial audit outputs
+├── out_detect_hallucinations_ver2_refined_oss/          # Stage 3 re-audit outputs (OSS model)
+└── out_detect_hallucinations_ver2_refined_deepseek1214/ # Stage 3 re-audit outputs (DeepSeek model)
 ```
 
 ---
@@ -36,6 +43,10 @@ code_implementation/
 | `python3 run_extraction.py --dry-run` | None (Offline simulation) | **NO ($0 / 0 credits)** | Simulates extraction and checks input parsing without sending requests. |
 | `python3 run_stitch.py` *(Live)* | Local Ollama (`http://localhost:11434/api/chat`) | **NO ($0 / 100% Offline)** | Requires Ollama running locally with `llama3.1:latest` pulled. |
 | `python3 run_stitch.py --dry-run` | None (Offline simulation) | **NO ($0 / 0 credits)** | Simulates stitching prompt construction offline. |
+| `python3 run_detectHallucinations.py` *(Live)* | Cloud LLM API (OpenRouter / OpenAI-compatible) | **YES (Consumes API Credits)** | Requires `--model` and `OPENROUTER_API_KEY` (or `API_KEY` / `OPENAI_API_KEY`). |
+| `python3 run_detectHallucinations.py --dry-run` | None (Offline simulation) | **NO ($0 / 0 credits)** | Simulates audit input join and prompt construction offline. |
+| `python3 run_refinement.py` *(Live)* | Cloud LLM API (OpenAI-compatible / OpenRouter) | **YES (Flagged cases only)** | Consumes credits only for flagged cases; clean (`NONE`) cases are copied locally at $0 cost. |
+| `python3 run_refinement.py --dry-run` | None (Offline simulation) | **NO ($0 / 0 credits)** | Simulates draft/audit/source matching offline. |
 | `python3 scripts/fix_extracted_cases.py` | None (Local regex repair & validation) | **NO ($0 / 0 credits)** | Offline validation and formatting cleanup of `.md` files. |
 
 ---
@@ -137,13 +148,113 @@ python3 run_stitch.py --input out_oss_Khoa29 --no-confirm
 
 ---
 
-## 5. What Happens If You Stop Execution? (Crash Recovery & Resumption)
+## 5. Stage 3: Hallucination & Inconsistency Detection (`run_detectHallucinations.py`)
 
-Both `run_extraction.py` and `run_stitch.py` are designed to be **interrupt-safe and idempotent**:
+### What It Does
+Audits generated teaching cases (`<case_prompt>`, `<diagnostic_reasoning>`, `<final_diagnosis>`) from either a JSONL file or a directory of extracted `.md` files against their original source `<case_report>` and the Prompt 1 extraction guidelines (`--ver 0`, `--ver 1`, or `--ver 2`, default `2`).
+
+Each validated audit response is saved to `<output_dir>/<case_id>.md` containing:
+1. `<flags>...</flags>`: Either `NONE` (clean case) or one or more `FLAG: <descriptor>` lines.
+2. `<editor_comments>...</editor_comments>`: Detailed explanation of each detected hallucination, omission, leakage, or formatting violation (empty if `NONE`).
+
+> **Note:** `--model` (or the `MODEL` / `OPENROUTER_MODEL` / `OPENAI_MODEL` environment variable) is **required**—there is no hardcoded default model.
+
+### How to Run `run_detectHallucinations.py`
+
+```bash
+# 1. Export your API key (OpenRouter by default, or pass --api-base for another provider)
+export OPENROUTER_API_KEY="sk-or-your-api-key"
+
+# 2. Dry run (0 API credits) — verify input join & prompt version
+python3 run_detectHallucinations.py \
+    --dry-run \
+    --limit 5 \
+    --input out_oss_Khoa29_ver2_new \
+    --source-input ../model_inputs_soap_21.jsonl \
+    --model "openai/gpt-4o" \
+    --ver2
+
+# 3. Audit a single case
+python3 run_detectHallucinations.py \
+    --case-id PMC10046697_01__Aspergillosis \
+    --input out_oss_Khoa29_ver2_new \
+    --source-input ../model_inputs_soap_21.jsonl \
+    --output-dir out_detect_hallucinations_ver2_1612 \
+    --model "openai/gpt-4o" \
+    --ver2
+
+# 4. Full run / resume on a directory of extracted .md files (or pass ../oss_extracted_cases.jsonl)
+python3 run_detectHallucinations.py \
+    --input out_oss_Khoa29_ver2_new \
+    --source-input ../model_inputs_soap_21.jsonl \
+    --output-dir out_detect_hallucinations_ver2_1612 \
+    --model "openai/gpt-4o" \
+    --ver2 \
+    --no-confirm
+```
+
+---
+
+## 6. Stage 4: Iterative Refinement (`run_refinement.py`)
+
+### What It Does
+Joins the original source `<case_report>`, the previous extraction draft (`--draft-dir`), and the Stage 3 audit output (`--audit-dir`) by `case_id`:
+- **Clean cases (`<flags>NONE</flags>`)**: Copied straight through to `--output-dir` with **0 API calls** (unless `--skip-clean` is passed).
+- **Flagged cases**: Sent to an OpenAI-compatible LLM with the source report, previous draft, and audit feedback to produce a corrected teaching case. The reply is cleaned and validated via `scripts/fix_extracted_cases.py` before saving to `<output_dir>/<case_id>.md`.
+
+### How to Run `run_refinement.py`
+
+```bash
+# 1. Export your API credentials (supports OpenAI-compatible endpoints or OpenRouter)
+export API_KEY="sk-your-api-key"
+export API_BASE="https://openrouter.ai/api/v1"   # or https://api.openai.com/v1
+export MODEL="openai/gpt-oss-120b"               # or gpt-4o, etc.
+
+# 2. Dry run (0 API credits) — verify draft/audit/source matching
+python3 run_refinement.py \
+    --dry-run \
+    --limit 10 \
+    --draft-dir out_oss_Khoa29_ver2_new \
+    --audit-dir out_detect_hallucinations_ver2_1612 \
+    --source-input ../model_inputs_soap_21.jsonl
+
+# 3. Test refinement on a single flagged case
+python3 run_refinement.py \
+    --case-id PMC10046697_01__Aspergillosis \
+    --draft-dir out_oss_Khoa29_ver2_new \
+    --audit-dir out_detect_hallucinations_ver2_1612 \
+    --source-input ../model_inputs_soap_21.jsonl \
+    --output-dir out_oss_Khoa29_ver2_refined \
+    --model "$MODEL"
+
+# 4. Full run / resume over all flagged cases (+ copy clean cases straight through)
+python3 run_refinement.py \
+    --draft-dir out_oss_Khoa29_ver2_new \
+    --audit-dir out_detect_hallucinations_ver2_1612 \
+    --source-input ../model_inputs_soap_21.jsonl \
+    --output-dir out_oss_Khoa29_ver2_refined \
+    --model "$MODEL" \
+    --no-confirm
+
+# 5. Re-audit the refined outputs with Stage 3 to verify flag reduction
+python3 run_detectHallucinations.py \
+    --input out_oss_Khoa29_ver2_refined \
+    --source-input ../model_inputs_soap_21.jsonl \
+    --output-dir out_detect_hallucinations_ver2_refined_oss \
+    --model "openai/gpt-oss-120b" \
+    --ver2 \
+    --no-confirm
+```
+
+---
+
+## 7. What Happens If You Stop Execution? (Crash Recovery & Resumption)
+
+All four pipeline scripts (`run_extraction.py`, `run_stitch.py`, `run_detectHallucinations.py`, and `run_refinement.py`) are designed to be **interrupt-safe and idempotent**:
 
 1. **Stopping Anytime (`Ctrl+C`, Sleep, Power Loss, or Network Drop)**:
    - Each case is processed as an independent, stateless request (`1 request = 1 case`).
-   - Immediately after each case finishes and validates, the script writes `<case_id>.md` to disk and flushes a line to `manifest.jsonl` (`out_oss_Khoa29/manifest.jsonl` or `out_oss_Khoa29_stitch/manifest.jsonl`).
+   - Immediately after each case finishes and validates, the script writes `<case_id>.md` to disk and flushes a line to `<output_dir>/manifest.jsonl`.
    - If you press `Ctrl+C`, the script catches `KeyboardInterrupt`, prints `[ABORTED] Process interrupted by user. Manifest saved up to last case.`, and exits cleanly without corrupting any files.
 
 2. **Resuming Execution**:
