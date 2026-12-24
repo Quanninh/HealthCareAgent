@@ -9,6 +9,7 @@ env/
 ENV/
 
 # Python Bytecode & Cache
+# Byte-compiled / cache files
 __pycache__/
 *.py[cod]
 *$py.class
@@ -54,6 +55,7 @@ snorkel.db
 *.log
 *.bak
 *.tmp
+logs/
 
 # Operating System Artifacts
 .DS_Store
@@ -70,6 +72,39 @@ ehthumbs.db
 *.swp
 *.swo
 *~
+.pytest_cache/
+*.egg-info/
+build/
+dist/
+.coverage
+htmlcov/
+.mypy_cache/
+
+# Environments & Editor metadata
+.venv/
+venv/
+ENV/
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*~
+
+# Excluded documentation & legacy milestone folders
+guideline/
+guidelines/
+milestone*
+reports/
+
+# In scripts/, only include candidate extraction script
+scripts/*
+
+related_materials
+.env
+rag-anything/rag_eval_langsmith_ragas
+
+*.slurm
 
 # LaTeX Build Artifacts & Bibliography
 *.aux
