@@ -1,3 +1,4 @@
+# this is inside main branch
 # Environment & Secrets
 .env
 .env.*
@@ -88,3 +89,7 @@ ehthumbs.db
 *.vrb
 document/references.bib
 references.bib
+
+# Untracked artifacts from other branches
+data/mismacht-gpt-oss/outputs/
+scripts/join_audit_results.py
