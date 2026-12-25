@@ -54,9 +54,14 @@ def parse_args(argv=None):
     parser.add_argument("--save_steps", type=int, default=25)
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument(
+        "--include_candidate_hint",
+        action="store_true",
+        help="Include Candidate Target Disease in dynamically formatted prompts (default: False / open-ended)",
+    )
+    parser.add_argument(
         "--no_candidate_hint",
         action="store_true",
-        help="Omit Candidate Target Disease in dynamically formatted prompts (defaults to including hint to match SFT)",
+        help="Omit Candidate Target Disease in dynamically formatted prompts (default behavior)",
     )
     parser.add_argument(
         "--dry_run",
@@ -78,7 +83,7 @@ def _read_jsonl_records(path: str) -> List[Dict[str, Any]]:
 
 def format_dpo_example(
     record: Dict[str, Any],
-    include_candidate_hint: bool = True,
+    include_candidate_hint: bool = False,
 ) -> Dict[str, Any]:
     """
     Converts a template-free DPO record (`input`, `chosen`, `rejected`) into
@@ -293,7 +298,7 @@ def main(argv=None):
     model.set_adapter("dpo")
 
     print("\n[3/4] Loading & formatting DPO preference datasets...")
-    include_candidate_hint = not args.no_candidate_hint
+    include_candidate_hint = args.include_candidate_hint and not args.no_candidate_hint
     raw_train = load_dataset("json", data_files=args.train_file, split="train")
     train_dataset = raw_train.map(
         lambda rec: format_dpo_example(rec, include_candidate_hint=include_candidate_hint),

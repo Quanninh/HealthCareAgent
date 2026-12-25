@@ -22,7 +22,7 @@ All commands below assume you are running from the **repository root** (`HealthC
 
 Run the DPO unit test suite:
 ```bash
-python3 -m unittest RLHF/test_dpo_pipeline.py -v
+python3 -m unittest test/test_dpo_pipeline.py -v
 ```
 
 Preview generated API prompts on 2 training records without calling OpenRouter:
@@ -121,4 +121,116 @@ python3 finetune/evaluate_model.py \
   --adapter_path outputs/dpo_qlora/final_dpo_adapter \
   --dataset_path dataset/test_benchmark.jsonl \
   --output_dir eval_results/dpo_comparison
+```
+
+---
+
+## 6. On-Policy DPO Workflow (SFT Inference + Deterministic Triage + LLM-as-a-Judge)
+
+Alternative to off-policy synthetic negatives (`generate_dpo_rejected.py`), following `docs/on_policy_dpo_judge_guideline.md`.
+
+### 6.1 Pre-Flight Unit Tests & Dry Runs (No GPU / No API Spend)
+```bash
+python3 -m unittest test/test_dpo_pipeline.py test/test_onpolicy_dpo_pipeline.py -v
+
+python3 RLHF/generate_sft_candidates.py \
+  --input_file dataset/train_sft.jsonl \
+  --adapter_path checkpoints/final_adapter \
+  --limit 2 \
+  --dry_run
+```
+
+### 6.2 Step 1 — Generate On-Policy SFT Candidates (GPU, Auto-Resumable)
+Pilot on 50 cases first to inspect error yield (`label_mismatch`, `fmt/dis_err`, `non_identical`):
+```bash
+python3 RLHF/generate_sft_candidates.py \
+  --input_file dataset/train_sft.jsonl \
+  --output_file dataset/sft_onpolicy_candidates.jsonl \
+  --adapter_path checkpoints/final_adapter \
+  --num_samples 4 \
+  --temperature 0.8 \
+  --top_p 0.9 \
+  --max_new_tokens 384 \
+  --limit 50
+```
+Full run (omit `--limit`; if error yield is `<15%`, switch `--adapter_path` to `checkpoints/checkpoint-110` or increase `--num_samples` to `6`):
+```bash
+python3 RLHF/generate_sft_candidates.py \
+  --input_file dataset/train_sft.jsonl \
+  --output_file dataset/sft_onpolicy_candidates.jsonl \
+  --adapter_path checkpoints/final_adapter \
+  --num_samples 4 \
+  --temperature 0.8 \
+  --top_p 0.9 \
+  --max_new_tokens 384
+```
+
+### 6.3 Step 2 — Dry-Run Deterministic Triage (Free)
+```bash
+python3 RLHF/judge_onpolicy_dpo.py \
+  --input_file dataset/sft_onpolicy_candidates.jsonl \
+  --model openai/gpt-4.1-mini \
+  --dry_run
+```
+Optional — write only free deterministic auto-pairs (`FLIP_TO_POSITIVE` / `FLIP_TO_NEGATIVE` / `WRONG_TARGET_DISEASE`):
+```bash
+python3 RLHF/judge_onpolicy_dpo.py \
+  --input_file dataset/sft_onpolicy_candidates.jsonl \
+  --output_file dataset/raw_dpo_onpolicy.jsonl \
+  --triage_only
+```
+
+### 6.4 Step 3 — LLM-as-a-Judge (Randomized A/B, Auto-Resumable)
+Pilot on 20 cases first:
+```bash
+python3 RLHF/judge_onpolicy_dpo.py \
+  --input_file dataset/sft_onpolicy_candidates.jsonl \
+  --output_file dataset/raw_dpo_onpolicy.jsonl \
+  --model openai/gpt-4.1-mini \
+  --limit 20
+```
+**Option A — Single Model + Swapped A/B Confirmation** (keeps only pairs where both passes agree `GT` wins with `clear` margin):
+```bash
+python3 RLHF/judge_onpolicy_dpo.py \
+  --input_file dataset/sft_onpolicy_candidates.jsonl \
+  --output_file dataset/raw_dpo_onpolicy.jsonl \
+  --model openai/gpt-4.1-mini \
+  --confirm_swapped
+```
+**Option B — Two-Tier Cascade Escalation** (escalates `slight` and `SFT`-preferred verdicts to a stronger judge while still quarantining SFT wins):
+```bash
+python3 RLHF/judge_onpolicy_dpo.py \
+  --input_file dataset/sft_onpolicy_candidates.jsonl \
+  --output_file dataset/raw_dpo_onpolicy.jsonl \
+  --model openai/gpt-4.1-mini \
+  --escalation_model openai/gpt-4.1 \
+  --max_escalations 400
+```
+> Any case where the judge prefers SFT over GT is quarantined to `dataset/judge_sft_preferred_audit.jsonl` for manual review (never auto-flipped).
+
+### 6.5 Step 4 & 5 — Prepare Split, Train DPO & Evaluate
+```bash
+python3 RLHF/prepare_dpo_dataset.py \
+  --input_file dataset/raw_dpo_onpolicy.jsonl \
+  --train_output dataset/train_dpo_onpolicy.jsonl \
+  --val_output dataset/val_dpo_onpolicy.jsonl \
+  --summary_output dataset/dpo_onpolicy_split_summary.json
+
+python3 RLHF/train_dpo.py \
+  --base_model meta-llama/Llama-3.1-8B-Instruct \
+  --sft_adapter_path checkpoints/final_adapter \
+  --train_file dataset/train_dpo_onpolicy.jsonl \
+  --val_file dataset/val_dpo_onpolicy.jsonl \
+  --output_dir outputs/dpo_onpolicy_qlora \
+  --beta 0.1 \
+  --rpo_alpha 0.5 \
+  --learning_rate 2e-5 \
+  --num_train_epochs 1.0
+
+python3 finetune/evaluate_model.py \
+  --eval_mode compare \
+  --model_name_or_path meta-llama/Llama-3.1-8B-Instruct \
+  --adapter_path outputs/dpo_onpolicy_qlora/final_dpo_adapter \
+  --dataset_path dataset/test_benchmark.jsonl \
+  --output_dir eval_results/dpo_onpolicy_comparison
 ```

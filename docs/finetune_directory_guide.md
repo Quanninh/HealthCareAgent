@@ -50,7 +50,7 @@ This document describes the purpose, responsibilities, and key entry points of e
 
 ## 2. Testing & Interactive Notebook
 
-### [`test_qlora_pipeline.py`](file:///Users/quanninh/Documents/Fourth_year/Project/HealthCareAgent/finetune/test_qlora_pipeline.py)
+### [`test_qlora_pipeline.py`](file:///Users/quanninh/Documents/Fourth_year/Project/HealthCareAgent/test/test_qlora_pipeline.py)
 **Role:** `unittest` verification suite for the end-to-end data, training-math, and evaluation pipeline.
 - Verifies headerless `format_soap_presentation()` output and claim extraction.
 - Validates `include_candidate_hint=True/False` prompting, ChatML/Alpaca loading, `NEGATIVE` record handling, `--label_filter`, and unpopulated template filtering.
