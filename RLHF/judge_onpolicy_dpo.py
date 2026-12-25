@@ -18,12 +18,58 @@ from finetune.evaluate_model import (
     normalize_text_for_eval,
     parse_structured_3part_output,
 )
-from RLHF.generate_dpo_rejected import (
-    OPENROUTER_BASE_URL,
-    load_openrouter_api_key,
-    normalize_multiline_text,
-)
 from RLHF.prepare_dpo_dataset import load_test_case_ids
+
+OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1"
+
+
+def normalize_multiline_text(text: str) -> str:
+    """Strips trailing whitespace on every line to avoid spurious whitespace shortcuts in DPO."""
+    return "\n".join(line.rstrip() for line in str(text or "").splitlines()).strip()
+
+
+def load_openrouter_api_key(env_path: Optional[str] = None) -> Optional[str]:
+    """
+    Loads OPENROUTER_API_KEY from environment variables or a local .env file
+    (checking explicit env_path, `RLHF/.env`, `finetune/.env`, and repo root `.env`).
+    """
+    api_key = (os.environ.get("OPENROUTER_API_KEY") or "").strip()
+    if api_key:
+        return api_key
+
+    candidate_paths = []
+    if env_path:
+        candidate_paths.append(env_path)
+    else:
+        script_dir = os.path.dirname(os.path.abspath(__file__))
+        repo_root = os.path.dirname(script_dir)
+        candidate_paths.extend([
+            os.path.join(script_dir, ".env"),
+            os.path.join(repo_root, "finetune", ".env"),
+            os.path.join(repo_root, ".env"),
+        ])
+
+    for path in candidate_paths:
+        if not os.path.isfile(path):
+            continue
+        try:
+            with open(path, "r", encoding="utf-8") as f:
+                for raw_line in f:
+                    line = raw_line.strip()
+                    if not line or line.startswith("#") or "=" not in line:
+                        continue
+                    if line.startswith("export "):
+                        line = line[len("export "):].strip()
+                    key, val = line.split("=", 1)
+                    key = key.strip()
+                    val = val.strip().strip('"').strip("'")
+                    if key == "OPENROUTER_API_KEY" and val:
+                        os.environ.setdefault("OPENROUTER_API_KEY", val)
+                        return val
+        except OSError:
+            continue
+
+    return None
 
 JUDGE_SYSTEM_PROMPT = """You are a senior infectious disease clinician evaluating two 3-part clinical adjudication responses (Response A and Response B) for the same patient SOAP note.
 
