@@ -128,3 +128,6 @@ references.bib
 # Untracked artifacts from other branches
 data/mismacht-gpt-oss/outputs/
 scripts/join_audit_results.py
+
+# agent orchestration file
+/.motherboard
