@@ -33,12 +33,15 @@ def validate_dpo_record(
     record: Dict[str, Any],
     min_length_ratio: float = 0.5,
     max_length_ratio: float = 2.0,
+    allow_broken_format_rejected: bool = False,
 ) -> Tuple[bool, str]:
     """
-    Validates a raw DPO pair record against Section 1.4 quality gates:
+    Validates a raw DPO pair record against quality gates:
       1. Required input field (`input` SOAP presentation or legacy `prompt`), `chosen`, `rejected`.
-      2. 3-part format check on `rejected` (and `chosen`) via `parse_structured_3part_output`.
-      3. Error mode verification (`FLIP_TO_POSITIVE`, `FLIP_TO_NEGATIVE`, `UNGROUNDED_POSITIVE`)
+      2. 3-part format check on `chosen`, and on `rejected` (unless
+         `allow_broken_format_rejected=True` and `error_mode == "BROKEN_FORMAT"`).
+      3. Error mode verification (`FLIP_TO_POSITIVE`, `FLIP_TO_NEGATIVE`, `UNGROUNDED_POSITIVE`,
+         `UNGROUNDED_REASONING`, `WRONG_TARGET_DISEASE`, `BROKEN_FORMAT`)
          and non-identical `rejected` vs `chosen`.
       4. Word-count length ratio within `[min_length_ratio, max_length_ratio]`.
     Returns `(is_valid, reason)`.
@@ -64,12 +67,15 @@ def validate_dpo_record(
     if not parsed_chosen["has_3part_format"]:
         return False, "chosen_missing_3part_format"
 
+    error_mode = str(record.get("error_mode") or "").strip().upper()
+
     parsed_rejected = parse_structured_3part_output(rejected_text)
     if not parsed_rejected["has_3part_format"]:
-        return False, "rejected_missing_3part_format"
+        if not (allow_broken_format_rejected and error_mode == "BROKEN_FORMAT"):
+            return False, "rejected_missing_3part_format"
 
-    error_mode = str(record.get("error_mode") or "").strip().upper()
     rejected_label = parsed_rejected["clinical_label"]
+    gt_label = str(record.get("clinical_label") or parsed_chosen["clinical_label"] or "").strip().upper()
 
     if error_mode == "FLIP_TO_POSITIVE" and rejected_label != "POSITIVE":
         return False, "error_mode_mismatch_expected_positive"
@@ -77,6 +83,11 @@ def validate_dpo_record(
         return False, "error_mode_mismatch_expected_negative"
     if error_mode == "UNGROUNDED_POSITIVE" and rejected_label != "POSITIVE":
         return False, "error_mode_mismatch_expected_ungrounded_positive"
+    if error_mode == "UNGROUNDED_REASONING":
+        if gt_label in ("POSITIVE", "NEGATIVE") and rejected_label != gt_label:
+            return False, "error_mode_mismatch_expected_same_label"
+    if error_mode == "BROKEN_FORMAT" and not allow_broken_format_rejected:
+        return False, "broken_format_rejected_disabled"
 
     chosen_words = len(chosen_text.split())
     rejected_words = len(rejected_text.split())
@@ -234,13 +245,17 @@ def _summarize_split(records: List[Dict[str, Any]]) -> Dict[str, Any]:
     labels = Counter(str(r.get("clinical_label", "UNKNOWN")).upper() for r in records)
     modes = Counter(str(r.get("error_mode", "UNKNOWN")).upper() for r in records)
     case_ids = {group_case_key(r, i) for i, r in enumerate(records)}
-    return {
+    summary: Dict[str, Any] = {
         "total_records": len(records),
         "unique_case_ids": len(case_ids),
         "positive_records": labels.get("POSITIVE", 0),
         "negative_records": labels.get("NEGATIVE", 0),
         "error_modes": dict(sorted(modes.items())),
     }
+    if any(r.get("selection_source") for r in records):
+        sources = Counter(str(r.get("selection_source") or "unknown") for r in records)
+        summary["selection_sources"] = dict(sorted(sources.items()))
+    return summary
 
 
 def write_jsonl(path: Path, records: List[Dict[str, Any]]) -> None:
@@ -260,6 +275,7 @@ def prepare_dpo_dataset(
     min_length_ratio: float = 0.5,
     max_length_ratio: float = 2.0,
     max_positive_ratio: float = 0.0,
+    allow_broken_format_rejected: bool = False,
     seed: int = 42,
 ) -> Dict[str, Any]:
     in_path = Path(input_file)
@@ -299,6 +315,7 @@ def prepare_dpo_dataset(
                 rec,
                 min_length_ratio=min_length_ratio,
                 max_length_ratio=max_length_ratio,
+                allow_broken_format_rejected=allow_broken_format_rejected,
             )
             if not ok:
                 drop_reasons[reason] += 1
@@ -344,6 +361,7 @@ def prepare_dpo_dataset(
             "min_length_ratio": min_length_ratio,
             "max_length_ratio": max_length_ratio,
             "max_positive_ratio": max_positive_ratio,
+            "allow_broken_format_rejected": allow_broken_format_rejected,
             "seed": seed,
         },
         "splits": {
@@ -383,6 +401,11 @@ def parse_args(argv=None):
         default=0.0,
         help="Optional cap on POSITIVE:NEGATIVE ratio (e.g., 1.2 keeps ~55/45 POS/NEG; 0.0 keeps all)",
     )
+    parser.add_argument(
+        "--allow_broken_format_rejected",
+        action="store_true",
+        help="Allow on-policy BROKEN_FORMAT rejected responses without all 3 required headers",
+    )
     parser.add_argument("--seed", type=int, default=42)
     return parser.parse_args(argv)
 
@@ -399,6 +422,7 @@ def main(argv=None):
         min_length_ratio=args.min_length_ratio,
         max_length_ratio=args.max_length_ratio,
         max_positive_ratio=args.max_positive_ratio,
+        allow_broken_format_rejected=args.allow_broken_format_rejected,
         seed=args.seed,
     )
     print(json.dumps(summary, indent=2))

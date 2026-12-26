@@ -13,7 +13,7 @@ All commands below assume you are running from the **repository root** (`HealthC
 | **1** | Environment Setup | `python3 -m venv venv && source venv/bin/activate` |
 | **2** | Install Dependencies | `pip install -r finetune/requirements.txt` |
 | **3** | Hugging Face Auth | Put `HF_TOKEN=hf_...` in `finetune/.env` (or `export HF_TOKEN=...` / `huggingface-cli login`) |
-| **4** | Pre-Flight Unit Tests | `python3 finetune/test_qlora_pipeline.py` |
+| **4** | Pre-Flight Unit Tests | `python3 test/test_qlora_pipeline.py` |
 | **5** | Dataset Format Check | `python3 finetune/train_qlora.py --dry_run --dataset_path dataset/train_sft.jsonl --max_samples 1` |
 | **6A** | **Full SFT QLoRA Training** | `python3 finetune/train_qlora.py --dataset_path dataset/train_sft.jsonl --epochs 2 --output_dir ./qlora_sft_output` |
 | **6B** | **Fast Smoke Test (10 cases)** | `python3 finetune/train_qlora.py --dataset_path dataset/train_sft.jsonl --max_samples 10 --epochs 1 --output_dir ./qlora_smoke_test` |
@@ -75,7 +75,7 @@ Always run dry-run validation before committing GPU compute hours.
 ### 2.1 Run Unit Tests
 Verifies prompt formatting (`include_candidate_hint=True/False`), ChatML/Alpaca loading, `NEGATIVE` record handling, `--label_filter`, metric calculations, and completion loss masking:
 ```bash
-python3 finetune/test_qlora_pipeline.py
+python3 test/test_qlora_pipeline.py
 ```
 
 ### 2.2 Dry-Run Dataset & Prompt Inspection (ChatML Format)

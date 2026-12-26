@@ -129,15 +129,20 @@ class TestDPOPipeline(unittest.TestCase):
         self.assertEqual(rec["chosen"], parsed["target_output"])
         self.assertEqual(rec["rejected"], expected_rejected)
 
-        # Verify train_dpo.py dynamically formats the SFT prompt with Candidate Target Disease
-        formatted = format_dpo_example(rec, include_candidate_hint=True)
-        self.assertEqual(formatted["prompt"][0]["role"], "system")
-        self.assertEqual(formatted["prompt"][0]["content"], DEFAULT_SYSTEM_PROMPT)
-        self.assertEqual(formatted["prompt"][1]["role"], "user")
-        self.assertIn("Candidate Target Disease: Aspergillosis", formatted["prompt"][1]["content"])
-        self.assertIn("Is the patient POSITIVE or NEGATIVE for Aspergillosis?", formatted["prompt"][1]["content"])
-        self.assertEqual(formatted["chosen"][0]["content"], parsed["target_output"])
-        self.assertEqual(formatted["rejected"][0]["content"], expected_rejected)
+        # Verify train_dpo.py defaults to open-ended prompt (no Candidate Target Disease hint)
+        formatted_default = format_dpo_example(rec)
+        self.assertEqual(formatted_default["prompt"][0]["role"], "system")
+        self.assertEqual(formatted_default["prompt"][0]["content"], DEFAULT_SYSTEM_PROMPT)
+        self.assertEqual(formatted_default["prompt"][1]["role"], "user")
+        self.assertNotIn("Candidate Target Disease:", formatted_default["prompt"][1]["content"])
+        self.assertIn("Which diseases is the patient positive?", formatted_default["prompt"][1]["content"])
+        self.assertEqual(formatted_default["chosen"][0]["content"], parsed["target_output"])
+        self.assertEqual(formatted_default["rejected"][0]["content"], expected_rejected)
+
+        # Verify optional include_candidate_hint=True still works when explicitly requested
+        formatted_hint = format_dpo_example(rec, include_candidate_hint=True)
+        self.assertIn("Candidate Target Disease: Aspergillosis", formatted_hint["prompt"][1]["content"])
+        self.assertIn("Is the patient POSITIVE or NEGATIVE for Aspergillosis?", formatted_hint["prompt"][1]["content"])
 
     def test_resume_and_test_benchmark_guardrail(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -215,6 +220,23 @@ class TestDPOPipeline(unittest.TestCase):
         )
         self.assertFalse(ok)
         self.assertEqual(reason, "rejected_too_short")
+
+        # 6. On-policy UNGROUNDED_REASONING (same label required)
+        same_label_bad = _make_3part(
+            "NEGATIVE",
+            "Aspergillosis",
+            "Chemical exposure suspected; active invasive aspergillosis ruled out by ungrounded negative bronchoscopy biopsy never done.",
+        )
+        ok, reason = validate_dpo_record(
+            _make_raw_dpo_record("p7", "c7", "Aspergillosis", "NEGATIVE", "UNGROUNDED_REASONING", chosen_neg, same_label_bad)
+        )
+        self.assertTrue(ok, reason)
+
+        ok, reason = validate_dpo_record(
+            _make_raw_dpo_record("p8", "c8", "Aspergillosis", "NEGATIVE", "UNGROUNDED_REASONING", chosen_neg, good_rej)
+        )
+        self.assertFalse(ok)
+        self.assertEqual(reason, "error_mode_mismatch_expected_same_label")
 
     def test_prepare_dpo_dataset_leak_free_split_and_balancing(self):
         with tempfile.TemporaryDirectory() as tmp:
