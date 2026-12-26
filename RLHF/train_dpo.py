@@ -32,11 +32,11 @@ except ImportError as e:
 
 def parse_args(argv=None):
     parser = argparse.ArgumentParser(description="Post-SFT QLoRA DPO Training (Dual-Adapter Reference)")
-    parser.add_argument("--base_model", default="meta-llama/Meta-Llama-3-8B-Instruct")
+    parser.add_argument("--base_model", default="meta-llama/Llama-3.1-8B-Instruct")
     parser.add_argument(
         "--sft_adapter_path",
         default="checkpoints/final_adapter",
-        help="Path to trained SFT LoRA adapter (used for both trainable 'dpo' and frozen 'sft_ref')",
+        help="Path to trained SFT LoRA adapter (used for both trainable policy and frozen SFT reference)",
     )
     parser.add_argument("--train_file", default="dataset/train_dpo.jsonl")
     parser.add_argument("--val_file", default="dataset/val_dpo.jsonl")
@@ -45,6 +45,7 @@ def parse_args(argv=None):
     parser.add_argument("--rpo_alpha", type=float, default=0.5, help="NLL anchor on chosen (0.0 to disable)")
     parser.add_argument("--learning_rate", type=float, default=2e-5)
     parser.add_argument("--num_train_epochs", type=float, default=1.0)
+    parser.add_argument("--max_steps", type=int, default=-1, help="Optional max optimizer steps (>0 overrides epochs)")
     parser.add_argument("--per_device_train_batch_size", type=int, default=2)
     parser.add_argument("--gradient_accumulation_steps", type=int, default=8)
     parser.add_argument("--max_prompt_length", type=int, default=1536)
@@ -53,10 +54,20 @@ def parse_args(argv=None):
     parser.add_argument("--eval_steps", type=int, default=25)
     parser.add_argument("--save_steps", type=int, default=25)
     parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument("--report_to", type=str, default="none", help="Experiment tracking backend ('none' or 'wandb')")
+    parser.add_argument("--wandb_entity", type=str, default="HealthCareAgent", help="W&B entity/team name")
+    parser.add_argument("--wandb_project", type=str, default="health_care_agent", help="W&B project name")
+    parser.add_argument("--wandb_run_name", type=str, default=None, help="Optional W&B run name")
+    parser.add_argument("--wandb_tags", type=str, default=None, help="Optional comma-separated W&B tags")
+    parser.add_argument(
+        "--include_candidate_hint",
+        action="store_true",
+        help="Include Candidate Target Disease in dynamically formatted prompts (default: False to match SFT)",
+    )
     parser.add_argument(
         "--no_candidate_hint",
         action="store_true",
-        help="Omit Candidate Target Disease in dynamically formatted prompts (defaults to including hint to match SFT)",
+        help="Omit Candidate Target Disease in dynamically formatted prompts (default behavior)",
     )
     parser.add_argument(
         "--dry_run",
@@ -78,7 +89,7 @@ def _read_jsonl_records(path: str) -> List[Dict[str, Any]]:
 
 def format_dpo_example(
     record: Dict[str, Any],
-    include_candidate_hint: bool = True,
+    include_candidate_hint: bool = False,
 ) -> Dict[str, Any]:
     """
     Converts a template-free DPO record (`input`, `chosen`, `rejected`) into
@@ -202,6 +213,12 @@ def freeze_reference_adapter(model: Any, ref_adapter_name: str = "sft_ref") -> N
 def main(argv=None):
     args = parse_args(argv)
     load_hf_token(login_hub=not args.dry_run)
+    include_candidate_hint = args.include_candidate_hint and not args.no_candidate_hint
+    tracking_info = (
+        f"report_to={args.report_to} ({args.wandb_entity}/{args.wandb_project})"
+        if args.report_to == "wandb"
+        else f"report_to={args.report_to}"
+    )
 
     print("=" * 75)
     print(" Post-SFT QLoRA DPO Training (Dual-Adapter Reference)")
@@ -210,15 +227,18 @@ def main(argv=None):
     print(f" Train File:       {args.train_file}")
     print(f" Val File:         {args.val_file}")
     print(f" Output Directory: {args.output_dir}")
+    print(f" Candidate Hint:   {include_candidate_hint}")
     print(
         f" DPO Config:       beta={args.beta}, rpo_alpha={args.rpo_alpha}, "
         f"lr={args.learning_rate}, epochs={args.num_train_epochs}"
+        + (f", max_steps={args.max_steps}" if args.max_steps and args.max_steps > 0 else "")
     )
     print(
         f" Batch / Lengths:  bs={args.per_device_train_batch_size}, "
         f"grad_accum={args.gradient_accumulation_steps}, "
         f"max_prompt={args.max_prompt_length}, max_len={args.max_length}"
     )
+    print(f" Tracking:         {tracking_info}")
     print("=" * 75)
 
     if args.dry_run:
@@ -277,23 +297,39 @@ def main(argv=None):
     )
     base_model.config.use_cache = False
 
-    # Dual-adapter setup: trainable ("dpo") + frozen reference ("sft_ref") on 1 shared 4-bit base
-    model = PeftModel.from_pretrained(
-        base_model,
-        args.sft_adapter_path,
-        is_trainable=True,
-        adapter_name="dpo",
+    # Inspect TRL DPOConfig API before loading PEFT adapters so we handle both legacy and TRL >= 1.x cleanly
+    dpo_config_sig = inspect.signature(DPOConfig.__init__).parameters
+    use_explicit_ref_adapter = (
+        "model_adapter_name" in dpo_config_sig and "ref_adapter_name" in dpo_config_sig
     )
-    load_adapter_sig = inspect.signature(model.load_adapter).parameters
-    if "is_trainable" in load_adapter_sig:
-        model.load_adapter(args.sft_adapter_path, adapter_name="sft_ref", is_trainable=False)
+
+    if use_explicit_ref_adapter:
+        # Legacy TRL (<1.0): trainable ("dpo") + frozen reference ("sft_ref") on 1 shared 4-bit base
+        model = PeftModel.from_pretrained(
+            base_model,
+            args.sft_adapter_path,
+            is_trainable=True,
+            adapter_name="dpo",
+        )
+        load_adapter_sig = inspect.signature(model.load_adapter).parameters
+        if "is_trainable" in load_adapter_sig:
+            model.load_adapter(args.sft_adapter_path, adapter_name="sft_ref", is_trainable=False)
+        else:
+            model.load_adapter(args.sft_adapter_path, adapter_name="sft_ref")
+        freeze_reference_adapter(model, ref_adapter_name="sft_ref")
+        model.set_adapter("dpo")
+        active_adapter = "dpo"
     else:
-        model.load_adapter(args.sft_adapter_path, adapter_name="sft_ref")
-    freeze_reference_adapter(model, ref_adapter_name="sft_ref")
-    model.set_adapter("dpo")
+        # TRL >= 1.x (e.g., 1.19.0): load as "default"; DPOTrainer clones it into a frozen "ref" adapter
+        model = PeftModel.from_pretrained(
+            base_model,
+            args.sft_adapter_path,
+            is_trainable=True,
+        )
+        active_adapter = "default"
+        print("[INFO] TRL will automatically clone the 'default' SFT adapter into a frozen 'ref' reference adapter.")
 
     print("\n[3/4] Loading & formatting DPO preference datasets...")
-    include_candidate_hint = not args.no_candidate_hint
     raw_train = load_dataset("json", data_files=args.train_file, split="train")
     train_dataset = raw_train.map(
         lambda rec: format_dpo_example(rec, include_candidate_hint=include_candidate_hint),
@@ -312,20 +348,15 @@ def main(argv=None):
     )
 
     print("\n[4/4] Configuring TRL DPOTrainer...")
-    dpo_config_sig = inspect.signature(DPOConfig.__init__).parameters
     dpo_kwargs: Dict[str, Any] = {
         "output_dir": args.output_dir,
-        "model_adapter_name": "dpo",
-        "ref_adapter_name": "sft_ref",
         "beta": args.beta,
-        "loss_type": "sigmoid",
         "learning_rate": args.learning_rate,
         "lr_scheduler_type": "cosine",
         "num_train_epochs": args.num_train_epochs,
         "per_device_train_batch_size": args.per_device_train_batch_size,
         "per_device_eval_batch_size": args.per_device_train_batch_size,
         "gradient_accumulation_steps": args.gradient_accumulation_steps,
-        "max_prompt_length": args.max_prompt_length,
         "max_length": args.max_length,
         "bf16": use_bf16,
         "fp16": (not use_bf16 and is_cuda),
@@ -335,14 +366,43 @@ def main(argv=None):
         "save_steps": args.save_steps,
         "save_total_limit": 3,
         "load_best_model_at_end": eval_dataset is not None,
-        "report_to": "none",
         "seed": args.seed,
     }
 
-    if "rpo_alpha" in dpo_config_sig:
-        dpo_kwargs["rpo_alpha"] = args.rpo_alpha if args.rpo_alpha > 0 else None
-    elif args.rpo_alpha > 0:
-        print("[WARNING] Installed TRL version does not support `rpo_alpha`; proceeding with standard sigmoid DPO loss.")
+    if use_explicit_ref_adapter:
+        dpo_kwargs["model_adapter_name"] = "dpo"
+        dpo_kwargs["ref_adapter_name"] = "sft_ref"
+
+    if "max_prompt_length" in dpo_config_sig:
+        dpo_kwargs["max_prompt_length"] = args.max_prompt_length
+
+    if args.rpo_alpha > 0:
+        if "rpo_alpha" in dpo_config_sig:
+            dpo_kwargs["loss_type"] = "sigmoid"
+            dpo_kwargs["rpo_alpha"] = args.rpo_alpha
+        elif "loss_weights" in dpo_config_sig:
+            dpo_kwargs["loss_type"] = ["sigmoid", "sft"]
+            dpo_kwargs["loss_weights"] = [1.0, args.rpo_alpha]
+            print(f"[INFO] Using TRL 1.x NLL-anchored DPO loss: loss_type=['sigmoid', 'sft'], loss_weights=[1.0, {args.rpo_alpha}].")
+        else:
+            dpo_kwargs["loss_type"] = "sigmoid"
+            print("[WARNING] Installed TRL version does not support `rpo_alpha` or `loss_weights`; proceeding with standard sigmoid DPO loss.")
+    else:
+        dpo_kwargs["loss_type"] = "sigmoid"
+
+    if args.max_steps and args.max_steps > 0:
+        dpo_kwargs["max_steps"] = args.max_steps
+
+    if args.report_to == "wandb":
+        os.environ["WANDB_ENTITY"] = args.wandb_entity
+        os.environ["WANDB_PROJECT"] = args.wandb_project
+        if args.wandb_tags:
+            os.environ["WANDB_TAGS"] = args.wandb_tags
+        dpo_kwargs["report_to"] = "wandb"
+        if args.wandb_run_name and "run_name" in dpo_config_sig:
+            dpo_kwargs["run_name"] = args.wandb_run_name
+    else:
+        dpo_kwargs["report_to"] = args.report_to
 
     if "warmup_ratio" in dpo_config_sig:
         dpo_kwargs["warmup_ratio"] = 0.1
@@ -383,8 +443,9 @@ def main(argv=None):
 
     final_dir = os.path.join(args.output_dir, "final_dpo_adapter")
     os.makedirs(final_dir, exist_ok=True)
-    model.save_pretrained(final_dir, selected_adapters=["dpo"])
-    flatten_saved_adapter_dir(final_dir, adapter_name="dpo")
+    model.set_adapter(active_adapter)
+    model.save_pretrained(final_dir, selected_adapters=[active_adapter])
+    flatten_saved_adapter_dir(final_dir, adapter_name=active_adapter)
     tokenizer.save_pretrained(final_dir)
     print(f"Saved DPO adapter to {final_dir}")
 

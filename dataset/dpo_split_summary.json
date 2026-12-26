@@ -1,0 +1,42 @@
+{
+  "input_file": "dataset/raw_dpo_pairs.jsonl",
+  "total_raw_records": 1756,
+  "total_valid_before_balance": 1401,
+  "total_kept_records": 1401,
+  "total_dropped_records": 355,
+  "drop_reasons": {
+    "error_mode_mismatch_expected_ungrounded_positive": 347,
+    "rejected_too_long": 8
+  },
+  "patient_leakage_train_val": 0,
+  "patient_leakage_with_test_benchmark": 0,
+  "config": {
+    "val_ratio": 0.1,
+    "min_length_ratio": 0.5,
+    "max_length_ratio": 2.0,
+    "max_positive_ratio": 0.0,
+    "seed": 42
+  },
+  "splits": {
+    "train_dpo": {
+      "total_records": 1258,
+      "unique_case_ids": 1157,
+      "positive_records": 704,
+      "negative_records": 554,
+      "error_modes": {
+        "FLIP_TO_NEGATIVE": 704,
+        "FLIP_TO_POSITIVE": 554
+      }
+    },
+    "val_dpo": {
+      "total_records": 143,
+      "unique_case_ids": 128,
+      "positive_records": 76,
+      "negative_records": 67,
+      "error_modes": {
+        "FLIP_TO_NEGATIVE": 76,
+        "FLIP_TO_POSITIVE": 67
+      }
+    }
+  }
+}

@@ -1745,6 +1745,149 @@ def _load_cases_from_source(data_path: str) -> List[Dict[str, Any]]:
     return cases
 
 
+def _log_eval_to_wandb(args, run_metadata: Dict[str, Any], payload: Dict[str, Any]) -> None:
+    """Logs evaluation scalar metrics and per-disease table to Weights & Biases."""
+    if not args.wandb_log or args.dry_run:
+        return
+    try:
+        import wandb
+
+        include_hint = bool(
+            getattr(args, "include_candidate_hint", False)
+            and not getattr(args, "no_candidate_hint", False)
+        )
+        tags = [t.strip() for t in args.wandb_tags.split(",") if t.strip()] if args.wandb_tags else None
+        model_tag = (args.base_model or "model").split("/")[-1]
+        hint_tag = "hint" if include_hint else "nohint"
+        run_name = args.wandb_run_name or f"eval_{args.eval_mode}_{model_tag}_{hint_tag}"
+
+        run = wandb.init(
+            entity=args.wandb_entity,
+            project=args.wandb_project,
+            name=run_name,
+            tags=tags,
+            config={**run_metadata, "include_candidate_hint": include_hint},
+            job_type="eval",
+        )
+        try:
+            log_dict: Dict[str, Any] = {}
+            if "comparison" in payload:
+                comp = payload["comparison"]
+                b_m = payload["base_metrics"]
+                f_m = payload["finetuned_metrics"]
+
+                b_lad = b_m.get("label_aware_diagnostics", {})
+                f_lad = f_m.get("label_aware_diagnostics", {})
+                b_sem = b_m.get("semantic_evaluation", {})
+                f_sem = f_m.get("semantic_evaluation", {})
+                b_clin = b_m.get("clinical_semantic_evaluation", {})
+                f_clin = f_m.get("clinical_semantic_evaluation", {})
+                b_lex = b_m.get("lexical_overlap", {})
+                f_lex = f_m.get("lexical_overlap", {})
+                b_prot = b_m.get("protocol_adherence", {})
+                f_prot = f_m.get("protocol_adherence", {})
+                trans = comp.get("case_transitions", {})
+
+                scalar_pairs = [
+                    ("balanced_accuracy", b_lad.get("balanced_accuracy"), f_lad.get("balanced_accuracy")),
+                    ("macro_f1", b_lad.get("macro_f1"), f_lad.get("macro_f1")),
+                    ("sensitivity", b_lad.get("positive_metrics", {}).get("sensitivity_recall"), f_lad.get("positive_metrics", {}).get("sensitivity_recall")),
+                    ("specificity", b_lad.get("negative_metrics", {}).get("specificity_rule_out_accuracy"), f_lad.get("negative_metrics", {}).get("specificity_rule_out_accuracy")),
+                    ("clinical_success_rate", b_clin.get("fair_clinical_success_rate"), f_clin.get("fair_clinical_success_rate")),
+                    ("bertscore_recall", b_sem.get("bertscore_recall"), f_sem.get("bertscore_recall")),
+                    ("bertscore_f1", b_sem.get("bertscore_f1"), f_sem.get("bertscore_f1")),
+                    ("bertscore_precision", b_sem.get("bertscore_precision"), f_sem.get("bertscore_precision")),
+                    ("rougeL_recall", b_lex.get("mean_rougeL_recall"), f_lex.get("mean_rougeL_recall")),
+                    ("rougeL_f1", b_lex.get("mean_rougeL"), f_lex.get("mean_rougeL")),
+                    ("avg_hallucinations", b_clin.get("avg_hallucinations_per_case"), f_clin.get("avg_hallucinations_per_case")),
+                    ("disease_header_match", b_prot.get("disease_in_header_rate"), f_prot.get("disease_in_header_rate")),
+                ]
+                for key, b_v, f_v in scalar_pairs:
+                    if b_v is not None:
+                        log_dict[f"eval/base_{key}"] = b_v
+                    if f_v is not None:
+                        log_dict[f"eval/ft_{key}"] = f_v
+                    if b_v is not None and f_v is not None:
+                        log_dict[f"eval/delta_{key}"] = round(f_v - b_v, 4)
+
+                log_dict["eval/wins"] = trans.get("clinical_improved_count", 0)
+                log_dict["eval/regressions"] = trans.get("clinical_regressed_count", 0)
+                log_dict["eval/net_clinical_gain"] = trans.get("net_clinical_gain", 0)
+
+                table = wandb.Table(
+                    columns=[
+                        "disease", "samples", "pos", "neg", "base_acc", "ft_acc",
+                        "ft_sens", "ft_spec", "base_bertscore_f1", "ft_bertscore_f1", "ft_rougeL_recall",
+                    ]
+                )
+                ft_pd = f_m.get("per_disease_breakdown", {})
+                for dis, s in sorted(comp.get("per_disease_comparison", {}).items()):
+                    det = ft_pd.get(dis, {})
+                    table.add_data(
+                        dis,
+                        s.get("samples", 0),
+                        s.get("positive_samples", 0),
+                        s.get("negative_samples", 0),
+                        s.get("base_label_acc"),
+                        s.get("ft_label_acc"),
+                        det.get("positive_sensitivity"),
+                        det.get("negative_specificity"),
+                        s.get("base_bertscore_f1"),
+                        s.get("ft_bertscore_f1"),
+                        s.get("ft_rougeL_recall"),
+                    )
+                log_dict["eval/per_disease_table"] = table
+            else:
+                lad = payload.get("label_aware_diagnostics", {})
+                sem = payload.get("semantic_evaluation", {})
+                clin = payload.get("clinical_semantic_evaluation", {})
+                lex = payload.get("lexical_overlap", {})
+                prot = payload.get("protocol_adherence", {})
+                log_dict.update({
+                    "eval/balanced_accuracy": lad.get("balanced_accuracy"),
+                    "eval/macro_f1": lad.get("macro_f1"),
+                    "eval/sensitivity": lad.get("positive_metrics", {}).get("sensitivity_recall"),
+                    "eval/specificity": lad.get("negative_metrics", {}).get("specificity_rule_out_accuracy"),
+                    "eval/clinical_success_rate": clin.get("fair_clinical_success_rate"),
+                    "eval/bertscore_recall": sem.get("bertscore_recall"),
+                    "eval/bertscore_f1": sem.get("bertscore_f1"),
+                    "eval/bertscore_precision": sem.get("bertscore_precision"),
+                    "eval/rougeL_recall": lex.get("mean_rougeL_recall"),
+                    "eval/rougeL_f1": lex.get("mean_rougeL"),
+                    "eval/avg_hallucinations": clin.get("avg_hallucinations_per_case"),
+                    "eval/disease_header_match": prot.get("disease_in_header_rate"),
+                })
+                table = wandb.Table(
+                    columns=[
+                        "disease", "samples", "pos", "neg", "label_acc",
+                        "sens", "spec", "bertscore_f1", "rougeL_recall",
+                    ]
+                )
+                for dis, s in sorted(payload.get("per_disease_breakdown", {}).items()):
+                    table.add_data(
+                        dis,
+                        s.get("total_samples", 0),
+                        s.get("positive_samples", 0),
+                        s.get("negative_samples", 0),
+                        s.get("label_accuracy"),
+                        s.get("positive_sensitivity"),
+                        s.get("negative_specificity"),
+                        s.get("bertscore_f1"),
+                        s.get("mean_rougeL_recall"),
+                    )
+                log_dict["eval/per_disease_table"] = table
+
+            run.log(log_dict)
+            for k, v in log_dict.items():
+                if not isinstance(v, wandb.Table):
+                    run.summary[k] = v
+            print(f"[SUCCESS] Logged evaluation results to W&B: {args.wandb_entity}/{args.wandb_project} ({run_name})")
+        finally:
+            run.finish()
+    except Exception as e:
+        print(f"[WARNING] W&B eval logging skipped: {e}")
+
+
 def main():
     default_adapter = "./qlora_sft_output/final_adapter"
     default_dataset = DEFAULT_TEST_FILE if os.path.exists(DEFAULT_TEST_FILE) else DEFAULT_SOAP_DIR
@@ -1799,6 +1942,11 @@ def main():
     parser.add_argument("--device", type=str, default="auto", choices=["auto", "cuda", "mps", "cpu"])
     parser.add_argument("--no_4bit", action="store_true", help="Disable 4-bit NF4 quantization")
     parser.add_argument("--dry_run", action="store_true", help="Validate label-aware and semantic metrics without GPU")
+    parser.add_argument("--wandb_log", action="store_true", help="Log evaluation metrics and per-disease table to W&B")
+    parser.add_argument("--wandb_entity", type=str, default="HealthCareAgent", help="W&B entity/team name")
+    parser.add_argument("--wandb_project", type=str, default="health_care_agent", help="W&B project name")
+    parser.add_argument("--wandb_run_name", type=str, default=None, help="Optional W&B evaluation run name")
+    parser.add_argument("--wandb_tags", type=str, default=None, help="Optional comma-separated W&B tags")
 
     args = parser.parse_args()
     load_hf_token(login_hub=not args.dry_run)
@@ -2079,21 +2227,22 @@ def main():
         print_comparison_report(comparison)
 
         comp_summary_file = os.path.join(args.output_dir, "comparison_summary.json")
+        comp_payload = {
+            "metadata": run_metadata,
+            "comparison": {
+                "total_evaluated": comparison["total_evaluated"],
+                "clinical_metrics": comparison["clinical_metrics"],
+                "semantic_metrics": comparison["semantic_metrics"],
+                "protocol_metrics": comparison["protocol_metrics"],
+                "reasoning_text_deltas": comparison["reasoning_text_deltas"],
+                "case_transitions": comparison["case_transitions"],
+                "per_disease_comparison": comparison["per_disease_comparison"],
+            },
+            "base_metrics": base_metrics,
+            "finetuned_metrics": ft_metrics,
+        }
         with open(comp_summary_file, "w", encoding="utf-8") as f:
-            json.dump({
-                "metadata": run_metadata,
-                "comparison": {
-                    "total_evaluated": comparison["total_evaluated"],
-                    "clinical_metrics": comparison["clinical_metrics"],
-                    "semantic_metrics": comparison["semantic_metrics"],
-                    "protocol_metrics": comparison["protocol_metrics"],
-                    "reasoning_text_deltas": comparison["reasoning_text_deltas"],
-                    "case_transitions": comparison["case_transitions"],
-                    "per_disease_comparison": comparison["per_disease_comparison"],
-                },
-                "base_metrics": base_metrics,
-                "finetuned_metrics": ft_metrics,
-            }, f, indent=2)
+            json.dump(comp_payload, f, indent=2)
 
         cases_file = os.path.join(args.output_dir, "comparison_cases.jsonl")
         wins_file = os.path.join(args.output_dir, "clinical_wins.jsonl")
@@ -2123,6 +2272,7 @@ def main():
             metadata=run_metadata,
         )
         print(f"[SUCCESS] Markdown Report Saved:      {report_file}")
+        _log_eval_to_wandb(args, run_metadata, comp_payload)
 
     elif args.eval_mode == "finetuned":
         if not os.path.exists(args.adapter_path):
@@ -2153,6 +2303,7 @@ def main():
             metadata=run_metadata,
         )
         print(f"[SUCCESS] Markdown Report Saved:      {report_file}")
+        _log_eval_to_wandb(args, run_metadata, ft_metrics)
 
     elif args.eval_mode == "base":
         base_records, base_metrics = evaluate_model_on_cases(
@@ -2176,6 +2327,7 @@ def main():
             metadata=run_metadata,
         )
         print(f"[SUCCESS] Markdown Report Saved:      {report_file}")
+        _log_eval_to_wandb(args, run_metadata, base_metrics)
 
 
 if __name__ == "__main__":

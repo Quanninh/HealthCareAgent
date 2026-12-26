@@ -315,7 +315,9 @@ class TestDPOPipeline(unittest.TestCase):
 
     def test_train_dpo_defaults_and_adapter_flatten(self):
         args = parse_dpo_args([])
-        self.assertEqual(args.base_model, "meta-llama/Meta-Llama-3-8B-Instruct")
+        self.assertEqual(args.base_model, "meta-llama/Llama-3.1-8B-Instruct")
+        self.assertFalse(args.include_candidate_hint)
+        self.assertEqual(args.report_to, "none")
         self.assertEqual(args.beta, 0.1)
         self.assertEqual(args.rpo_alpha, 0.5)
         self.assertEqual(args.learning_rate, 2e-5)
