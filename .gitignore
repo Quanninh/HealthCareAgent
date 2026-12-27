@@ -28,6 +28,7 @@ htmlcov/
 
 # Model & Large NLP Assets
 checkpoints/smoke_test/
+checkpoints/dpo_*/
 models/
 MedCAT/
 .huggingface/
