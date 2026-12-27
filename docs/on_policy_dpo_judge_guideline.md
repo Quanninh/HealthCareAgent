@@ -78,7 +78,7 @@ Before spending any API credits, parse every SFT candidate using `parse_structur
 #### Core Safeguards
 1. **SOAP Grounding:** Always include the patient's SOAP presentation (`clinical_presentation`) in the judge prompt so the judge verifies factual grounding rather than writing polish.
 2. **Randomized A/B Order:** Randomly assign `(GT, SFT)` to `(Response A, Response B)` per case and record `gt_position` (`"A"` or `"B"`) to prevent position bias.
-3. **Ground-Truth Anchor Rule:** Never automatically set `chosen = SFT, rejected = GT`. LLM judges can be fooled by fluent, verbose hallucinations. Only accept pairs where `GT` clearly wins; quarantine any case where the judge prefers `SFT` into a separate review file (`dataset/judge_sft_preferred_audit.jsonl`).
+3. **Ground-Truth Anchor Rule:** Never automatically set `chosen = SFT, rejected = GT`. LLM judges can be fooled by fluent, verbose hallucinations. Only accept pairs where `GT` clearly wins; quarantine any case where the judge prefers `SFT` into a separate review file (`dataset/dpo_dataset/dpo_logs/judge_sft_preferred_audit.jsonl`).
 4. **Drop Ties & Slight Margins:** Only keep pairs with `margin == "clear"`. Near-ties add gradient noise to DPO.
 
 #### Judge System Prompt (Ready for OpenRouter)

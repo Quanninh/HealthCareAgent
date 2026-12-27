@@ -203,10 +203,9 @@ python3 RLHF/judge_onpolicy_dpo.py \
   --input_file dataset/sft_onpolicy_candidates.jsonl \
   --output_file dataset/raw_dpo_onpolicy.jsonl \
   --model openai/gpt-4.1-mini \
-  --escalation_model openai/gpt-4.1 \
-  --max_escalations 400
+  --escalation_model openai/gpt-4.1
 ```
-> Any case where the judge prefers SFT over GT is quarantined to `dataset/judge_sft_preferred_audit.jsonl` for manual review (never auto-flipped).
+> Any case where the judge prefers SFT over GT is quarantined to `dataset/dpo_dataset/dpo_logs/judge_sft_preferred_audit.jsonl` for manual review (never auto-flipped).
 
 ### 6.5 Step 4 & 5 — Prepare Split, Train DPO & Evaluate
 ```bash
@@ -214,13 +213,13 @@ python3 RLHF/prepare_dpo_dataset.py \
   --input_file dataset/raw_dpo_onpolicy.jsonl \
   --train_output dataset/train_dpo_onpolicy.jsonl \
   --val_output dataset/val_dpo_onpolicy.jsonl \
-  --summary_output dataset/dpo_onpolicy_split_summary.json
+  --summary_output dataset/dpo_dataset/dpo_logs/dpo_onpolicy_split_summary.json
 
 python3 RLHF/train_dpo.py \
   --base_model meta-llama/Llama-3.1-8B-Instruct \
   --sft_adapter_path checkpoints/final_adapter \
-  --train_file dataset/train_dpo_onpolicy.jsonl \
-  --val_file dataset/val_dpo_onpolicy.jsonl \
+  --train_file dataset/dpo_dataset/train_dpo_onpolicy.jsonl \
+  --val_file dataset/dpo_dataset/val_dpo_onpolicy.jsonl \
   --output_dir outputs/dpo_onpolicy_qlora \
   --beta 0.1 \
   --rpo_alpha 0.5 \
@@ -229,7 +228,7 @@ python3 RLHF/train_dpo.py \
 
 python3 finetune/evaluate_model.py \
   --eval_mode compare \
-  --model_name_or_path meta-llama/Llama-3.1-8B-Instruct \
+  --base_model meta-llama/Llama-3.1-8B-Instruct \
   --adapter_path outputs/dpo_onpolicy_qlora/final_dpo_adapter \
   --dataset_path dataset/test_benchmark.jsonl \
   --output_dir eval_results/dpo_onpolicy_comparison

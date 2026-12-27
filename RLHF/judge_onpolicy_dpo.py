@@ -479,14 +479,14 @@ def _iter_jsonl_records(path: Path) -> List[Dict[str, Any]]:
 def run_triage_and_judge(
     input_file: str,
     output_file: str = "dataset/raw_dpo_onpolicy.jsonl",
-    audit_file: str = "dataset/judge_sft_preferred_audit.jsonl",
-    log_file: str = "dataset/judge_onpolicy_log.jsonl",
-    summary_file: Optional[str] = "dataset/onpolicy_dpo_summary.json",
+    audit_file: str = "dataset/dpo_dataset/dpo_logs/judge_sft_preferred_audit.jsonl",
+    log_file: str = "dataset/dpo_dataset/dpo_logs/judge_onpolicy_log.jsonl",
+    summary_file: Optional[str] = "dataset/dpo_dataset/dpo_logs/onpolicy_dpo_summary.json",
     test_benchmark_file: Optional[str] = "dataset/test_benchmark.jsonl",
     model: str = "openai/gpt-4.1-mini",
     confirm_swapped: bool = False,
     escalation_model: Optional[str] = None,
-    max_escalations: int = 400,
+    max_escalations: int = 0,
     max_tokens: int = 200,
     max_retries: int = 5,
     min_length_ratio: float = 0.5,
@@ -735,7 +735,7 @@ def run_triage_and_judge(
                 elif (
                     escalation_model
                     and d1 in ("discard_slight", "quarantine_sft_preferred")
-                    and escalations_used < max_escalations
+                    and (max_escalations <= 0 or escalations_used < max_escalations)
                 ):
                     gt_pos_esc = choose_gt_position(seed, pair_id, salt="escalation")
                     ve, me, de = _run_one_call(
@@ -851,9 +851,9 @@ def parse_args(argv=None):
     )
     parser.add_argument("--input_file", default="dataset/sft_onpolicy_candidates.jsonl")
     parser.add_argument("--output_file", default="dataset/raw_dpo_onpolicy.jsonl")
-    parser.add_argument("--audit_file", default="dataset/judge_sft_preferred_audit.jsonl")
-    parser.add_argument("--log_file", default="dataset/judge_onpolicy_log.jsonl")
-    parser.add_argument("--summary_file", default="dataset/onpolicy_dpo_summary.json")
+    parser.add_argument("--audit_file", default="dataset/dpo_dataset/dpo_logs/judge_sft_preferred_audit.jsonl")
+    parser.add_argument("--log_file", default="dataset/dpo_dataset/dpo_logs/judge_onpolicy_log.jsonl")
+    parser.add_argument("--summary_file", default="dataset/dpo_dataset/dpo_logs/onpolicy_dpo_summary.json")
     parser.add_argument("--test_benchmark_file", default="dataset/test_benchmark.jsonl")
     parser.add_argument(
         "--model",
@@ -871,7 +871,12 @@ def parse_args(argv=None):
         default=None,
         help="Option B: Stage-2 escalation model for slight/SFT-preferred verdicts (e.g., openai/gpt-4.1)",
     )
-    parser.add_argument("--max_escalations", type=int, default=400)
+    parser.add_argument(
+        "--max_escalations",
+        type=int,
+        default=0,
+        help="0 = unlimited escalations (set a positive integer to cap)",
+    )
     parser.add_argument("--max_tokens", type=int, default=200)
     parser.add_argument("--max_retries", type=int, default=5)
     parser.add_argument("--min_length_ratio", type=float, default=0.5)
