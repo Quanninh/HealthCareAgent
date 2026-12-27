@@ -266,7 +266,50 @@ python3 finetune/evaluate_model.py \
 
 ---
 
-## Phase 6: Troubleshooting & Common Pitfalls
+## Phase 6: Post-SFT On-Policy DPO (`RLHF/train_dpo.py`)
+
+For full DPO data generation and LLM-as-a-Judge steps, see `RLHF/RUNNING_DPO.md`.
+
+### 6.1 Prepare Length-Matched & Class-Balanced Split
+```bash
+python3 RLHF/prepare_dpo_dataset.py \
+  --input_file dataset/dpo_dataset/raw_dpo_onpolicy.jsonl \
+  --train_output dataset/dpo_dataset/train_dpo_onpolicy.jsonl \
+  --val_output dataset/dpo_dataset/val_dpo_onpolicy.jsonl \
+  --summary_output dataset/dpo_dataset/dpo_logs/dpo_onpolicy_split_summary.json \
+  --min_length_ratio 0.85 \
+  --max_length_ratio 1.15 \
+  --max_positive_ratio 1.0
+```
+
+### 6.2 Train Post-SFT On-Policy DPO (Default Hyperparameters)
+```bash
+python3 RLHF/train_dpo.py \
+  --base_model meta-llama/Llama-3.1-8B-Instruct \
+  --sft_adapter_path checkpoints/final_adapter \
+  --train_file dataset/dpo_dataset/train_dpo_onpolicy.jsonl \
+  --val_file dataset/dpo_dataset/val_dpo_onpolicy.jsonl \
+  --output_dir checkpoints/dpo_onpolicy_8b_sft \
+  --beta 0.2 \
+  --rpo_alpha 0.1 \
+  --learning_rate 5e-6 \
+  --num_train_epochs 1.0 \
+  --per_device_train_batch_size 2 \
+  --gradient_accumulation_steps 8 \
+  --no_candidate_hint
+```
+
+| Flag | Default | Description |
+| :--- | :--- | :--- |
+| `--beta` | `0.2` | KL constraint strength keeping DPO close to SFT reference. |
+| `--rpo_alpha` | `0.1` | Light NLL anchor on `chosen` to prevent likelihood displacement without over-shifting class prior. |
+| `--learning_rate` | `5e-6` | Conservative post-SFT learning rate for QLoRA DPO. |
+| `--num_train_epochs` | `1.0` | Training epochs. |
+| `--per_device_train_batch_size` | `2` | Per-device batch size (`grad_accum=8` → effective batch size `16`). |
+
+---
+
+## Phase 7: Troubleshooting & Common Pitfalls
 
 1. **CUDA Out of Memory (OOM):**
    * Lower `--batch_size 1` and increase `--gradient_accumulation_steps 16` or `32`.

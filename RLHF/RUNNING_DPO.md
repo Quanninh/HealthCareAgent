@@ -95,17 +95,18 @@ python3 RLHF/train_dpo.py \
 ### 4.2 Full DPO Training (GPU)
 ```bash
 python3 RLHF/train_dpo.py \
-  --base_model meta-llama/Meta-Llama-3-8B-Instruct \
+  --base_model meta-llama/Llama-3.1-8B-Instruct \
   --sft_adapter_path checkpoints/final_adapter \
   --train_file dataset/train_dpo.jsonl \
   --val_file dataset/val_dpo.jsonl \
   --output_dir outputs/dpo_qlora \
-  --beta 0.1 \
-  --rpo_alpha 0.5 \
-  --learning_rate 2e-5 \
+  --beta 0.2 \
+  --rpo_alpha 0.1 \
+  --learning_rate 5e-6 \
   --num_train_epochs 1.0 \
   --per_device_train_batch_size 2 \
-  --gradient_accumulation_steps 8
+  --gradient_accumulation_steps 8 \
+  --no_candidate_hint
 ```
 
 The trained adapter is saved to `outputs/dpo_qlora/final_dpo_adapter`.
@@ -210,26 +211,32 @@ python3 RLHF/judge_onpolicy_dpo.py \
 ### 6.5 Step 4 & 5 — Prepare Split, Train DPO & Evaluate
 ```bash
 python3 RLHF/prepare_dpo_dataset.py \
-  --input_file dataset/raw_dpo_onpolicy.jsonl \
-  --train_output dataset/train_dpo_onpolicy.jsonl \
-  --val_output dataset/val_dpo_onpolicy.jsonl \
-  --summary_output dataset/dpo_dataset/dpo_logs/dpo_onpolicy_split_summary.json
+  --input_file dataset/dpo_dataset/raw_dpo_onpolicy.jsonl \
+  --train_output dataset/dpo_dataset/train_dpo_onpolicy.jsonl \
+  --val_output dataset/dpo_dataset/val_dpo_onpolicy.jsonl \
+  --summary_output dataset/dpo_dataset/dpo_logs/dpo_onpolicy_split_summary.json \
+  --min_length_ratio 0.85 \
+  --max_length_ratio 1.15 \
+  --max_positive_ratio 1.0
 
 python3 RLHF/train_dpo.py \
   --base_model meta-llama/Llama-3.1-8B-Instruct \
   --sft_adapter_path checkpoints/final_adapter \
   --train_file dataset/dpo_dataset/train_dpo_onpolicy.jsonl \
   --val_file dataset/dpo_dataset/val_dpo_onpolicy.jsonl \
-  --output_dir outputs/dpo_onpolicy_qlora \
-  --beta 0.1 \
-  --rpo_alpha 0.5 \
-  --learning_rate 2e-5 \
-  --num_train_epochs 1.0
+  --output_dir checkpoints/dpo_onpolicy_8b_sft \
+  --beta 0.2 \
+  --rpo_alpha 0.1 \
+  --learning_rate 5e-6 \
+  --num_train_epochs 1.0 \
+  --per_device_train_batch_size 2 \
+  --gradient_accumulation_steps 8 \
+  --no_candidate_hint
 
 python3 finetune/evaluate_model.py \
   --eval_mode compare \
   --base_model meta-llama/Llama-3.1-8B-Instruct \
-  --adapter_path outputs/dpo_onpolicy_qlora/final_dpo_adapter \
+  --adapter_path checkpoints/dpo_onpolicy_8b_sft/final_dpo_adapter \
   --dataset_path dataset/test_benchmark.jsonl \
-  --output_dir eval_results/dpo_onpolicy_comparison
+  --output_dir eval_results/dpo_onpolicy_8b_sft
 ```
