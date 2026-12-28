@@ -13,7 +13,7 @@ All commands below assume you are running from the **repository root** (`HealthC
 | **1** | Environment Setup | `python3 -m venv venv && source venv/bin/activate` |
 | **2** | Install Dependencies | `pip install -r finetune/requirements.txt` |
 | **3** | Hugging Face Auth | Put `HF_TOKEN=hf_...` in `finetune/.env` (or `export HF_TOKEN=...` / `huggingface-cli login`) |
-| **4** | Pre-Flight Unit Tests | `python3 finetune/test_qlora_pipeline.py` |
+| **4** | Pre-Flight Unit Tests | `python3 test/test_qlora_pipeline.py` |
 | **5** | Dataset Format Check | `python3 finetune/train_qlora.py --dry_run --dataset_path dataset/train_sft.jsonl --max_samples 1` |
 | **6A** | **Full SFT QLoRA Training** | `python3 finetune/train_qlora.py --dataset_path dataset/train_sft.jsonl --epochs 2 --output_dir ./qlora_sft_output` |
 | **6B** | **Fast Smoke Test (10 cases)** | `python3 finetune/train_qlora.py --dataset_path dataset/train_sft.jsonl --max_samples 10 --epochs 1 --output_dir ./qlora_smoke_test` |
@@ -75,7 +75,7 @@ Always run dry-run validation before committing GPU compute hours.
 ### 2.1 Run Unit Tests
 Verifies prompt formatting (`include_candidate_hint=True/False`), ChatML/Alpaca loading, `NEGATIVE` record handling, `--label_filter`, metric calculations, and completion loss masking:
 ```bash
-python3 finetune/test_qlora_pipeline.py
+python3 test/test_qlora_pipeline.py
 ```
 
 ### 2.2 Dry-Run Dataset & Prompt Inspection (ChatML Format)
@@ -266,7 +266,50 @@ python3 finetune/evaluate_model.py \
 
 ---
 
-## Phase 6: Troubleshooting & Common Pitfalls
+## Phase 6: Post-SFT On-Policy DPO (`RLHF/train_dpo.py`)
+
+For full DPO data generation and LLM-as-a-Judge steps, see `RLHF/RUNNING_DPO.md`.
+
+### 6.1 Prepare Length-Matched & Class-Balanced Split
+```bash
+python3 RLHF/prepare_dpo_dataset.py \
+  --input_file dataset/dpo_dataset/raw_dpo_onpolicy.jsonl \
+  --train_output dataset/dpo_dataset/train_dpo_onpolicy.jsonl \
+  --val_output dataset/dpo_dataset/val_dpo_onpolicy.jsonl \
+  --summary_output dataset/dpo_dataset/dpo_logs/dpo_onpolicy_split_summary.json \
+  --min_length_ratio 0.85 \
+  --max_length_ratio 1.15 \
+  --max_positive_ratio 1.0
+```
+
+### 6.2 Train Post-SFT On-Policy DPO (Default Hyperparameters)
+```bash
+python3 RLHF/train_dpo.py \
+  --base_model meta-llama/Llama-3.1-8B-Instruct \
+  --sft_adapter_path checkpoints/final_adapter \
+  --train_file dataset/dpo_dataset/train_dpo_onpolicy.jsonl \
+  --val_file dataset/dpo_dataset/val_dpo_onpolicy.jsonl \
+  --output_dir checkpoints/dpo_onpolicy_8b_sft \
+  --beta 0.2 \
+  --rpo_alpha 0.1 \
+  --learning_rate 5e-6 \
+  --num_train_epochs 1.0 \
+  --per_device_train_batch_size 2 \
+  --gradient_accumulation_steps 8 \
+  --no_candidate_hint
+```
+
+| Flag | Default | Description |
+| :--- | :--- | :--- |
+| `--beta` | `0.2` | KL constraint strength keeping DPO close to SFT reference. |
+| `--rpo_alpha` | `0.1` | Light NLL anchor on `chosen` to prevent likelihood displacement without over-shifting class prior. |
+| `--learning_rate` | `5e-6` | Conservative post-SFT learning rate for QLoRA DPO. |
+| `--num_train_epochs` | `1.0` | Training epochs. |
+| `--per_device_train_batch_size` | `2` | Per-device batch size (`grad_accum=8` → effective batch size `16`). |
+
+---
+
+## Phase 7: Troubleshooting & Common Pitfalls
 
 1. **CUDA Out of Memory (OOM):**
    * Lower `--batch_size 1` and increase `--gradient_accumulation_steps 16` or `32`.
