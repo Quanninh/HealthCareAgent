@@ -28,7 +28,8 @@ htmlcov/
 .ipynb_checkpoints/
 
 # Model & Large NLP Assets
-checkpoints/
+checkpoints/smoke_test/
+checkpoints/dpo_*/
 models/
 MedCAT/
 .huggingface/
