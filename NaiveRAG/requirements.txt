@@ -1,0 +1,9 @@
+sentence-transformers
+chromadb
+ragas
+langchain-core
+langchain-community
+langchain-ollama
+langchain-text-splitters
+pandas
+torch
