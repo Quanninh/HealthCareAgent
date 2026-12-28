@@ -20,3 +20,7 @@ MedCAT/
 # OS artifacts
 .DS_Store
 Thumbs.db
+logs/
+
+rag.slurm
+graph_viewer.html
