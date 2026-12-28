@@ -1,3 +1,4 @@
+# this is inside main branch
 # Environment & Secrets
 .env
 .env.*
@@ -124,3 +125,10 @@ rag-anything/rag_eval_langsmith_ragas
 *.vrb
 document/references.bib
 references.bib
+
+# Untracked artifacts from other branches
+data/mismacht-gpt-oss/outputs/
+scripts/join_audit_results.py
+
+# agent orchestration file
+/.motherboard
