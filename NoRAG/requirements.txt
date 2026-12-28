@@ -1,0 +1,7 @@
+sentence-transformers
+ragas
+langchain-core
+langchain-community
+langchain-ollama
+pandas
+torch

@@ -1,0 +1,32 @@
+{
+  "dry_run": true,
+  "input_file": "dataset/sft_onpolicy_candidates.jsonl",
+  "records_inspected": 1756,
+  "leakage_skipped": 0,
+  "triage_breakdown": {
+    "auto_pair:FLIP_TO_NEGATIVE": 281,
+    "auto_pair:FLIP_TO_POSITIVE": 269,
+    "auto_pair:WRONG_TARGET_DISEASE": 330,
+    "route_to_judge": 876
+  },
+  "judge_calls_needed": 876,
+  "model": "openai/gpt-4.1-mini"
+}
+
+--- Sample Randomized A/B Judge User Prompt ---
+=== TARGET DISEASE ===
+Aspergillosis
+
+=== CLINICAL PRESENTATION (SOAP NOTE) ===
+A 60-year-old white male with multiply relapsed acute myeloid leukemia presented with a 3-day history of neutropenic fever and headache.
+
+Diagnosed with AML M1 in February 2005 and relapsing after 7+3/HiDAC, FLAG-Ida, non-myeloablative unrelated-donor allogeneic SCT (December 2006), and two doses of gemtuzumab ozogamicin (April 2007), the patient was readmitted in May 2007 with 3 days of neutropenic fever and headache. During hospitalization, he exhibited refractory anemia with an unexpectedly high packed RBC transfusion requirement (9 units in the first 10 days) and developed mild self-resolving diarrhea.
+
+Relapsed acute myeloid leukemia (AML FAB M1, diagnosed February 2005) status post induction/consolidation chemotherapy, FLAG-Ida salvage, non-myeloablative unrelated allogeneic stem cell transplant (December 2006), and gemtuzumab ozogamicin (April 2007).
+
+Positive for fever, headache (3 days), vesicular back lesion, and mild transient in-hospital diarrhea.
+
+Febrile on admission with a 4-cm vesicular skin lesion on his back; physical examination was otherwise unremarkable.
+
+Admission CBC showed severe pancytopenia: WBC 200/mm3, hemoglobin 8.9 g/dL (falling to 7.9 g/dL despite repeated RBC transfusions), and platelets 2,000/mm3. Hemolysis workup revealed markedly elevated LDH of 1,840 U/L (declinin
+...[truncated]

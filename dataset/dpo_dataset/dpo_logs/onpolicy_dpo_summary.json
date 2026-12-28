@@ -1,0 +1,39 @@
+{
+  "dry_run": false,
+  "input_file": "dataset/sft_onpolicy_candidates.jsonl",
+  "output_file": "dataset/raw_dpo_onpolicy.jsonl",
+  "audit_file": "dataset/judge_sft_preferred_audit.jsonl",
+  "log_file": "dataset/judge_onpolicy_log.jsonl",
+  "model": "openai/gpt-4.1-mini",
+  "confirm_swapped": false,
+  "escalation_model": "openai/gpt-4.1",
+  "triage_only": false,
+  "processed_now": 1756,
+  "skipped_existing": 0,
+  "skipped_leakage": 0,
+  "judge_calls_made_now": 1095,
+  "escalations_used_now": 219,
+  "decisions_this_run": {
+    "discard_slight": 5,
+    "discard_tie": 52,
+    "keep": 710,
+    "keep_deterministic": 880,
+    "quarantine_sft_preferred": 109
+  },
+  "kept_labels_this_run": {
+    "NEGATIVE": 590,
+    "POSITIVE": 1000
+  },
+  "kept_error_modes_this_run": {
+    "FLIP_TO_NEGATIVE": 281,
+    "FLIP_TO_POSITIVE": 269,
+    "UNGROUNDED_REASONING": 710,
+    "WRONG_TARGET_DISEASE": 330
+  },
+  "selection_sources_this_run": {
+    "deterministic_format_or_disease": 330,
+    "deterministic_label_mismatch": 550,
+    "llm_judge": 657,
+    "llm_judge_escalated": 219
+  }
+}
