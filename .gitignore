@@ -3,6 +3,9 @@
 .env
 .env.*
 !.env.example
+
+# Python cache & artifacts
+
 venv/
 .venv/
 env/
@@ -14,6 +17,18 @@ __pycache__/
 *.py[cod]
 *$py.class
 *.so
+.pytest_cache/
+
+# Datasets, model packs, and local reference files
+medical_datasets
+payload_for_ref
+/payload_for_ref/payloads
+MedCAT/
+*.zip
+
+# OS artifacts
+.DS_Store
+Thumbs.db
 .cache/
 *.cache
 
@@ -106,6 +121,8 @@ related_materials
 rag-anything/rag_eval_langsmith_ragas
 
 *.slurm
+rag.slurm
+graph_viewer.html
 
 # LaTeX Build Artifacts & Bibliography
 *.aux
