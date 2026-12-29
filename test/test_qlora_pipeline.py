@@ -24,7 +24,6 @@ sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")
 
 from finetune.dataset_loader import (
     load_dataset_from_path,
-    load_clinical_soap_dataset,
     format_positive_diseases_prompt,
     format_soap_presentation,
     extract_claims_from_presentation,

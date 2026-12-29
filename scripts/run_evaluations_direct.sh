@@ -34,7 +34,7 @@ echo ""
 echo "=========================================================="
 echo ">>> STEP 1/2: Evaluating 30 Pilot Patient Queries"
 echo "=========================================================="
-"$PYTHON" -u lightRAG.py \
+"$PYTHON" -u rag/lightrag/cli.py \
   --mode evaluate \
   --dataset_type patient_pilot \
   --stage patient_pilot \
@@ -49,7 +49,7 @@ echo ""
 echo "=========================================================="
 echo ">>> STEP 2/2: Evaluating 100 Extracted Clinical Cases"
 echo "=========================================================="
-"$PYTHON" -u lightRAG.py \
+"$PYTHON" -u rag/lightrag/cli.py \
   --mode evaluate \
   --dataset_type extracted_cases \
   --stage extracted_cases \
