@@ -6,10 +6,9 @@ from typing import Optional
 # Ensure repository root is on sys.path
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
+from core.modeling import build_4bit_bnb_config
 from finetune.dataset_loader import (
     load_dataset_from_path,
-    load_clinical_soap_dataset,
-    format_positive_diseases_prompt,
     load_hf_token,
     DEFAULT_SOAP_DIR,
     DEFAULT_TRAIN_FILE,
@@ -22,14 +21,11 @@ try:
     from transformers import (
         AutoModelForCausalLM,
         AutoTokenizer,
-        BitsAndBytesConfig,
         TrainingArguments,
     )
     from peft import (
         prepare_model_for_kbit_training,
         LoraConfig,
-        get_peft_model,
-        PeftModel,
     )
     from trl import SFTTrainer
     try:
@@ -38,36 +34,7 @@ try:
         try:
             from trl.trainer import DataCollatorForCompletionOnlyLM
         except ImportError:
-            class DataCollatorForCompletionOnlyLM:
-                def __init__(self, response_template, tokenizer, **kwargs):
-                    self.tokenizer = tokenizer
-                    self.response_template = response_template
-                    self.response_token_ids = tokenizer.encode(response_template, add_special_tokens=False)
-
-                def __call__(self, examples):
-                    # Strip pre-populated `labels` (added by TRL >= 1.x SFTTrainer) before padding
-                    pad_inputs = [
-                        {k: v for k, v in ex.items() if k != "labels"}
-                        for ex in examples
-                    ]
-                    batch = self.tokenizer.pad(pad_inputs, return_tensors="pt")
-                    labels = batch["input_ids"].clone()
-                    if "attention_mask" in batch:
-                        labels[batch["attention_mask"] == 0] = -100
-                    k = len(self.response_token_ids)
-                    for i in range(len(labels)):
-                        seq = batch["input_ids"][i].tolist()
-                        match_idx = -1
-                        for j in range(len(seq) - k + 1):
-                            if seq[j:j + k] == self.response_token_ids:
-                                match_idx = j + k
-                                break
-                        if match_idx != -1:
-                            labels[i, :match_idx] = -100
-                        else:
-                            labels[i, :] = -100
-                    batch["labels"] = labels
-                    return batch
+            from core.modeling import FallbackCompletionOnlyCollator as DataCollatorForCompletionOnlyLM
     HF_PACKAGES_AVAILABLE = True
 except ImportError as e:
     HF_PACKAGES_AVAILABLE = False
@@ -93,25 +60,13 @@ def parse_arguments():
         default="meta-llama/Meta-Llama-3-8B-Instruct",
         help="Hugging Face ID or local path for the target base model (e.g. Meta-Llama-3-8B-Instruct)",
     )
-    parser.add_argument(
-        "--student_model",
-        type=str,
-        default=None,
-        help="[Deprecated alias for --model_name_or_path]",
-    )
 
     # Dataset & Instruction settings
     parser.add_argument(
         "--dataset_path",
         type=str,
         default=DEFAULT_TRAIN_FILE if os.path.exists(DEFAULT_TRAIN_FILE) else DEFAULT_SOAP_DIR,
-        help="Path to clinical JSONL dataset or directory (defaults to held-in train split finetune/dataset/train_sft.jsonl)",
-    )
-    parser.add_argument(
-        "--gt_file",
-        type=str,
-        default=None,
-        help="[Alias for --dataset_path for backwards compatibility]",
+        help="Path to clinical JSONL dataset or directory (defaults to dataset/train_sft.jsonl)",
     )
     parser.add_argument(
         "--format_type",
@@ -237,31 +192,6 @@ def parse_arguments():
         help="Validate dataset formatting and tokenization without downloading/running large models",
     )
 
-    # Deprecated online distillation parameters accepted for backwards compatibility
-    parser.add_argument(
-        "--teacher_model",
-        type=str,
-        default=None,
-        help="[Deprecated: Online distillation removed; offline-distilled reasoning used directly]",
-    )
-    parser.add_argument(
-        "--no_teacher",
-        action="store_true",
-        help="[Deprecated: Online distillation removed; SFT QLoRA runs by default]",
-    )
-    parser.add_argument(
-        "--alpha",
-        type=float,
-        default=None,
-        help="[Deprecated: Online distillation loss weight removed]",
-    )
-    parser.add_argument(
-        "--temperature",
-        type=float,
-        default=None,
-        help="[Deprecated: Online distillation temperature removed]",
-    )
-
     return parser.parse_args()
 
 
@@ -270,14 +200,9 @@ def main():
     args = parse_arguments()
     load_hf_token(login_hub=not args.dry_run)
 
-    model_name = args.student_model if args.student_model is not None else args.model_name_or_path
-    dataset_path = args.gt_file if args.gt_file is not None else args.dataset_path
+    model_name = args.model_name_or_path
+    dataset_path = args.dataset_path
     include_candidate_hint = args.include_candidate_hint and not args.no_candidate_hint
-
-    if args.teacher_model or args.alpha is not None or args.temperature is not None:
-        print("\n[NOTE] Online distillation arguments (--teacher_model, --alpha, --temperature) are deprecated.")
-        print("       Reason: The dataset already contains offline-distilled clinical reasoning.")
-        print("       Running pure Supervised Fine-Tuning (SFT) with QLoRA.\n")
 
     print("=" * 75)
     print(" Clinical LLM Supervised Fine-Tuning (SFT) via QLoRA")
@@ -374,12 +299,7 @@ def main():
     compute_dtype = torch.bfloat16 if use_bf16 else torch.float16
 
     print(f"\n[3/4] Loading Base Model ({model_name}) in 4-bit NormalFloat (NF4)... (compute_dtype={compute_dtype})")
-    bnb_config = BitsAndBytesConfig(
-        load_in_4bit=True,
-        bnb_4bit_quant_type="nf4",
-        bnb_4bit_use_double_quant=True,
-        bnb_4bit_compute_dtype=compute_dtype,
-    )
+    bnb_config = build_4bit_bnb_config()
 
     model = AutoModelForCausalLM.from_pretrained(
         model_name,

@@ -29,7 +29,6 @@ MedCAT/
 # OS artifacts
 .DS_Store
 Thumbs.db
-
 .cache/
 *.cache
 
@@ -122,6 +121,8 @@ related_materials
 rag-anything/rag_eval_langsmith_ragas
 
 *.slurm
+rag.slurm
+graph_viewer.html
 
 # LaTeX Build Artifacts & Bibliography
 *.aux
