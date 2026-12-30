@@ -120,8 +120,6 @@ related_materials
 .env
 rag-anything/rag_eval_langsmith_ragas
 
-*.slurm
-rag.slurm
 graph_viewer.html
 
 # LaTeX Build Artifacts & Bibliography

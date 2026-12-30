@@ -31,10 +31,9 @@ Your current SFT adapter (`checkpoints/final_adapter`) was trained **exclusively
 
 ## Phase 1: Prompt Alignment (SFT Side)
 
-Make sure the prompt template used during **RAFT training** matches the prompt template used during **evaluation** byte-for-byte.
+Update `format_positive_diseases_prompt(...)` in [core/prompts.py](../core/prompts.py) so both **RAFT training** and **evaluation** use the exact same prompt template byte-for-byte:
 
-- **Option 1 (Zero changes to `core/prompts.py`):** Reuse `format_positive_diseases_prompt(..., retrieved_context=...)` from [core/prompts.py](../core/prompts.py) verbatim so your RAFT adapter is a 100% drop-in replacement for `checkpoints/final_adapter` in `eval_lightrag_hybrid.slurm`.
-- **Option 2 (Recommended small prompt improvement if your team agrees):** Move `context_block` **after** `Clinical Presentation` (instead of before) and explicitly label it as *other patients' historical reference cases*:
+- **Context Placement & Framing:** Place `context_block` **after** `Clinical Presentation` (instead of before) and explicitly label it as *other historical patients' reference cases*:
   ```text
   Current Patient Clinical Presentation:
   {clinical_findings}
@@ -51,32 +50,27 @@ Make sure the prompt template used during **RAFT training** matches the prompt t
 
 ## Phase 2: RAFT Dataset Construction (`raft/build_raft_dataset.py`)
 
-> **Strict Leakage Rule:** Build RAFT train/val splits **only** from `dataset/train_sft.jsonl` (1,756 records, 1,606 unique `case_id`s), using contexts retrieved **only** from `lightrag_rag_kb_wd` (`dataset/rag_knowledge_base.jsonl`, 436 records, 394 unique `case_id`s). **Never** touch `dataset/test_benchmark.jsonl` (315 records).
+> **Strict Leakage Rule:** Build the RAFT training set (`dataset/raft_dataset/train_raft.jsonl`) **only** from `dataset/train_sft.jsonl` (100% — all 1,756 records, 1,606 unique `case_id`s, matching `finetune/train_qlora.py` for a fair apples-to-apples comparison with the SFT baseline), using contexts retrieved **only** from `lightrag_rag_kb_wd` (`dataset/rag_knowledge_base.jsonl`, 436 records, 394 unique `case_id`s). **Never** touch `dataset/test_benchmark.jsonl` (315 records).
 
 ### 2.1 Step 1 — Collect Black-Box LightRAG Contexts for `train_sft.jsonl`
 Use the existing LightRAG retriever as-is (via `hybrid_eval/lightrag_retriever.py` or a cached `.jsonl` exported by your LightRAG teammate) to retrieve contexts for all 1,756 records in `dataset/train_sft.jsonl`:
 - Save to `dataset/raft_dataset/train_sft_lightrag_contexts.jsonl` (resumable by `pair_id`).
 - Keep the `ir_metrics` (`recall@1`, `recall@3`, `recall@5`) recorded by the retriever so you know which training retrievals were **hits** vs. **misses**.
 
-### 2.2 Step 2 — Patient-Level Train/Val Split
-Split `dataset/train_sft.jsonl` **grouped by `case_id`** (never by row) to prevent multi-disease patient leakage:
-- `dataset/raft_dataset/train_raft.jsonl` (~90%, ~1,580 records)
-- `dataset/raft_dataset/val_raft.jsonl` (~10%, ~176 records)
-- Assert:
-  - `len(train_case_ids & val_case_ids) == 0`
-  - `len((train_case_ids | val_case_ids) & test_case_ids) == 0`
-  - `len((train_case_ids | val_case_ids) & kb_case_ids) == 0`
-
-### 2.3 Step 3 — Assign RAFT Buckets (60 / 25 / 15)
-Following Zhang et al. (2024, *RAFT*), assign each record (stratified by `target_disease` × `clinical_label`) into one of three buckets:
+### 2.2 Step 2 — Assign RAFT Buckets (60 / 25 / 15) & Zero-Leakage Checks
+Following Zhang et al. (2024, *RAFT*), keep all 1,756 records in `dataset/raft_dataset/train_raft.jsonl` (no held-out `val_raft` split, avoiding data loss on small classes like `leprosy`, `neurocysticercosis`, and `nocardiosis`) and assign each record (stratified by `target_disease` × `clinical_label`) into one of three buckets:
 
 | RAFT Bucket | Share | ~Count | Context Injected into User Prompt | Purpose |
 | :--- | :---: | :---: | :--- | :--- |
-| **A. Hit / Oracle + Distractor** | **60%** | ~1,054 | Real LightRAG context when it hits the target disease (`recall@5 == 1.0`). If real LightRAG missed for a Bucket A case, prepend 1 concise oracle reference snippet from a random same-disease case in `dataset/rag_knowledge_base.jsonl` alongside the real LightRAG distractor output. | Teach the model to leverage useful clinical evidence amidst noisy LightRAG triples. |
-| **B. Distractor-Only (Hard Negatives)** | **25%** | ~439 | Real LightRAG misses (`recall@5 == 0.0`) or a cached LightRAG context from a *different* disease (especially high-confusion pairs like TB vs. Histoplasmosis, Dengue vs. Malaria, Brucellosis vs. Leishmaniasis, Leprosy vs. other). | Teach the model **not** to flip `POSITIVE -> NEGATIVE` or adopt the distractor disease when LightRAG fails. |
+| **A. Hit / Oracle + Distractor** | **60%** | ~1,054 | Real LightRAG context when it actually mentions the target disease (`check_disease_match(retrieved_context, target_disease)` — not `ir_metrics["recall@5"]`). If real LightRAG missed for a Bucket A case, inject 1 concise reference case from a random same-disease entry in `dataset/rag_knowledge_base.jsonl` as a neutral LightRAG-native Relationship JSON entry at a randomized position (no `[Oracle ...]` tag). | Teach the model to leverage useful clinical evidence amidst noisy LightRAG triples without positional or tag shortcuts. |
+| **B. Distractor-Only (Hard Negatives)** | **25%** | ~439 | Real LightRAG misses (verified not to mention `target_disease`) or a swapped cached LightRAG context from a *different* disease filtered for zero target-disease text leaks (prioritizing high-confusion pairs). | Teach the model **not** to flip `POSITIVE -> NEGATIVE` or adopt the distractor disease when LightRAG fails. |
 | **C. No-RAG** | **15%** | ~263 | Empty `retrieved_context` (standard No-RAG prompt). | Prevent catastrophic forgetting of standalone clinical reasoning (`87.04%` baseline). |
 
-### 2.4 Target Completion Format
+Before saving `dataset/raft_dataset/train_raft.jsonl`, assert:
+- `len(train_case_ids & test_case_ids) == 0`
+- `len(train_case_ids & kb_case_ids) == 0`
+
+### 2.3 Target Completion Format
 Keep the exact `DEFAULT_SYSTEM_PROMPT` and 3-part ground truth completion from `train_sft.jsonl`:
 ```text
 Clinical Label: <POSITIVE or NEGATIVE>
@@ -90,38 +84,37 @@ Assessment & Confirmation: <Definitive diagnosis, confirmatory evidence, differe
 ## Phase 3: QLoRA RAFT Training (`raft/train_raft_qlora.py`)
 
 ### 3.1 Initialization Strategy
-- **Option A (Primary — Clean RAFT from Base):** Train QLoRA directly from `meta-llama/Llama-3.1-8B-Instruct` on `train_raft.jsonl`.
-  - *Why:* Avoids double-training on the same 1,756 completions in `train_sft.jsonl` (reduces overfitting/memorization) and follows standard RAFT practice.
-- **Option B (Fast Ablation — Continual RAFT from SFT):** Resume from `checkpoints/final_adapter` with a lower LR (`3e-5`) for `1–2` epochs.
-  - *Why:* Quick experiment to check if warm-starting from your `87.04%` SFT adapter converges faster; select whichever gets lower `val_raft` loss across Buckets A + B + C.
+Train QLoRA directly from `meta-llama/Llama-3.1-8B-Instruct` on `train_raft.jsonl`.
+- *Why:* Avoids double-training on the same 1,756 completions in `train_sft.jsonl` (reduces overfitting/memorization) and follows standard RAFT practice.
 
 ### 3.2 Key Training Details
-Extend `finetune/train_qlora.py` (or create `raft/train_raft_qlora.py`) with:
+Create `raft/train_raft_qlora.py` with:
 
-1. **Completion-Only Loss Masking (Critical):**
+1. **Completion-Only Loss Masking & Dedicated Pad Token (Critical):**
    - Keep `DataCollatorForCompletionOnlyLM` so loss is computed **only on the assistant's 3-part response**, **never** on the retrieved LightRAG context tokens.
+   - Use Llama-3.1's dedicated pad token `<|finetune_right_pad_id|>` instead of `eos_token` (`<|eot_id|>`) so completion-only collators do not mask the real stop token from loss.
 2. **Longer Context Window (`max_seq_length`):**
    - LightRAG context adds ~1,100 tokens (~4,336 chars avg) on top of the patient presentation (~600–900 tokens) and completion (~150–250 tokens).
    - Set `max_seq_length=3072` (or `4096`) and log token-length percentiles (p50 / p95 / p99 / max) before training to verify the assistant response is **never truncated**.
 3. **Hyperparameters (Single A100 40GB/80GB):**
 
-| Hyperparameter | Option A (From Base) | Option B (From `final_adapter`) |
-| :--- | :---: | :---: |
-| Base Model | `meta-llama/Llama-3.1-8B-Instruct` | `Llama-3.1-8B-Instruct` + `final_adapter` |
-| Quantization | 4-bit NF4 + double quant (`bf16`) | 4-bit NF4 + double quant (`bf16`) |
-| LoRA `r` / `alpha` / `dropout` | `16` / `32` / `0.05` | `16` / `32` / `0.05` |
-| Target Modules | `q,k,v,o,gate,up,down_proj` | `q,k,v,o,gate,up,down_proj` |
-| Learning Rate | `1e-4` (cosine, 5% warmup) | `3e-5` (cosine, 10% warmup) |
-| Epochs | `3` (eval every 0.5 epoch, load best `val_raft` loss) | `1–2` |
-| Effective Batch Size | `16` (`per_device=2`, `grad_accum=8`) | `16` (`per_device=2`, `grad_accum=8`) |
-| `max_seq_length` | `3072` (or `4096`) | `3072` (or `4096`) |
-| Gradient Checkpointing | `True` | `True` |
+| Hyperparameter | Value |
+| :--- | :---: |
+| Base Model | `meta-llama/Llama-3.1-8B-Instruct` |
+| Quantization | 4-bit NF4 + double quant (`bf16`) |
+| LoRA `r` / `alpha` / `dropout` | `16` / `32` / `0.05` |
+| Target Modules | `q,k,v,o,gate,up,down_proj` |
+| Learning Rate | `1e-4` (cosine, 5% warmup) |
+| Epochs | `2` (`eval_strategy="no"`, `save_strategy="epoch"`, matching `finetune/train_qlora.py`) |
+| Effective Batch Size | `16` (`per_device=2`, `grad_accum=8`) |
+| `max_seq_length` | `3072` (or `4096`) |
+| Gradient Checkpointing | `True` |
 
 ### 3.3 Slurm Run Commands
 Match your existing cluster setup (`/data/koikk/huggingface`, `/home/koikk/.venv/bin/python`, `a100:1`):
 
 ```bash
-# 1. Build RAFT train/val JSONL from cached LightRAG train contexts
+# 1. Build RAFT train JSONL (100% of train_sft.jsonl) from cached LightRAG train contexts
 sbatch raft/build_raft_dataset.slurm
 
 # 2. Train RAFT QLoRA adapter -> checkpoints/raft_adapter
@@ -145,7 +138,7 @@ Evaluate `checkpoints/raft_adapter` on `dataset/test_benchmark.jsonl` (315 cases
 | :--- | :--- | :--- |
 | **1. `RAFT + LightRAG`** | Default (`--use_lightrag`) | Recovers the `-9.81%` Macro-F1 drop vs. `SFT + LightRAG` (`77.23%`) and matches/beats `SFT (No RAG)` (`87.04%`). |
 | **2. `RAFT (No RAG)`** | Omit `--use_lightrag` | Verifies no catastrophic forgetting vs. `SFT (No RAG)` (`87.04%`). |
-| **3. `RAFT + Distractor-Only`** | Feed shuffled wrong-disease contexts | Stress-tests distractor immunity (especially on `Leprosy`, `Nocardiosis`, `Dengue`, `Brucellosis`, where SFT+LightRAG regressed most). |
+| **3. `RAFT + Distractor-Only`** | Feed clean wrong-disease contexts (`0` target-disease text leaks) | Stress-tests distractor immunity (especially on `Leprosy`, `Nocardiosis`, `Dengue`, `Brucellosis`, where SFT+LightRAG regressed most). |
 
 ### Target Success Criteria (with Current Black-Box LightRAG)
 
@@ -172,8 +165,9 @@ After `RAFT + LightRAG` stabilizes:
 
 ## SFT Implementation Checklist
 
-- [ ] **Step 1:** Export / cache LightRAG contexts for `dataset/train_sft.jsonl` (1,756 cases) using the team's existing retriever.
-- [ ] **Step 2:** Implement `raft/build_raft_dataset.py` (patient-grouped 90/10 split, 60/25/15 RAFT buckets, zero-leakage assertions, token-length diagnostics).
-- [ ] **Step 3:** Implement `raft/train_raft_qlora.py` + Slurm script (`DataCollatorForCompletionOnlyLM`, `max_seq_length=3072`, Option A from Base; optional Option B ablation from `final_adapter`).
-- [ ] **Step 4:** Evaluate `checkpoints/raft_adapter` in `RAFT + LightRAG`, `RAFT (No RAG)`, and `RAFT + Distractor-Only` modes on `dataset/test_benchmark.jsonl`.
-- [ ] **Step 5 (Optional):** Layer on-policy DPO (`RLHF/`) on top of `checkpoints/raft_adapter` using RAFT prompts.
+- [ ] **Step 1:** Update `core/prompts.py` to place `context_block` after `Clinical Presentation` labeled as other historical patients' reference cases.
+- [ ] **Step 2:** Export / cache LightRAG contexts for `dataset/train_sft.jsonl` (1,756 cases) using the team's existing retriever.
+- [ ] **Step 3:** Implement `raft/build_raft_dataset.py` (100% of `train_sft.jsonl`, 60/25/15 RAFT buckets, zero-leakage assertions, token-length diagnostics).
+- [ ] **Step 4:** Implement `raft/train_raft_qlora.py` + Slurm script (`DataCollatorForCompletionOnlyLM`, `max_seq_length=3072`, clean QLoRA from `meta-llama/Llama-3.1-8B-Instruct`).
+- [ ] **Step 5:** Evaluate `checkpoints/raft_adapter` in `RAFT + LightRAG`, `RAFT (No RAG)`, and `RAFT + Distractor-Only` modes on `dataset/test_benchmark.jsonl`.
+- [ ] **Step 6 (Optional):** Layer on-policy DPO (`RLHF/`) on top of `checkpoints/raft_adapter` using RAFT prompts.

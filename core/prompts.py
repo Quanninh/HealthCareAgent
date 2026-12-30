@@ -83,10 +83,9 @@ def format_positive_diseases_prompt(
     context_block = ""
     if retrieved_context and str(retrieved_context).strip():
         context_block = (
-            "Retrieved Reference Context (from Clinical Knowledge Base):\n"
-            "Use the following retrieved reference knowledge only as supporting clinical background. "
-            "Prioritize the current patient's objective findings and confirm a disease only when "
-            "the patient's own presentation and workup support it (rule out if contradicted or unsupported).\n"
+            "Retrieved Reference Context (Other Historical Patients — Supporting Background Only):\n"
+            "The excerpts below come from different historical cases and may contain unrelated diseases or distractors. "
+            "Base your diagnosis strictly on the Current Patient Clinical Presentation above.\n"
             f"{str(retrieved_context).strip()}\n\n"
         )
 
@@ -97,8 +96,8 @@ def format_positive_diseases_prompt(
         f"Target Disease: <Confirmed or Evaluated Disease>\n"
         f"Assessment & Confirmation: Definitive diagnosis, confirmatory evidence, differential diagnoses ruled out, and management/outcome.\n\n"
         f"{hint_line}"
+        f"Current Patient Clinical Presentation:\n{clinical_findings}\n\n"
         f"{context_block}"
-        f"Clinical Presentation:\n{clinical_findings}\n\n"
         f"Question: {question_text}"
     )
 

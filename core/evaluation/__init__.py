@@ -6,7 +6,10 @@ from core.evaluation.aggregator import (
     print_comparison_report,
 )
 from core.evaluation.clinical_parser import (
+    FOUR_CRITERIA_KEYS,
+    LLMJudgeManager,
     adjudicate_target_label,
+    estimate_llm_judge_cost_usd,
     evaluate_open_differential_diagnosis,
     extract_predicted_positive_diseases,
     is_target_disease_negated,
@@ -43,7 +46,10 @@ __all__ = [
     "aggregate_clinical_evaluation_metrics",
     "compute_model_comparison",
     "print_comparison_report",
+    "FOUR_CRITERIA_KEYS",
+    "LLMJudgeManager",
     "adjudicate_target_label",
+    "estimate_llm_judge_cost_usd",
     "evaluate_open_differential_diagnosis",
     "extract_predicted_positive_diseases",
     "is_target_disease_negated",

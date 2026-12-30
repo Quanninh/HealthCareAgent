@@ -1,12 +1,21 @@
 """3-part clinical response parsing, negation detection, label adjudication, and 4-criteria scoring."""
 
+import hashlib
 import json
 import os
 import re
+import time
+import urllib.error
 import urllib.request
 from collections import Counter
 from typing import Any, Dict, List, Optional, Tuple
 
+from core.config import (
+    DEFAULT_JUDGE_MAX_USD,
+    DEFAULT_LLM_JUDGE_MODEL,
+    OPENROUTER_BASE_URL,
+    load_openrouter_api_key,
+)
 from core.diseases import (
     DISEASE_ALIASES,
     LEGACY_DISEASE_ALIASES,
@@ -355,6 +364,426 @@ FOUR_CRITERIA_KEYS = (
     "management_plan_consistency",
 )
 
+# Approximate USD per 1M tokens (input, output) for fallback cost accounting when
+# a provider does not return `usage.cost` directly in the OpenRouter response.
+OPENROUTER_MODEL_PRICING_PER_1M: Dict[str, Tuple[float, float]] = {
+    "openai/gpt-4.1-mini": (0.40, 1.60),
+    "openai/gpt-4.1-nano": (0.10, 0.40),
+    "openai/gpt-4.1": (2.00, 8.00),
+    "openai/gpt-4o-mini": (0.15, 0.60),
+    "openai/gpt-4o": (2.50, 10.00),
+    "google/gemini-2.0-flash-001": (0.10, 0.40),
+    "google/gemini-2.0-flash": (0.10, 0.40),
+    "google/gemini-2.5-flash": (0.15, 0.60),
+    "gemini-2.0-flash": (0.10, 0.40),
+    "anthropic/claude-3.5-haiku": (0.80, 4.00),
+    "anthropic/claude-3.5-sonnet": (3.00, 15.00),
+    "deepseek/deepseek-chat-v3": (0.27, 1.10),
+    "deepseek/deepseek-chat": (0.27, 1.10),
+}
+_DEFAULT_FALLBACK_PRICING_PER_1M = (1.00, 3.00)
+
+_FOUR_CRITERIA_SYSTEM_PROMPT = (
+    "You are an expert infectious disease board examiner. Score the Candidate Assessment "
+    "against the Reference Assessment on 4 clinical criteria from 0.0 to 1.0. "
+    "Return ONLY a valid JSON object with no markdown fences or extra text containing the keys: "
+    "primary_diagnosis_or_ruleout, confirmatory_evidence_alignment, "
+    "differential_diagnosis_accuracy, management_plan_consistency."
+)
+
+
+def estimate_llm_judge_cost_usd(
+    judge_model: str,
+    prompt_tokens: int,
+    completion_tokens: int,
+    reported_cost: Optional[float] = None,
+) -> float:
+    """Returns exact provider-reported USD cost when available, else estimates from token usage."""
+    if reported_cost is not None:
+        try:
+            cost_val = float(reported_cost)
+            if cost_val >= 0.0:
+                return cost_val
+        except (TypeError, ValueError):
+            pass
+
+    model_key = (judge_model or "").strip().lower()
+    if model_key.endswith(":free"):
+        return 0.0
+    base_key = model_key.split(":", 1)[0]
+    in_price, out_price = OPENROUTER_MODEL_PRICING_PER_1M.get(
+        model_key,
+        OPENROUTER_MODEL_PRICING_PER_1M.get(base_key, _DEFAULT_FALLBACK_PRICING_PER_1M),
+    )
+    return (max(0, int(prompt_tokens)) * in_price + max(0, int(completion_tokens)) * out_price) / 1_000_000.0
+
+
+def _strip_json_fences(text: str) -> str:
+    cleaned = (text or "").strip()
+    fence_match = re.match(r"^```(?:json)?\s*\n?(.*?)\n?```$", cleaned, flags=re.IGNORECASE | re.DOTALL)
+    if fence_match:
+        return fence_match.group(1).strip()
+    return cleaned
+
+
+def _parse_four_criteria_json(raw_text: str) -> Optional[Dict[str, float]]:
+    cleaned = _strip_json_fences(raw_text)
+    if not cleaned:
+        return None
+    try:
+        parsed_json = json.loads(cleaned)
+    except json.JSONDecodeError:
+        # Attempt to salvage a JSON object embedded in prose
+        obj_match = re.search(r"\{.*\}", cleaned, flags=re.DOTALL)
+        if not obj_match:
+            return None
+        try:
+            parsed_json = json.loads(obj_match.group(0))
+        except json.JSONDecodeError:
+            return None
+    if not isinstance(parsed_json, dict):
+        return None
+    if not any(k in parsed_json for k in FOUR_CRITERIA_KEYS):
+        return None
+    scores: Dict[str, float] = {}
+    for k in FOUR_CRITERIA_KEYS:
+        try:
+            val = float(parsed_json.get(k, 0.0))
+        except (TypeError, ValueError):
+            val = 0.0
+        scores[k] = round(max(0.0, min(1.0, val)), 4)
+    scores["overall_4criteria_score"] = round(sum(scores[k] for k in FOUR_CRITERIA_KEYS) / 4.0, 4)
+    return scores
+
+
+class LLMJudgeManager:
+    """
+    Stateful OpenRouter (with direct Gemini fallback) 4-criteria LLM judge manager
+    providing deterministic SHA-256 disk/memory caching and a hard USD budget cap.
+    """
+
+    def __init__(
+        self,
+        judge_model: str = DEFAULT_LLM_JUDGE_MODEL,
+        max_usd: Optional[float] = DEFAULT_JUDGE_MAX_USD,
+        cache_path: Optional[str] = None,
+        base_url: str = OPENROUTER_BASE_URL,
+        api_key: Optional[str] = None,
+        timeout: int = 30,
+        max_retries: int = 3,
+    ) -> None:
+        self.judge_model = (judge_model or DEFAULT_LLM_JUDGE_MODEL).strip()
+        self.max_usd = None if max_usd is None else max(0.0, float(max_usd))
+        self.cache_path = cache_path
+        self.base_url = (base_url or OPENROUTER_BASE_URL).rstrip("/")
+        self.timeout = int(timeout)
+        self.max_retries = max(1, int(max_retries))
+
+        self.openrouter_api_key = (api_key or "").strip() or load_openrouter_api_key()
+        self.gemini_api_key = (
+            os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY") or ""
+        ).strip() or None
+
+        if self.openrouter_api_key:
+            self.provider = "openrouter"
+        elif (
+            self.gemini_api_key
+            and "/" not in self.judge_model
+            and self.judge_model.lower().startswith("gemini")
+        ):
+            self.provider = "gemini"
+        else:
+            self.provider = "offline_fallback"
+
+        self._cache: Dict[str, Dict[str, float]] = {}
+        self.spent_usd: float = 0.0
+        self.api_calls: int = 0
+        self.cache_hits: int = 0
+        self.fallback_calls: int = 0
+        self.budget_skipped: int = 0
+        self.error_calls: int = 0
+        self.prompt_tokens: int = 0
+        self.completion_tokens: int = 0
+        self._budget_warning_emitted: bool = False
+
+        self._load_disk_cache()
+
+    def _load_disk_cache(self) -> None:
+        if not self.cache_path or not os.path.isfile(self.cache_path):
+            return
+        try:
+            with open(self.cache_path, "r", encoding="utf-8") as f:
+                for raw_line in f:
+                    line = raw_line.strip()
+                    if not line:
+                        continue
+                    try:
+                        entry = json.loads(line)
+                    except json.JSONDecodeError:
+                        continue
+                    key = entry.get("cache_key")
+                    scores = entry.get("scores")
+                    if (
+                        isinstance(key, str)
+                        and isinstance(scores, dict)
+                        and all(k in scores for k in FOUR_CRITERIA_KEYS)
+                    ):
+                        clean_scores = {
+                            k: round(max(0.0, min(1.0, float(scores[k]))), 4)
+                            for k in FOUR_CRITERIA_KEYS
+                        }
+                        clean_scores["overall_4criteria_score"] = round(
+                            sum(clean_scores[k] for k in FOUR_CRITERIA_KEYS) / 4.0, 4
+                        )
+                        self._cache[key] = clean_scores
+        except OSError:
+            pass
+
+    def _append_disk_cache(
+        self,
+        cache_key: str,
+        scores: Dict[str, float],
+        cost_usd: float,
+        prompt_tokens: int,
+        completion_tokens: int,
+    ) -> None:
+        if not self.cache_path:
+            return
+        try:
+            parent = os.path.dirname(os.path.abspath(self.cache_path))
+            if parent:
+                os.makedirs(parent, exist_ok=True)
+            record = {
+                "cache_key": cache_key,
+                "judge_model": self.judge_model,
+                "provider": self.provider,
+                "scores": scores,
+                "cost_usd": round(cost_usd, 8),
+                "prompt_tokens": int(prompt_tokens),
+                "completion_tokens": int(completion_tokens),
+            }
+            with open(self.cache_path, "a", encoding="utf-8") as f:
+                f.write(json.dumps(record, ensure_ascii=False) + "\n")
+        except OSError:
+            pass
+
+    def make_cache_key(
+        self,
+        target_disease: str,
+        clinical_label: str,
+        ref_assessment: str,
+        pred_assessment: str,
+    ) -> str:
+        payload = json.dumps(
+            [
+                self.judge_model,
+                str(target_disease or "").strip(),
+                str(clinical_label or "").strip().upper(),
+                str(ref_assessment or "").strip(),
+                str(pred_assessment or "").strip(),
+            ],
+            ensure_ascii=False,
+        )
+        return hashlib.sha256(payload.encode("utf-8")).hexdigest()
+
+    def _build_user_prompt(
+        self,
+        target_disease: str,
+        clinical_label: str,
+        ref_assessment: str,
+        pred_assessment: str,
+    ) -> str:
+        return (
+            f"Target Disease: {target_disease} (Ground Truth Label: {clinical_label})\n"
+            f"Reference Assessment: {ref_assessment}\n"
+            f"Candidate Assessment: {pred_assessment}"
+        )
+
+    def _call_openrouter(
+        self,
+        user_prompt: str,
+    ) -> Tuple[Optional[Dict[str, float]], float, int, int]:
+        url = f"{self.base_url}/chat/completions"
+        headers = {
+            "Authorization": f"Bearer {self.openrouter_api_key}",
+            "Content-Type": "application/json",
+            "HTTP-Referer": "https://github.com/HealthCareAgent",
+            "X-Title": "HealthCareAgent Clinical Evaluation Judge",
+        }
+        use_response_format = True
+
+        for attempt in range(self.max_retries):
+            req_body: Dict[str, Any] = {
+                "model": self.judge_model,
+                "temperature": 0.0,
+                "max_tokens": 256,
+                "usage": {"include": True},
+                "messages": [
+                    {"role": "system", "content": _FOUR_CRITERIA_SYSTEM_PROMPT},
+                    {"role": "user", "content": user_prompt},
+                ],
+            }
+            if use_response_format:
+                req_body["response_format"] = {"type": "json_object"}
+
+            req = urllib.request.Request(
+                url,
+                data=json.dumps(req_body).encode("utf-8"),
+                headers=headers,
+                method="POST",
+            )
+            try:
+                with urllib.request.urlopen(req, timeout=self.timeout) as resp:
+                    body = json.loads(resp.read().decode("utf-8"))
+                choices = body.get("choices") or []
+                msg = choices[0].get("message", {}) if choices else {}
+                content = msg.get("content", "")
+                if isinstance(content, list):
+                    content = "".join(
+                        part.get("text", "") for part in content if isinstance(part, dict)
+                    )
+                usage = body.get("usage") or {}
+                p_toks = int(usage.get("prompt_tokens") or max(1, len(user_prompt) // 4))
+                c_toks = int(usage.get("completion_tokens") or max(1, len(str(content)) // 4))
+                cost_usd = estimate_llm_judge_cost_usd(
+                    self.judge_model,
+                    p_toks,
+                    c_toks,
+                    reported_cost=usage.get("cost"),
+                )
+                scores = _parse_four_criteria_json(str(content))
+                if scores is not None:
+                    return scores, cost_usd, p_toks, c_toks
+            except urllib.error.HTTPError as exc:
+                err_body = ""
+                try:
+                    err_body = exc.read().decode("utf-8", errors="ignore")
+                except Exception:
+                    pass
+                if (
+                    exc.code == 400
+                    and use_response_format
+                    and "response_format" in err_body.lower()
+                ):
+                    use_response_format = False
+                    continue
+                if exc.code in (429, 500, 502, 503, 504) and attempt + 1 < self.max_retries:
+                    time.sleep(min(2.0 ** attempt, 8.0))
+                    continue
+                return None, 0.0, 0, 0
+            except Exception:
+                if attempt + 1 < self.max_retries:
+                    time.sleep(min(2.0 ** attempt, 4.0))
+                    continue
+                return None, 0.0, 0, 0
+
+        return None, 0.0, 0, 0
+
+    def _call_gemini(
+        self,
+        user_prompt: str,
+    ) -> Tuple[Optional[Dict[str, float]], float, int, int]:
+        full_prompt = f"{_FOUR_CRITERIA_SYSTEM_PROMPT}\n{user_prompt}"
+        url = (
+            f"https://generativelanguage.googleapis.com/v1beta/models/"
+            f"{self.judge_model}:generateContent?key={self.gemini_api_key}"
+        )
+        payload = json.dumps({
+            "contents": [{"parts": [{"text": full_prompt}]}],
+            "generationConfig": {"temperature": 0.0, "responseMimeType": "application/json"},
+        }).encode("utf-8")
+        req = urllib.request.Request(url, data=payload, headers={"Content-Type": "application/json"})
+        try:
+            with urllib.request.urlopen(req, timeout=self.timeout) as resp:
+                body = json.loads(resp.read().decode("utf-8"))
+            txt = body["candidates"][0]["content"]["parts"][0]["text"]
+            meta = body.get("usageMetadata") or {}
+            p_toks = int(meta.get("promptTokenCount") or max(1, len(full_prompt) // 4))
+            c_toks = int(meta.get("candidatesTokenCount") or max(1, len(str(txt)) // 4))
+            cost_usd = estimate_llm_judge_cost_usd(self.judge_model, p_toks, c_toks)
+            scores = _parse_four_criteria_json(str(txt))
+            return scores, cost_usd, p_toks, c_toks
+        except Exception:
+            return None, 0.0, 0, 0
+
+    def score(
+        self,
+        pred_assessment: str,
+        ref_assessment: str,
+        target_disease: str,
+        clinical_label: str,
+    ) -> Optional[Dict[str, float]]:
+        cache_key = self.make_cache_key(
+            target_disease=target_disease,
+            clinical_label=clinical_label,
+            ref_assessment=ref_assessment,
+            pred_assessment=pred_assessment,
+        )
+        if cache_key in self._cache:
+            self.cache_hits += 1
+            return dict(self._cache[cache_key])
+
+        if self.provider == "offline_fallback":
+            self.fallback_calls += 1
+            return None
+
+        if self.max_usd is not None and self.spent_usd >= self.max_usd:
+            self.budget_skipped += 1
+            self.fallback_calls += 1
+            if not self._budget_warning_emitted:
+                self._budget_warning_emitted = True
+                print(
+                    f"[WARNING] LLM judge budget limit (${self.max_usd:.2f}) reached "
+                    f"(spent=${self.spent_usd:.4f}); falling back to offline semantic rubric "
+                    f"for remaining uncached samples."
+                )
+            return None
+
+        user_prompt = self._build_user_prompt(
+            target_disease=target_disease,
+            clinical_label=clinical_label,
+            ref_assessment=ref_assessment,
+            pred_assessment=pred_assessment,
+        )
+        if self.provider == "openrouter":
+            scores, cost_usd, p_toks, c_toks = self._call_openrouter(user_prompt)
+        else:
+            scores, cost_usd, p_toks, c_toks = self._call_gemini(user_prompt)
+
+        if scores is None:
+            self.error_calls += 1
+            self.fallback_calls += 1
+            return None
+
+        self.api_calls += 1
+        self.prompt_tokens += p_toks
+        self.completion_tokens += c_toks
+        self.spent_usd += cost_usd
+        self._cache[cache_key] = dict(scores)
+        self._append_disk_cache(cache_key, scores, cost_usd, p_toks, c_toks)
+        return dict(scores)
+
+    def summary(self) -> Dict[str, Any]:
+        remaining = None if self.max_usd is None else round(max(0.0, self.max_usd - self.spent_usd), 6)
+        return {
+            "provider": self.provider,
+            "judge_model": self.judge_model,
+            "base_url": self.base_url if self.provider == "openrouter" else None,
+            "cache_path": self.cache_path,
+            "cached_entries": len(self._cache),
+            "max_usd": self.max_usd,
+            "spent_usd": round(self.spent_usd, 6),
+            "remaining_usd": remaining,
+            "budget_exhausted": bool(self.max_usd is not None and self.spent_usd >= self.max_usd),
+            "api_calls": self.api_calls,
+            "cache_hits": self.cache_hits,
+            "budget_skipped": self.budget_skipped,
+            "error_calls": self.error_calls,
+            "fallback_calls": self.fallback_calls,
+            "prompt_tokens": self.prompt_tokens,
+            "completion_tokens": self.completion_tokens,
+        }
+
 
 def _split_clinical_facets(assessment_text: str) -> Dict[str, str]:
     """Heuristically partitions a clinical assessment into diagnostic, evidence, differential, and plan sentences."""
@@ -387,8 +816,12 @@ def score_four_clinical_criteria(
     clinical_label: str,
     label_correct: bool,
     use_llm_judge: bool = False,
-    judge_model: str = "gemini-2.0-flash",
+    judge_model: str = DEFAULT_LLM_JUDGE_MODEL,
     embedding_model: Optional[str] = None,
+    judge_manager: Optional[LLMJudgeManager] = None,
+    judge_cache_path: Optional[str] = None,
+    judge_max_usd: Optional[float] = DEFAULT_JUDGE_MAX_USD,
+    judge_base_url: str = OPENROUTER_BASE_URL,
 ) -> Dict[str, float]:
     """
     Scores clinical content across 4 semantic criteria on [0.0, 1.0]:
@@ -396,38 +829,29 @@ def score_four_clinical_criteria(
       (b) Confirmatory evidence alignment
       (c) Differential diagnosis accuracy
       (d) Management plan consistency
-    Uses LLM-as-a-Judge API when `use_llm_judge=True` and an API key is configured,
+    Uses OpenRouter LLM-as-a-Judge (automatically loading `OPENROUTER_API_KEY`, with
+    disk/memory caching and a `judge_max_usd` budget cap) when `use_llm_judge=True`,
+    with direct Gemini API fallback if only `GEMINI_API_KEY` is configured,
     or `sentence_transformers` embeddings when `embedding_model` is provided,
-    with deterministic contextual semantic similarity fallback offline.
+    and deterministic contextual semantic similarity fallback offline.
     """
     if use_llm_judge:
-        api_key = os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY")
-        if api_key:
-            try:
-                prompt = (
-                    "You are an expert infectious disease board examiner. Score the Candidate Assessment "
-                    "against the Reference Assessment on 4 criteria from 0.0 to 1.0 (JSON only with keys: "
-                    "primary_diagnosis_or_ruleout, confirmatory_evidence_alignment, "
-                    "differential_diagnosis_accuracy, management_plan_consistency).\n"
-                    f"Target Disease: {target_disease} (Ground Truth Label: {clinical_label})\n"
-                    f"Reference Assessment: {ref_assessment}\n"
-                    f"Candidate Assessment: {pred_assessment}"
-                )
-                url = f"https://generativelanguage.googleapis.com/v1beta/models/{judge_model}:generateContent?key={api_key}"
-                payload = json.dumps({
-                    "contents": [{"parts": [{"text": prompt}]}],
-                    "generationConfig": {"temperature": 0.0, "responseMimeType": "application/json"},
-                }).encode("utf-8")
-                req = urllib.request.Request(url, data=payload, headers={"Content-Type": "application/json"})
-                with urllib.request.urlopen(req, timeout=20) as resp:
-                    body = json.loads(resp.read().decode("utf-8"))
-                txt = body["candidates"][0]["content"]["parts"][0]["text"]
-                parsed_json = json.loads(txt)
-                scores = {k: round(max(0.0, min(1.0, float(parsed_json.get(k, 0.0)))), 4) for k in FOUR_CRITERIA_KEYS}
-                scores["overall_4criteria_score"] = round(sum(scores.values()) / 4.0, 4)
-                return scores
-            except Exception:
-                pass
+        manager = judge_manager
+        if manager is None:
+            manager = LLMJudgeManager(
+                judge_model=judge_model,
+                max_usd=judge_max_usd,
+                cache_path=judge_cache_path,
+                base_url=judge_base_url,
+            )
+        llm_scores = manager.score(
+            pred_assessment=pred_assessment,
+            ref_assessment=ref_assessment,
+            target_disease=target_disease,
+            clinical_label=clinical_label,
+        )
+        if llm_scores is not None:
+            return llm_scores
 
     pred_facets = _split_clinical_facets(pred_assessment)
     ref_facets = _split_clinical_facets(ref_assessment)

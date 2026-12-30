@@ -8,14 +8,27 @@ import sys
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional, Tuple
 
-from core.config import DEFAULT_BERTSCORE_MODEL, DEFAULT_SOAP_DIR, DEFAULT_TEST_FILE, load_hf_token
+from core.config import (
+    DEFAULT_BERTSCORE_MODEL,
+    DEFAULT_JUDGE_MAX_USD,
+    DEFAULT_LLM_JUDGE_MODEL,
+    DEFAULT_SOAP_DIR,
+    DEFAULT_TEST_FILE,
+    OPENROUTER_BASE_URL,
+    load_hf_token,
+    load_openrouter_api_key,
+)
 from core.dataset import load_cases_from_source
 from core.evaluation.aggregator import (
     aggregate_clinical_evaluation_metrics,
     compute_model_comparison,
     print_comparison_report,
 )
-from core.evaluation.clinical_parser import parse_clinical_response, parse_structured_3part_output
+from core.evaluation.clinical_parser import (
+    LLMJudgeManager,
+    parse_clinical_response,
+    parse_structured_3part_output,
+)
 from core.evaluation.lexical import compute_rouge_scores
 from core.evaluation.reporter import generate_eval_report
 from core.modeling import build_4bit_bnb_config
@@ -36,9 +49,13 @@ def evaluate_model_on_cases(
     include_candidate_hint: bool = False,
     bertscore_model: str = DEFAULT_BERTSCORE_MODEL,
     use_llm_judge: bool = False,
-    judge_model: str = "gemini-2.0-flash",
+    judge_model: str = DEFAULT_LLM_JUDGE_MODEL,
     embedding_model: Optional[str] = None,
     retrieved_contexts: Optional[Dict[str, str]] = None,
+    judge_manager: Optional[LLMJudgeManager] = None,
+    judge_cache_path: Optional[str] = None,
+    judge_max_usd: Optional[float] = DEFAULT_JUDGE_MAX_USD,
+    judge_base_url: str = OPENROUTER_BASE_URL,
 ) -> Tuple[List[Dict[str, Any]], Dict[str, Any]]:
     import torch
 
@@ -123,6 +140,10 @@ def evaluate_model_on_cases(
         use_llm_judge=use_llm_judge,
         judge_model=judge_model,
         embedding_model=embedding_model,
+        judge_manager=judge_manager,
+        judge_cache_path=judge_cache_path,
+        judge_max_usd=judge_max_usd,
+        judge_base_url=judge_base_url,
     )
     return eval_records, metrics
 
@@ -321,9 +342,32 @@ def build_eval_arg_parser(
     parser.add_argument(
         "--use_llm_judge",
         action="store_true",
-        help="Score clinical content on 4 semantic criteria using LLM-as-a-Judge (or offline semantic rubric fallback)",
+        help="Score clinical content on 4 semantic criteria via OpenRouter LLM-as-a-Judge (uses OPENROUTER_API_KEY, with cache & USD budget cap)",
     )
-    parser.add_argument("--judge_model", type=str, default="gemini-2.0-flash", help="Judge model name when --use_llm_judge is enabled")
+    parser.add_argument(
+        "--judge_model",
+        type=str,
+        default=DEFAULT_LLM_JUDGE_MODEL,
+        help=f"OpenRouter judge model slug when --use_llm_judge is enabled (default: {DEFAULT_LLM_JUDGE_MODEL})",
+    )
+    parser.add_argument(
+        "--judge_max_usd",
+        type=float,
+        default=DEFAULT_JUDGE_MAX_USD,
+        help=f"Maximum USD budget for LLM-as-a-Judge API calls across the run (default: {DEFAULT_JUDGE_MAX_USD})",
+    )
+    parser.add_argument(
+        "--judge_cache_path",
+        type=str,
+        default=None,
+        help="Optional JSONL path to cache/load LLM-as-a-Judge scores (default: <output_dir>/llm_judge_cache.jsonl when --use_llm_judge is enabled)",
+    )
+    parser.add_argument(
+        "--judge_base_url",
+        type=str,
+        default=OPENROUTER_BASE_URL,
+        help=f"OpenRouter/OpenAI-compatible base URL for LLM judge (default: {OPENROUTER_BASE_URL})",
+    )
     parser.add_argument("--embedding_model", type=str, default=None, help="Optional SentenceTransformer checkpoint for 4-criteria semantic similarity")
     parser.add_argument("--test_ratio", type=float, default=0.15, help="Fraction reserved if evaluating a raw directory")
     parser.add_argument("--split_seed", type=int, default=42, help="Random seed for directory splitting")
@@ -366,6 +410,19 @@ def _select_test_cases(all_cases: List[Dict[str, Any]], data_path: str, args: ar
     return test_cases
 
 
+def _print_llm_judge_summary(judge_manager: Optional[LLMJudgeManager]) -> None:
+    if judge_manager is None:
+        return
+    s = judge_manager.summary()
+    max_str = f"${s['max_usd']:.2f}" if s["max_usd"] is not None else "unlimited"
+    print(
+        f"[LLM JUDGE] provider={s['provider']} model={s['judge_model']} "
+        f"api_calls={s['api_calls']} cache_hits={s['cache_hits']} "
+        f"budget_skipped={s['budget_skipped']} errors={s['error_calls']} "
+        f"spent=${s['spent_usd']:.4f}/{max_str}"
+    )
+
+
 def _run_dry_run(
     args: argparse.Namespace,
     test_cases: List[Dict[str, Any]],
@@ -374,6 +431,8 @@ def _run_dry_run(
     data_path: str,
     rag_cache_path: Optional[str],
     report_filename: str,
+    judge_manager: Optional[LLMJudgeManager] = None,
+    judge_cache_path: Optional[str] = None,
 ) -> None:
     print("\n--- Running Dry-Run Label-Aware & Semantic Comparative Validation ---")
     sim_contexts, sim_retrieval_summary = retriever.retrieve(cases=test_cases, dry_run=True)
@@ -479,6 +538,10 @@ def _run_dry_run(
         use_llm_judge=args.use_llm_judge,
         judge_model=args.judge_model,
         embedding_model=args.embedding_model,
+        judge_manager=judge_manager,
+        judge_cache_path=judge_cache_path,
+        judge_max_usd=args.judge_max_usd,
+        judge_base_url=args.judge_base_url,
     )
     base_metrics = aggregate_clinical_evaluation_metrics(
         base_records,
@@ -487,6 +550,10 @@ def _run_dry_run(
         use_llm_judge=args.use_llm_judge,
         judge_model=args.judge_model,
         embedding_model=args.embedding_model,
+        judge_manager=judge_manager,
+        judge_cache_path=judge_cache_path,
+        judge_max_usd=args.judge_max_usd,
+        judge_base_url=args.judge_base_url,
     )
 
     comparison = compute_model_comparison(base_metrics, ft_metrics, base_records, ft_records)
@@ -505,6 +572,10 @@ def _run_dry_run(
         "lightrag_chunk_top_k": args.lightrag_chunk_top_k if args.use_lightrag else None,
         "lightrag_max_total_tokens": args.lightrag_max_total_tokens if args.use_lightrag else None,
         "rag_cache_path": rag_cache_path,
+        "use_llm_judge": args.use_llm_judge,
+        "judge_model": args.judge_model if args.use_llm_judge else None,
+        "judge_max_usd": args.judge_max_usd if args.use_llm_judge else None,
+        "judge_cache_path": judge_cache_path if args.use_llm_judge else None,
         "dry_run": True,
         "timestamp_utc": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC"),
     }
@@ -524,6 +595,8 @@ def _run_dry_run(
     }
     if sim_retrieval_summary is not None:
         dry_run_payload["retrieval_metrics"] = sim_retrieval_summary
+    if judge_manager is not None:
+        dry_run_payload["llm_judge_summary"] = judge_manager.summary()
 
     dry_run_summary = os.path.join(args.output_dir, "dry_run_summary.json")
     with open(dry_run_summary, "w", encoding="utf-8") as f:
@@ -531,6 +604,7 @@ def _run_dry_run(
 
     report_file = os.path.join(args.report_dir, report_filename)
     generate_eval_report(summary_path=dry_run_summary, report_path=report_file, metadata=dry_run_metadata)
+    _print_llm_judge_summary(judge_manager)
     print(f"[SUCCESS] Dry-run evaluation completed! Saved to {dry_run_summary}")
     print(f"[SUCCESS] Dry-run Markdown Report Saved: {report_file}")
     if args.use_lightrag and prompt_str:
@@ -564,6 +638,20 @@ def run_evaluation_cli(
         if args.rag_cache_path is not None
         else (os.path.join(args.output_dir, "retrieved_contexts.jsonl") if args.use_lightrag else None)
     )
+    judge_cache_path = (
+        args.judge_cache_path
+        if args.judge_cache_path is not None
+        else (os.path.join(args.output_dir, "llm_judge_cache.jsonl") if args.use_llm_judge else None)
+    )
+    judge_manager: Optional[LLMJudgeManager] = None
+    if args.use_llm_judge:
+        load_openrouter_api_key()
+        judge_manager = LLMJudgeManager(
+            judge_model=args.judge_model,
+            max_usd=args.judge_max_usd,
+            cache_path=judge_cache_path,
+            base_url=args.judge_base_url,
+        )
     report_filename = "hybrid_eval_report.md" if args.use_lightrag else "finetune_eval_report.md"
     base_tag = "Base + LightRAG" if args.use_lightrag else "Base Model"
     ft_tag = "SFT + LightRAG" if args.use_lightrag else "Fine-Tuned"
@@ -598,6 +686,14 @@ def run_evaluation_cli(
         )
         print(f" RAG Cache Path:  {rag_cache_path}")
     print(f" BERTScore Model: {args.bertscore_model}")
+    print(f" Use LLM Judge:   {args.use_llm_judge}")
+    if args.use_llm_judge and judge_manager is not None:
+        key_status = "FOUND" if judge_manager.openrouter_api_key else "NOT FOUND"
+        print(
+            f" Judge Config:    provider={judge_manager.provider}, model={args.judge_model}, "
+            f"max_usd=${args.judge_max_usd:.2f}, openrouter_key={key_status}"
+        )
+        print(f" Judge Cache:     {judge_cache_path}")
     print(f" Base Model:      {args.base_model}")
     if args.eval_mode in ["compare", "finetuned"]:
         print(f" LoRA Adapter:    {args.adapter_path}")
@@ -626,6 +722,8 @@ def run_evaluation_cli(
             data_path=data_path,
             rag_cache_path=rag_cache_path,
             report_filename=report_filename,
+            judge_manager=judge_manager,
+            judge_cache_path=judge_cache_path,
         )
         return
 
@@ -690,6 +788,10 @@ def run_evaluation_cli(
         "judge_model": args.judge_model,
         "embedding_model": args.embedding_model,
         "retrieved_contexts": retrieved_contexts,
+        "judge_manager": judge_manager,
+        "judge_cache_path": judge_cache_path,
+        "judge_max_usd": args.judge_max_usd,
+        "judge_base_url": args.judge_base_url,
     }
 
     run_metadata = {
@@ -705,6 +807,10 @@ def run_evaluation_cli(
         "lightrag_chunk_top_k": args.lightrag_chunk_top_k if args.use_lightrag else None,
         "lightrag_max_total_tokens": args.lightrag_max_total_tokens if args.use_lightrag else None,
         "rag_cache_path": rag_cache_path,
+        "use_llm_judge": args.use_llm_judge,
+        "judge_model": args.judge_model if args.use_llm_judge else None,
+        "judge_max_usd": args.judge_max_usd if args.use_llm_judge else None,
+        "judge_cache_path": judge_cache_path if args.use_llm_judge else None,
         "timestamp_utc": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC"),
     }
 
@@ -738,6 +844,8 @@ def run_evaluation_cli(
         }
         if retrieval_summary is not None:
             comp_payload["retrieval_metrics"] = retrieval_summary
+        if judge_manager is not None:
+            comp_payload["llm_judge_summary"] = judge_manager.summary()
         with open(comp_summary_file, "w", encoding="utf-8") as f:
             json.dump(comp_payload, f, indent=2)
 
@@ -763,6 +871,7 @@ def run_evaluation_cli(
 
         report_file = os.path.join(args.report_dir, report_filename)
         generate_eval_report(summary_path=comp_summary_file, report_path=report_file, metadata=run_metadata)
+        _print_llm_judge_summary(judge_manager)
         print(f"[SUCCESS] Markdown Report Saved:      {report_file}")
         _log_eval_to_wandb(args, run_metadata, comp_payload, include_candidate_hint)
 
@@ -776,6 +885,8 @@ def run_evaluation_cli(
         ft_records, ft_metrics = evaluate_model_on_cases(model=ft_model, model_tag=ft_tag, **common_eval_kwargs)
         if retrieval_summary is not None:
             ft_metrics["retrieval_metrics"] = retrieval_summary
+        if judge_manager is not None:
+            ft_metrics["llm_judge_summary"] = judge_manager.summary()
         ft_metrics["metadata"] = run_metadata
         summary_file = os.path.join(args.output_dir, "eval_summary_finetuned.json")
         records_file = os.path.join(args.output_dir, "eval_records_finetuned.jsonl")
@@ -784,6 +895,7 @@ def run_evaluation_cli(
         with open(records_file, "w", encoding="utf-8") as f:
             for r in ft_records:
                 f.write(json.dumps(r, ensure_ascii=False) + "\n")
+        _print_llm_judge_summary(judge_manager)
         print(f"\n[SUCCESS] Fine-Tuned evaluation completed! Saved to {summary_file}")
 
         report_file = os.path.join(args.report_dir, report_filename)
@@ -795,6 +907,8 @@ def run_evaluation_cli(
         base_records, base_metrics = evaluate_model_on_cases(model=base_model, model_tag=base_tag, **common_eval_kwargs)
         if retrieval_summary is not None:
             base_metrics["retrieval_metrics"] = retrieval_summary
+        if judge_manager is not None:
+            base_metrics["llm_judge_summary"] = judge_manager.summary()
         base_metrics["metadata"] = run_metadata
         summary_file = os.path.join(args.output_dir, "eval_summary_base.json")
         records_file = os.path.join(args.output_dir, "eval_records_base.jsonl")
@@ -803,6 +917,7 @@ def run_evaluation_cli(
         with open(records_file, "w", encoding="utf-8") as f:
             for r in base_records:
                 f.write(json.dumps(r, ensure_ascii=False) + "\n")
+        _print_llm_judge_summary(judge_manager)
         print(f"\n[SUCCESS] Base model evaluation completed! Saved to {summary_file}")
 
         report_file = os.path.join(args.report_dir, report_filename)

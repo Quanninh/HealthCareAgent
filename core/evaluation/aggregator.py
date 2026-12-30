@@ -3,9 +3,19 @@
 from collections import defaultdict
 from typing import Any, Dict, List, Optional
 
-from core.config import DEFAULT_BERTSCORE_MODEL
+from core.config import (
+    DEFAULT_BERTSCORE_MODEL,
+    DEFAULT_JUDGE_MAX_USD,
+    DEFAULT_LLM_JUDGE_MODEL,
+    OPENROUTER_BASE_URL,
+)
 from core.diseases import normalize_disease_name
-from core.evaluation.clinical_parser import parse_structured_3part_output, score_four_clinical_criteria
+from core.evaluation.clinical_parser import (
+    FOUR_CRITERIA_KEYS,
+    LLMJudgeManager,
+    parse_structured_3part_output,
+    score_four_clinical_criteria,
+)
 from core.evaluation.lexical import (
     compute_bleu_scores,
     compute_exact_match,
@@ -20,8 +30,12 @@ def aggregate_clinical_evaluation_metrics(
     bertscore_model: str = DEFAULT_BERTSCORE_MODEL,
     allow_bertscore_download: bool = True,
     use_llm_judge: bool = False,
-    judge_model: str = "gemini-2.0-flash",
+    judge_model: str = DEFAULT_LLM_JUDGE_MODEL,
     embedding_model: Optional[str] = None,
+    judge_manager: Optional[LLMJudgeManager] = None,
+    judge_cache_path: Optional[str] = None,
+    judge_max_usd: Optional[float] = DEFAULT_JUDGE_MAX_USD,
+    judge_base_url: str = OPENROUTER_BASE_URL,
 ) -> Dict[str, Any]:
     """
     Aggregates label-aware (`POSITIVE` & `NEGATIVE`), semantic (BERTScore + Presentation Grounding
@@ -85,6 +99,14 @@ def aggregate_clinical_evaluation_metrics(
     # 3. Optional 4-Criteria Semantic Scoring (LLM Judge or Embedding Similarity)
     criteria_totals = defaultdict(float)
     run_4criteria = bool(use_llm_judge or embedding_model)
+    active_judge_manager = judge_manager
+    if use_llm_judge and active_judge_manager is None:
+        active_judge_manager = LLMJudgeManager(
+            judge_model=judge_model,
+            max_usd=judge_max_usd,
+            cache_path=judge_cache_path,
+            base_url=judge_base_url,
+        )
     for idx, r in enumerate(records):
         if run_4criteria:
             c_scores = score_four_clinical_criteria(
@@ -96,6 +118,10 @@ def aggregate_clinical_evaluation_metrics(
                 use_llm_judge=use_llm_judge,
                 judge_model=judge_model,
                 embedding_model=embedding_model,
+                judge_manager=active_judge_manager,
+                judge_cache_path=judge_cache_path,
+                judge_max_usd=judge_max_usd,
+                judge_base_url=judge_base_url,
             )
             r["semantic_4criteria"] = c_scores
             for k, v in c_scores.items():
@@ -105,6 +131,7 @@ def aggregate_clinical_evaluation_metrics(
         {k: round(criteria_totals[k] / total, 4) for k in list(FOUR_CRITERIA_KEYS) + ["overall_4criteria_score"]}
         if run_4criteria else None
     )
+    llm_judge_stats = active_judge_manager.summary() if (use_llm_judge and active_judge_manager is not None) else None
 
     # 4. Differential & Grounding Aggregates
     disease_correct_cnt = sum(1 for r in records if r["parsed"]["disease_name_correct"])
@@ -206,6 +233,7 @@ def aggregate_clinical_evaluation_metrics(
             "presentation_grounding_score": round(avg_pres_grounding, 4),
             "evidence_grounded_reasoning_rate": round(grounded_cnt / total, 4),
             "four_criteria_scores": semantic_4criteria_summary,
+            "llm_judge_stats": llm_judge_stats,
         },
         "clinical_semantic_evaluation": {
             "overall_label_accuracy": round(overall_label_acc, 4),

@@ -1,0 +1,99 @@
+#!/usr/bin/env bash
+#SBATCH --job-name=raft-build-dataset
+#SBATCH --partition=gpu
+#SBATCH --account=lab
+#SBATCH --qos=normal
+#SBATCH --gres=gpu:a100:1
+#SBATCH --cpus-per-task=12
+#SBATCH --mem=48G
+#SBATCH --time=24:00:00
+#SBATCH --output=logs/%x-%j.out
+#SBATCH --error=logs/%x-%j.err
+
+set -euo pipefail
+
+cd /home/koikk/Project/HealthCareAgent
+mkdir -p logs /home/koikk/Project/HealthCareAgent/dataset/raft_dataset
+
+PYTHON="/home/koikk/.venv/bin/python"
+export PYTHONPATH="/home/koikk/Project/HealthCareAgent:${PYTHONPATH:-}"
+export CPATH="/home/koikk/.local/share/uv/python/cpython-3.12.13-linux-x86_64-gnu/include/python3.12:${CPATH:-}"
+
+export HF_HOME="/data/koikk/huggingface"
+export HF_HUB_CACHE="/data/koikk/huggingface/hub"
+export HF_DATASETS_CACHE="/data/koikk/huggingface/datasets"
+export HF_ASSETS_CACHE="/data/koikk/huggingface/assets"
+export HF_XET_CACHE="/data/koikk/huggingface/xet"
+export TMPDIR="/data/koikk/tmp"
+export WANDB_DIR="/data/koikk/tmp/wandb"
+export WANDB_CACHE_DIR="/data/koikk/tmp/wandb_cache"
+mkdir -p "$HF_HOME" "$TMPDIR" "$WANDB_DIR" "$WANDB_CACHE_DIR"
+
+if [ -z "${HF_TOKEN:-}" ]; then
+    HF_TOKEN="$("$PYTHON" -c '
+import os
+for p in (
+    "/home/koikk/Project/HealthCareAgent/.env",
+    "/home/koikk/HealthCareAgent/.env",
+):
+    if not os.path.isfile(p):
+        continue
+    with open(p, "r", encoding="utf-8") as f:
+        for raw in f:
+            line = raw.strip()
+            if not line or line.startswith("#") or "=" not in line:
+                continue
+            if line.startswith("export "):
+                line = line[len("export "):].strip()
+            k, v = line.split("=", 1)
+            if k.strip() == "HF_TOKEN":
+                val = v.strip().strip("\"").strip("\x27")
+                if val:
+                    print(val)
+                    raise SystemExit(0)
+')" || true
+    if [ -n "${HF_TOKEN:-}" ]; then
+        export HF_TOKEN
+    fi
+fi
+
+echo "=== Environment Info ==="
+echo "Date: $(date)"
+echo "Host: $(hostname)"
+echo "Slurm Job ID: ${SLURM_JOB_ID:-local}"
+echo "CUDA_VISIBLE_DEVICES: ${CUDA_VISIBLE_DEVICES:-unset}"
+echo "HF_TOKEN configured: $([ -n "${HF_TOKEN:-}" ] && echo yes || echo no)"
+echo "Python: $("$PYTHON" --version)"
+nvidia-smi -L || true
+echo "========================"
+
+DEFAULT_ARGS=(
+    --train_path /home/koikk/Project/HealthCareAgent/dataset/train_sft.jsonl
+    --kb_path /home/koikk/Project/HealthCareAgent/dataset/rag_knowledge_base.jsonl
+    --test_path /home/koikk/Project/HealthCareAgent/dataset/test_benchmark.jsonl
+    --contexts_path /home/koikk/Project/HealthCareAgent/dataset/raft_dataset/train_sft_lightrag_contexts.jsonl
+    --output_path /home/koikk/Project/HealthCareAgent/dataset/raft_dataset/train_raft.jsonl
+    --stats_path /home/koikk/Project/HealthCareAgent/dataset/raft_dataset/raft_dataset_summary.json
+    --collect_contexts
+    --base_model meta-llama/Llama-3.1-8B-Instruct
+    --lightrag_working_dir /home/koikk/Project/HealthCareAgent/lightrag_rag_kb_wd
+    --lightrag_mode mix
+    --lightrag_top_k 10
+    --lightrag_chunk_top_k 5
+    --lightrag_max_entity_tokens 600
+    --lightrag_max_relation_tokens 600
+    --lightrag_max_total_tokens 1500
+    --tokenizer_model meta-llama/Llama-3.1-8B-Instruct
+    --no_candidate_hint
+    --seed 42
+)
+
+CMD_ARGS=("${DEFAULT_ARGS[@]}")
+if [ "$#" -gt 0 ]; then
+    CMD_ARGS+=("$@")
+fi
+
+echo ">>> Building RAFT training dataset with arguments: ${CMD_ARGS[*]}"
+"$PYTHON" -u raft/build_raft_dataset.py "${CMD_ARGS[@]}"
+
+echo "=== RAFT dataset build completed successfully at $(date) ==="
