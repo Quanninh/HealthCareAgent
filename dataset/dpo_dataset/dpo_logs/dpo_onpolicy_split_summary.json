@@ -1,59 +1,59 @@
 {
   "input_file": "dataset/dpo_dataset/raw_dpo_onpolicy.jsonl",
   "total_raw_records": 1590,
-  "total_valid_before_balance": 1485,
-  "total_kept_records": 1122,
-  "total_dropped_records": 468,
+  "total_valid_before_balance": 570,
+  "total_kept_records": 468,
+  "total_dropped_records": 1122,
   "drop_reasons": {
-    "rejected_too_long": 92,
-    "rejected_too_short": 13,
-    "subsampled_positive_for_balance": 363
+    "rejected_too_long": 282,
+    "rejected_too_short": 738,
+    "subsampled_positive_for_balance": 102
   },
   "patient_leakage_train_val": 0,
   "patient_leakage_with_test_benchmark": 0,
   "config": {
     "val_ratio": 0.1,
-    "min_length_ratio": 0.5,
-    "max_length_ratio": 1.5,
+    "min_length_ratio": 0.85,
+    "max_length_ratio": 1.15,
     "max_positive_ratio": 1.0,
     "allow_broken_format_rejected": false,
     "seed": 42
   },
   "splits": {
     "train_dpo": {
-      "total_records": 1007,
-      "unique_case_ids": 915,
-      "positive_records": 505,
-      "negative_records": 502,
+      "total_records": 421,
+      "unique_case_ids": 404,
+      "positive_records": 211,
+      "negative_records": 210,
       "error_modes": {
-        "FLIP_TO_NEGATIVE": 153,
-        "FLIP_TO_POSITIVE": 226,
-        "UNGROUNDED_REASONING": 417,
-        "WRONG_TARGET_DISEASE": 211
+        "FLIP_TO_NEGATIVE": 62,
+        "FLIP_TO_POSITIVE": 84,
+        "UNGROUNDED_REASONING": 186,
+        "WRONG_TARGET_DISEASE": 89
       },
       "selection_sources": {
-        "deterministic_format_or_disease": 211,
-        "deterministic_label_mismatch": 379,
-        "llm_judge": 366,
-        "llm_judge_escalated": 51
+        "deterministic_format_or_disease": 89,
+        "deterministic_label_mismatch": 146,
+        "llm_judge": 172,
+        "llm_judge_escalated": 14
       }
     },
     "val_dpo": {
-      "total_records": 115,
-      "unique_case_ids": 102,
-      "positive_records": 56,
-      "negative_records": 59,
+      "total_records": 47,
+      "unique_case_ids": 45,
+      "positive_records": 23,
+      "negative_records": 24,
       "error_modes": {
-        "FLIP_TO_NEGATIVE": 14,
-        "FLIP_TO_POSITIVE": 25,
-        "UNGROUNDED_REASONING": 45,
-        "WRONG_TARGET_DISEASE": 31
+        "FLIP_TO_NEGATIVE": 8,
+        "FLIP_TO_POSITIVE": 10,
+        "UNGROUNDED_REASONING": 19,
+        "WRONG_TARGET_DISEASE": 10
       },
       "selection_sources": {
-        "deterministic_format_or_disease": 31,
-        "deterministic_label_mismatch": 39,
-        "llm_judge": 37,
-        "llm_judge_escalated": 8
+        "deterministic_format_or_disease": 10,
+        "deterministic_label_mismatch": 18,
+        "llm_judge": 16,
+        "llm_judge_escalated": 3
       }
     }
   }
