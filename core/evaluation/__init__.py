@@ -17,6 +17,15 @@ from core.evaluation.clinical_parser import (
     parse_structured_3part_output,
     score_four_clinical_criteria,
 )
+from core.evaluation.json_validator import (
+    check_epistemic_grounding,
+    compute_diagnosis_overlap,
+    context_mentions_any_diagnosis,
+    extract_working_diagnoses,
+    normalize_diagnosis_text,
+    normalize_for_quote_match,
+    validate_clinical_json,
+)
 from core.evaluation.lexical import (
     compute_bleu_scores,
     compute_exact_match,

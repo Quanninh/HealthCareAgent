@@ -72,7 +72,7 @@ DEFAULT_ARGS=(
     --dataset_path /home/koikk/Project/HealthCareAgent/dataset/raft_dataset/train_raft.jsonl
     --output_dir /home/koikk/Project/HealthCareAgent/checkpoints/raft_qlora_runs
     --final_adapter_dir /home/koikk/Project/HealthCareAgent/checkpoints/raft_adapter
-    --max_seq_length 3072
+    --max_seq_length 4096
     --batch_size 2
     --gradient_accumulation_steps 8
     --learning_rate 1e-4

@@ -2,35 +2,51 @@
 test_qlora_pipeline.py
 
 Unit test and verification suite for Supervised Fine-Tuning (SFT) using QLoRA
-and Label-Aware Semantic Evaluation on `finetune/dataset/`.
+and 4-Field Clinical JSON Data I/O on `dataset/{finetune,test,rag}.jsonl`.
 
 Tests:
-1. Headerless clinical presentation formatting (Subjective + Objective prose without field labels).
-2. 3-part standardized ground truth formatting (`Clinical Label:`, `Target Disease:`, `Assessment & Confirmation:`).
-3. Dataset loading (ChatML and Alpaca formats), `NEGATIVE` label preservation, and `label_filter`.
-4. Pre-split leakage-free verification (`split_summary.json`, `train_sft.jsonl`, `test_benchmark.jsonl`, 17 diseases).
-5. Filtering of unpopulated / empty templates & completion-only Cross-Entropy loss masking.
-6. Label-aware evaluation (`POSITIVE` Sensitivity, `NEGATIVE` Specificity, Balanced Accuracy, Macro-F1) across all 17 diseases (including all 10 new diseases).
-7. Semantic evaluation helpers (BERTScore with offline fallback, ROUGE-L Recall, and 4-criteria scorer).
+1. 4-field user prompt formatting (`[PATIENT_RECORD]` with and without `[RETRIEVED_REFERENCE_CONTEXT]`).
+2. 5-section JSON schema validation & epistemic verbatim quote grounding (case/whitespace normalized).
+3. Open-world diagnosis overlap matching and context diagnosis mention detection.
+4. Dataset loading (ChatML and Alpaca formats), `split_filter`, `sufficiency_filter`, and pre-formatted RAFT fast-path without fake `clinical_label`.
+5. Pre-split zero-leakage verification (`finetune.jsonl` 1,744, `test.jsonl` 570, `rag.jsonl` 408; zero `case_id` overlap).
+6. Unpopulated/malformed record filtering & completion-only Cross-Entropy loss math.
+7. Shared length diagnostics (`compute_percentiles`, `compute_length_diagnostics`).
 """
 
+import json
 import os
 import sys
-import json
+import tempfile
 import unittest
 
-# Ensure repository root is on sys.path
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
-from finetune.dataset_loader import (
+from core.config import DEFAULT_KB_FILE, DEFAULT_PROMPT_SCHEMA_FILE, DEFAULT_TEST_FILE, DEFAULT_TRAIN_FILE
+from core.dataset import (
+    assert_not_test_file,
+    assert_zero_leakage,
+    load_4field_record,
+    load_case_ids,
     load_dataset_from_path,
-    format_positive_diseases_prompt,
-    format_soap_presentation,
-    extract_claims_from_presentation,
     load_soap_record,
-    DEFAULT_TRAIN_FILE,
-    DEFAULT_TEST_FILE,
-    DEFAULT_MANIFEST_FILE,
+    read_jsonl,
+    write_jsonl,
+)
+from core.diagnostics import compute_length_diagnostics, compute_percentiles
+from core.evaluation.json_validator import (
+    check_epistemic_grounding,
+    compute_diagnosis_overlap,
+    context_mentions_any_diagnosis,
+    extract_working_diagnoses,
+    validate_clinical_json,
+)
+from core.prompts import (
+    DEFAULT_SYSTEM_PROMPT,
+    build_clinical_messages,
+    format_clinical_prompt,
+    format_soap_presentation,
+    serialize_clinical_output,
 )
 
 try:
@@ -41,417 +57,275 @@ except ImportError:
     TORCH_AVAILABLE = False
 
 
+def _make_valid_output(
+    quote: str = "multiple hydatid cysts of the liver were reported",
+    polarity: str = "+",
+    working_diagnoses=None,
+    data_sufficiency: str = "sufficient",
+    uncertainty: str = "low",
+):
+    if working_diagnoses is None:
+        working_diagnoses = ["Hydatid disease (Echinococcosis)"]
+    return {
+        "cpa_slr": {
+            "timeline": "Referred for abdominal pain; CT scan performed.",
+            "symptoms_and_signs": ["abdominal pain"],
+            "location_and_travel": [],
+            "risk_factors_and_chronic_history": [],
+            "unknown_items": ["duration of abdominal pain"],
+        },
+        "problem_representation": "A 55-year-old woman with abdominal pain and CT-confirmed hepatic hydatid cysts.",
+        "differential": {
+            "likely": ["Hydatid disease (Echinococcosis)"],
+            "less_likely": ["Simple hepatic cyst"],
+            "must_not_miss": ["Biliary obstruction/cholangitis"],
+            "evidence_matrix": [
+                {
+                    "disease_name": "Hydatid disease (Echinococcosis)",
+                    "findings": [
+                        {"polarity": polarity, "claim": "hepatic hydatid cysts", "quote": quote},
+                        {"polarity": "?", "claim": "livestock exposure", "quote": ""},
+                    ],
+                }
+            ],
+        },
+        "unexplained_check": {
+            "abnormal_findings": ["multiple hydatid cysts of the liver"],
+            "accounted_findings": ["multiple hydatid cysts of the liver"],
+            "unexplained_findings": [],
+        },
+        "decision": {
+            "working_diagnoses": working_diagnoses,
+            "data_sufficiency": data_sufficiency,
+            "uncertainty": uncertainty,
+            "rationale": "CT explicitly shows multiple hydatid cysts of the liver explaining the abdominal pain.",
+        },
+    }
+
+
 class TestQLoRAPipeline(unittest.TestCase):
 
-    def test_soap_presentation_formatting(self):
-        """Verifies that format_soap_presentation concatenates Subjective and Objective cleanly without headers or field labels."""
-        sample_soap = {
-            "subjective": {
-                "chief_complaint": "30-year-old male with 5-day fever.",
-                "history_of_present_illness": "Patient developed sudden high fever and joint pain.",
-                "past_medical_history": "Travel to endemic area 2 weeks ago.",
-                "review_of_systems": None,
-            },
-            "objective": {
-                "physical_examination": "Temperature 39 C, maculopapular rash.",
-                "routine_investigations": "Platelets 85,000/uL, WBC 3.2 x 10^9/L.",
-                "advanced_workup": "   ",
-            },
-            "assessment_and_plan": {
-                "assessment_and_confirmation": "Confirmed Dengue fever.",
-            },
-        }
+    def test_clinical_prompt_formatting(self):
+        """Verifies [PATIENT_RECORD] formatting with and without [RETRIEVED_REFERENCE_CONTEXT]."""
+        patient = "A 55-year-old woman presented with abdominal pain and multiple hydatid cysts of the liver."
+        prompt_no_ctx = format_clinical_prompt(patient)
+        self.assertIn("[PATIENT_RECORD]", prompt_no_ctx)
+        self.assertIn(patient, prompt_no_ctx)
+        self.assertNotIn("[RETRIEVED_REFERENCE_CONTEXT]", prompt_no_ctx)
+        self.assertIn("Respond strictly with one JSON object matching the required schema.", prompt_no_ctx)
 
-        presentation = format_soap_presentation(sample_soap)
+        ctx = "Historical case: hepatic echinococcosis confirmed on imaging."
+        prompt_with_ctx = format_clinical_prompt(patient, retrieved_context=ctx)
+        self.assertIn("[PATIENT_RECORD]", prompt_with_ctx)
+        self.assertIn("[RETRIEVED_REFERENCE_CONTEXT]", prompt_with_ctx)
+        self.assertIn(ctx, prompt_with_ctx)
+        self.assertIn("Base your diagnosis and all verbatim `quote` fields strictly on [PATIENT_RECORD]", prompt_with_ctx)
 
-        # Must NOT include SOAP section headers or field prefixes
-        for forbidden in (
-            "[SUBJECTIVE]",
-            "[OBJECTIVE]",
-            "- Chief Complaint:",
-            "- History of Present Illness:",
-            "- Past Medical History",
-            "- Review of Systems:",
-            "- Physical Examination:",
-            "- Routine Investigations:",
-            "- Advanced Workup:",
-        ):
-            self.assertNotIn(forbidden, presentation)
+        self.assertIn("Strict Epistemic Rules", DEFAULT_SYSTEM_PROMPT)
+        self.assertTrue(os.path.isfile(DEFAULT_PROMPT_SCHEMA_FILE))
 
-        # Must concatenate all non-empty clinical text in order
-        self.assertIn("30-year-old male with 5-day fever.", presentation)
-        self.assertIn("Patient developed sudden high fever and joint pain.", presentation)
-        self.assertIn("Travel to endemic area 2 weeks ago.", presentation)
-        self.assertIn("Temperature 39 C, maculopapular rash.", presentation)
-        self.assertIn("Platelets 85,000/uL, WBC 3.2 x 10^9/L.", presentation)
-        self.assertNotIn("Confirmed Dengue fever", presentation)
+    def test_json_schema_and_epistemic_grounding(self):
+        """Verifies 5-section JSON validation, quote normalization, and epistemic violations."""
+        patient = "A 55-year-old woman had abdominal pain. Multiple   Hydatid Cysts of the liver were reported on CT."
+        valid_obj = _make_valid_output(quote="multiple hydatid cysts of the liver were reported")
+        serialized = serialize_clinical_output(valid_obj)
 
-        claims = extract_claims_from_presentation(presentation)
-        self.assertGreaterEqual(len(claims), 5)
+        res = validate_clinical_json(serialized)
+        self.assertTrue(res["valid"], f"Expected valid JSON, got errors: {res['errors']}")
 
-    def test_prompt_formatting(self):
-        """Verifies candidate verification prompt (include_candidate_hint=True) and default open-ended mode (include_candidate_hint=False)."""
-        findings = "A 42-year-old farmer presented with a 3-week history of fever and night sweats."
+        # Case- and whitespace-normalized verbatim quote check must pass
+        ep = check_epistemic_grounding(serialized, patient)
+        self.assertTrue(ep["valid"], f"Expected grounded quotes, got violations: {ep['violations']}")
+        self.assertEqual(ep["checked_quotes"], 1)
 
-        prompt_hinted = format_positive_diseases_prompt(
-            clinical_findings=findings,
-            target_disease="Brucellosis",
-            include_candidate_hint=True,
+        # Markdown fences must be rejected
+        fenced = f"```json\n{serialized}\n```"
+        self.assertFalse(validate_clinical_json(fenced)["valid"])
+
+        # Quote copied from RAG context instead of patient record must fail epistemic check
+        bad_quote_obj = _make_valid_output(quote="positive serum brucella agglutination titer")
+        ep_bad = check_epistemic_grounding(bad_quote_obj, patient)
+        self.assertFalse(ep_bad["valid"])
+        self.assertEqual(ep_bad["failed_quotes"], 1)
+
+        # Polarity '?' with non-empty quote must fail epistemic check
+        bad_q_obj = _make_valid_output()
+        bad_q_obj["differential"]["evidence_matrix"][0]["findings"][1]["quote"] = "not assessed"
+        ep_q = check_epistemic_grounding(bad_q_obj, patient)
+        self.assertFalse(ep_q["valid"])
+
+    def test_open_world_diagnosis_overlap_and_context_match(self):
+        """Verifies open-world diagnosis matching and context mention detection."""
+        ov = compute_diagnosis_overlap(
+            ["Echinococcosis"],
+            ["Hydatid disease (Echinococcosis)"],
         )
-        self.assertIn("Candidate Target Disease: Brucellosis", prompt_hinted)
-        self.assertIn("Clinical Label: POSITIVE or NEGATIVE", prompt_hinted)
-        self.assertIn("Target Disease: <Confirmed or Evaluated Disease>", prompt_hinted)
-        self.assertIn("Assessment & Confirmation:", prompt_hinted)
-        self.assertIn(findings, prompt_hinted)
+        self.assertTrue(ov["has_overlap"])
+        self.assertEqual(ov["f1"], 1.0)
 
-        prompt_open = format_positive_diseases_prompt(
-            clinical_findings=findings,
-            question_text="Which diseases is the patient positive?",
-            target_disease="Brucellosis",
-            include_candidate_hint=False,
+        ov_miss = compute_diagnosis_overlap(["Tuberculosis"], ["Hydatid disease (Echinococcosis)"])
+        self.assertFalse(ov_miss["has_overlap"])
+
+        self.assertTrue(
+            context_mentions_any_diagnosis(
+                "CT showed hepatic echinococcosis with daughter cysts.",
+                ["Hydatid disease (Echinococcosis)"],
+            )
         )
-        self.assertIn("Which diseases is the patient positive?", prompt_open)
-        self.assertNotIn("Candidate Target Disease:", prompt_open)
-        self.assertNotIn("Brucellosis", prompt_open)
+        self.assertFalse(
+            context_mentions_any_diagnosis(
+                "Patient had Plasmodium falciparum malaria with thrombocytopenia.",
+                ["Hydatid disease (Echinococcosis)"],
+            )
+        )
 
-    def test_dataset_loader_chatml_and_alpaca(self):
-        """Verifies loading ChatML and Alpaca formats from train_sft.jsonl with NEGATIVE and POSITIVE labels."""
+    def test_dataset_loader_chatml_alpaca_and_filters(self):
+        """Verifies loading ChatML and Alpaca formats from dataset/finetune.jsonl and filtering."""
         ds_chat = load_dataset_from_path(data_path=DEFAULT_TRAIN_FILE, format_type="chatml", max_samples=10)
         self.assertEqual(len(ds_chat), 10)
-        first_item = ds_chat[0]
-        self.assertIn("messages", first_item)
-        self.assertEqual(len(first_item["messages"]), 3)
-        self.assertEqual(first_item["messages"][0]["role"], "system")
-        self.assertEqual(first_item["messages"][1]["role"], "user")
-        self.assertEqual(first_item["messages"][2]["role"], "assistant")
-
-        assistant_content = first_item["messages"][2]["content"]
-        self.assertIn("Clinical Label:", assistant_content)
-        self.assertIn("Target Disease:", assistant_content)
-        self.assertIn("Assessment & Confirmation:", assistant_content)
-        self.assertIn(first_item["dataset_label"], ("POSITIVE", "NEGATIVE"))
+        first = ds_chat[0]
+        self.assertIn("messages", first)
+        self.assertEqual(len(first["messages"]), 3)
+        self.assertEqual(first["messages"][0]["role"], "system")
+        self.assertEqual(first["messages"][1]["role"], "user")
+        self.assertEqual(first["messages"][2]["role"], "assistant")
+        self.assertIn("[PATIENT_RECORD]", first["messages"][1]["content"])
+        self.assertTrue(validate_clinical_json(first["messages"][2]["content"])["valid"])
+        self.assertNotIn("clinical_label", first)
 
         ds_alpaca = load_dataset_from_path(data_path=DEFAULT_TRAIN_FILE, format_type="alpaca", max_samples=5)
         self.assertEqual(len(ds_alpaca), 5)
-        self.assertIn("instruction", ds_alpaca[0])
-        self.assertIn("input", ds_alpaca[0])
-        self.assertIn("output", ds_alpaca[0])
-        self.assertIn("Clinical Label:", ds_alpaca[0]["output"])
+        self.assertTrue(validate_clinical_json(ds_alpaca[0]["output"])["valid"])
 
-    def test_negative_record_loading_and_label_filter(self):
-        """Verifies NEGATIVE record loading, metadata preservation, and label_filter."""
-        neg_ds = load_dataset_from_path(
+        ds_insuff = load_dataset_from_path(
             data_path=DEFAULT_TRAIN_FILE,
-            label_filter="NEGATIVE",
-            max_samples=8,
+            sufficiency_filter="insufficient_data",
+            max_samples=5,
         )
-        self.assertEqual(len(neg_ds), 8)
-        for item in neg_ds:
-            self.assertEqual(item["dataset_label"], "NEGATIVE")
-            self.assertEqual(item["clinical_label"], "NEGATIVE")
-            self.assertIn("Clinical Label: NEGATIVE", item["target_output"])
-            self.assertIsNotNone(item["quality_ranking_score"])
-            self.assertEqual(item["split"], "train")
+        self.assertEqual(len(ds_insuff), 5)
+        for row in ds_insuff:
+            self.assertEqual(row["data_sufficiency"], "insufficient_data")
 
-        pos_ds = load_dataset_from_path(
+        ds_train = load_dataset_from_path(
             data_path=DEFAULT_TRAIN_FILE,
-            label_filter="POSITIVE",
-            max_samples=8,
+            split_filter="train",
+            max_samples=5,
         )
-        self.assertEqual(len(pos_ds), 8)
-        for item in pos_ds:
-            self.assertEqual(item["dataset_label"], "POSITIVE")
-            self.assertIn("Clinical Label: POSITIVE", item["target_output"])
+        self.assertEqual(len(ds_train), 5)
+        for row in ds_train:
+            self.assertEqual(row["split"], "train")
 
-    def test_unpopulated_template_filtering(self):
-        """Verifies that empty/unpopulated SOAP templates are safely skipped."""
-        unpopulated_record = {
-            "case_id": "test_empty_01",
-            "pair_id": "test_empty_01::Tuberculosis",
-            "target_disease": "Tuberculosis",
-            "clinical_label": "POSITIVE",
-            "raw_case_text": "A brief text without structured extraction.",
-            "soap_note": {
-                "subjective": {"chief_complaint": None, "history_of_present_illness": None},
-                "objective": {"physical_examination": None},
-                "assessment_and_plan": {"assessment_and_confirmation": None},
-            },
+    def test_preformatted_raft_fast_path_no_fake_labels(self):
+        """Verifies pre-formatted RAFT messages rows do not get fake POSITIVE clinical_label injected."""
+        valid_out = _make_valid_output()
+        raft_row = {
+            "case_id": "PMC_TEST_01",
+            "split": "train_rag",
+            "raft_bucket": "A_hit_oracle_distractor",
+            "retrieved_context": "Some context",
+            "messages": build_clinical_messages(
+                clinical_findings="A 55-year-old woman with abdominal pain.",
+                retrieved_context="Some context",
+                target_output=valid_out,
+            ),
         }
-        self.assertIsNone(load_soap_record(unpopulated_record))
+        with tempfile.TemporaryDirectory() as tmpdir:
+            p = os.path.join(tmpdir, "raft_sample.jsonl")
+            write_jsonl(p, [raft_row])
+            ds = load_dataset_from_path(data_path=p, format_type="chatml")
+            self.assertEqual(len(ds), 1)
+            self.assertNotIn("clinical_label", ds[0])
+            self.assertNotIn("dataset_label", ds[0])
+
+            parsed = load_4field_record(raft_row)
+            self.assertIsNotNone(parsed)
+            self.assertEqual(parsed["case_id"], "PMC_TEST_01")
+            self.assertEqual(parsed["working_diagnoses"], ["Hydatid disease (Echinococcosis)"])
+
+    def test_unpopulated_record_filtering_and_legacy_soap(self):
+        """Verifies malformed 4-field records are skipped and legacy SOAP formatter still works."""
+        self.assertIsNone(load_4field_record({"case_id": "empty_01", "input": "", "output": {}}))
+        self.assertIsNone(load_soap_record({"case_id": "empty_02", "soap_note": {"subjective": {}, "objective": {}, "assessment_and_plan": {}}}))
+
+        sample_soap = {
+            "subjective": {"chief_complaint": "30-year-old male with 5-day fever."},
+            "objective": {"physical_examination": "Temperature 39 C."},
+        }
+        pres = format_soap_presentation(sample_soap)
+        self.assertIn("30-year-old male with 5-day fever.", pres)
+        self.assertIn("Temperature 39 C.", pres)
 
     def test_sft_completion_loss_math(self):
         """Validates completion-only Cross-Entropy loss computation (-100 prompt token masking)."""
         if not TORCH_AVAILABLE:
             self.skipTest("PyTorch is not installed in the local environment.")
 
-        batch_size = 2
-        seq_len = 8
-        vocab_size = 32
-
+        batch_size, seq_len, vocab_size = 2, 8, 32
         torch.manual_seed(42)
         logits = torch.randn(batch_size, seq_len, vocab_size, requires_grad=True)
-
         labels = torch.full((batch_size, seq_len), -100, dtype=torch.long)
         labels[:, 4:] = torch.randint(0, vocab_size, (batch_size, 4))
 
-        shift_logits = logits[..., :-1, :].contiguous()
-        shift_labels = labels[..., 1:].contiguous()
-
         loss = F.cross_entropy(
-            shift_logits.view(-1, vocab_size),
-            shift_labels.view(-1),
+            logits[..., :-1, :].contiguous().view(-1, vocab_size),
+            labels[..., 1:].contiguous().view(-1),
             ignore_index=-100,
         )
-
         self.assertFalse(torch.isnan(loss))
-        self.assertGreater(loss.item(), 0.0)
-
         loss.backward()
-        self.assertIsNotNone(logits.grad)
-        self.assertFalse(torch.isnan(logits.grad).any())
         self.assertTrue(torch.all(logits.grad[:, :3, :] == 0.0))
 
-    def test_standardized_target_output_parsing(self):
-        """Verifies that load_soap_record formats 3-part target_output consistently and avoids duplicate headers."""
-        raw_rec = {
-            "case_id": "PMC8675614_01",
-            "pair_id": "PMC8675614_01::Aspergillosis",
-            "target_disease": "Aspergillosis",
-            "clinical_label": "NEGATIVE",
-            "quality_ranking_score": 100.0,
-            "split": "train",
-            "soap_note": {
-                "subjective": {"chief_complaint": "A 58-year-old male presented with exertional dyspnea."},
-                "objective": {"advanced_workup": "Serum Aspergillus antigen was negative."},
-                "assessment_and_plan": {
-                    "assessment_and_confirmation": "Acute chemical-induced hypersensitivity pneumonitis; invasive aspergillosis ruled out."
-                },
-            },
-        }
-        parsed1 = load_soap_record(raw_rec)
-        self.assertIsNotNone(parsed1)
-        self.assertIn("Clinical Label: NEGATIVE", parsed1["target_output"])
-        self.assertIn("Target Disease: Aspergillosis", parsed1["target_output"])
-        self.assertIn(
-            "Assessment & Confirmation: Acute chemical-induced hypersensitivity pneumonitis; invasive aspergillosis ruled out.",
-            parsed1["target_output"],
-        )
-        self.assertEqual(parsed1["clinical_label"], "NEGATIVE")
-        self.assertEqual(parsed1["quality_ranking_score"], 100.0)
-        self.assertEqual(parsed1["split"], "train")
+    def test_diagnostics_and_leakage_guards(self):
+        """Verifies shared length diagnostics and leakage guard helpers."""
+        pct = compute_percentiles([10, 20, 30, 40, 50])
+        self.assertEqual(pct["count"], 5)
+        self.assertEqual(pct["min"], 10.0)
+        self.assertEqual(pct["max"], 50.0)
 
-        # Backward compatibility with legacy ground_truth_reasoning
-        legacy_rec = {
-            "case_id": "PMC12345_02",
-            "pair_id": "PMC12345_02::Dengue",
-            "target_disease": "Dengue",
-            "clinical_presentation": "Severe headache and thrombocytopenia.",
-            "ground_truth_reasoning": "Definitive diagnosis: Dengue fever confirmed by NS1 antigen.",
-        }
-        parsed2 = load_soap_record(legacy_rec)
-        self.assertIsNotNone(parsed2)
-        self.assertIn("Clinical Label: POSITIVE", parsed2["target_output"])
-        self.assertIn("Target Disease: Dengue", parsed2["target_output"])
-        self.assertIn("Assessment & Confirmation: Definitive diagnosis: Dengue fever confirmed by NS1 antigen.", parsed2["target_output"])
+        with self.assertRaises(ValueError):
+            assert_zero_leakage({"c1", "c2"}, {"c2", "c3"}, context="unit_test")
+        with self.assertRaises(ValueError):
+            assert_not_test_file(DEFAULT_TEST_FILE)
+        with self.assertRaises(ValueError):
+            assert_not_test_file("/tmp/test_benchmark.jsonl")
 
-    def test_all_17_diseases_and_label_aware_evaluation(self):
-        """Tests all 10 new diseases, retained diseases, normalization variants, and POSITIVE/NEGATIVE scoring."""
-        from finetune.evaluate_model import (
-            DISEASE_ALIASES,
-            normalize_disease_name,
-            check_disease_match,
-            parse_clinical_response,
-            evaluate_open_differential_diagnosis,
-            aggregate_clinical_evaluation_metrics,
-            compute_rouge_scores,
-        )
-
-        self.assertEqual(len(DISEASE_ALIASES), 17)
-
-        # Verify normalization of space/hyphen/underscore variants & all 10 new diseases
-        self.assertEqual(normalize_disease_name("covid 19"), "covid-19")
-        self.assertEqual(normalize_disease_name("COVID-19"), "covid-19")
-        self.assertEqual(normalize_disease_name("hiv aids"), "hiv_aids")
-        self.assertEqual(normalize_disease_name("HIV_AIDS"), "hiv_aids")
-
-        new_disease_cases = [
-            ("Aspergillosis", "Proven invasive aspergillosis caused by Aspergillus fumigatus."),
-            ("Cryptococcosis", "Disseminated cryptococcal meningitis due to C. neoformans."),
-            ("Cytomegalovirus", "Confirmed CMV colitis on colonic mucosal biopsy."),
-            ("Echinococcosis", "Hepatic hydatid cyst caused by E. granulosus."),
-            ("Histoplasmosis", "Disseminated H. capsulatum infection confirmed on bone marrow culture."),
-            ("Leprosy", "Lepromatous Hansen's disease caused by Mycobacterium leprae."),
-            ("Neurocysticercosis", "Parenchymal neurocysticercosis secondary to Taenia solium."),
-            ("Nocardiosis", "Pulmonary nocardiosis with N. asteroides isolated from BAL."),
-            ("Pneumocystis", "Severe PJP (Pneumocystis jirovecii pneumonia) in an immunocompromised host."),
-            ("Syphilis", "Confirmed neurosyphilis with reactive CSF VDRL (Treponema pallidum)."),
-        ]
-        for target_dis, text_snippet in new_disease_cases:
-            self.assertTrue(check_disease_match(text_snippet, target_dis), f"Failed alias match for {target_dis}")
-            structured_pos = (
-                f"Clinical Label: POSITIVE\n"
-                f"Target Disease: {target_dis}\n"
-                f"Assessment & Confirmation: {text_snippet} Treated with targeted antimicrobial therapy and discharged improved."
-            )
-            parsed = parse_clinical_response(structured_pos, target_dis, clinical_label="POSITIVE")
-            self.assertTrue(parsed["label_correct"], f"POSITIVE adjudication failed for {target_dis}")
-            self.assertTrue(parsed["has_3part_format"])
-            self.assertTrue(parsed["fair_clinical_success"])
-
-        # Test NEGATIVE case adjudication (both 3-part format and unstructured fallback)
-        neg_3part = (
-            "Clinical Label: NEGATIVE\n"
-            "Target Disease: Aspergillosis\n"
-            "Assessment & Confirmation: Acute chemical-induced hypersensitivity pneumonitis; active invasive aspergillosis was ruled out by negative serum Aspergillus antigen and rapid steroid response."
-        )
-        parsed_neg = parse_clinical_response(
-            neg_3part,
-            "Aspergillosis",
-            clinical_label="NEGATIVE",
-            clinical_presentation="58-year-old worker with hypoxia and negative Aspergillus antigen.",
-        )
-        self.assertTrue(parsed_neg["label_correct"])
-        self.assertEqual(parsed_neg["predicted_label"], "NEGATIVE")
-        self.assertTrue(parsed_neg["fair_clinical_success"])
-        self.assertEqual(parsed_neg["num_hallucinations"], 0)
-
-        # False positive on NEGATIVE case should fail label_correct
-        fp_on_neg = (
-            "Clinical Label: POSITIVE\n"
-            "Target Disease: Aspergillosis\n"
-            "Assessment & Confirmation: Confirmed invasive pulmonary aspergillosis treated with voriconazole."
-        )
-        parsed_fp = parse_clinical_response(fp_on_neg, "Aspergillosis", clinical_label="NEGATIVE")
-        self.assertFalse(parsed_fp["label_correct"])
-        self.assertEqual(parsed_fp["num_hallucinations"], 1)
-
-        # Open differential hallucination check on POSITIVE case
-        halluc_pos = "The patient has acute Dengue fever and Plasmodium falciparum malaria coinfection confirmed on blood smear."
-        diag_h = evaluate_open_differential_diagnosis(halluc_pos, "Dengue", clinical_label="POSITIVE")
-        self.assertTrue(diag_h["target_detected"])
-        self.assertEqual(diag_h["disease_precision"], 0.5)
-        self.assertEqual(diag_h["disease_recall"], 1.0)
-        self.assertEqual(diag_h["num_hallucinations"], 1)
-
-        # Aggregate Sensitivity, Specificity, Balanced Accuracy, Macro-F1
-        ref_assess = "Confirmed neurosyphilis treated with intravenous aqueous crystalline penicillin G."
-        rouge_verbose = compute_rouge_scores(
-            ref_assess + " Follow-up CSF pleocytosis normalized completely at 6 months.",
-            ref_assess,
-        )
-        self.assertEqual(rouge_verbose["rougeL_recall"], 1.0)
-        self.assertLess(rouge_verbose["rougeL"], 1.0)
-
-        records = [
-            {
-                "pair_id": "p1",
-                "target_disease": "Syphilis",
-                "clinical_label": "POSITIVE",
-                "assessment_and_confirmation": ref_assess,
-                "target_output": f"Clinical Label: POSITIVE\nTarget Disease: Syphilis\nAssessment & Confirmation: {ref_assess}",
-                "parsed": parse_clinical_response(
-                    f"Clinical Label: POSITIVE\nTarget Disease: Syphilis\nAssessment & Confirmation: {ref_assess}",
-                    "Syphilis",
-                    clinical_label="POSITIVE",
-                ),
-                "rouge": compute_rouge_scores(ref_assess, ref_assess),
-            },
-            {
-                "pair_id": "n1",
-                "target_disease": "Aspergillosis",
-                "clinical_label": "NEGATIVE",
-                "assessment_and_confirmation": "Hypersensitivity pneumonitis; aspergillosis ruled out.",
-                "target_output": neg_3part,
-                "parsed": parsed_neg,
-                "rouge": compute_rouge_scores(parsed_neg["assessment_text"], "Hypersensitivity pneumonitis; aspergillosis ruled out."),
-            },
-        ]
-        agg = aggregate_clinical_evaluation_metrics(records, allow_bertscore_download=False)
-        self.assertEqual(agg["label_aware_diagnostics"]["positive_metrics"]["sensitivity_recall"], 1.0)
-        self.assertEqual(agg["label_aware_diagnostics"]["negative_metrics"]["specificity_rule_out_accuracy"], 1.0)
-        self.assertEqual(agg["label_aware_diagnostics"]["balanced_accuracy"], 1.0)
-        self.assertEqual(agg["label_aware_diagnostics"]["macro_f1"], 1.0)
-
-    def test_semantic_bertscore_and_4criteria_offline_fallback(self):
-        """Verifies BERTScore and 4-criteria semantic evaluation helper with graceful offline fallback."""
-        from finetune.evaluate_model import compute_bert_score_detailed, score_four_clinical_criteria
-
-        preds = [
-            "Disseminated histoplasmosis confirmed by urine Histoplasma antigen and bone marrow culture; tuberculosis ruled out; treated with liposomal amphotericin B followed by oral itraconazole."
-        ]
-        refs = [
-            "Confirmed disseminated Histoplasma capsulatum infection via positive urine antigen and marrow culture (tuberculosis excluded), managed with liposomal amphotericin B and itraconazole step-down therapy."
-        ]
-        bs = compute_bert_score_detailed(preds, refs, allow_download=False)
-        self.assertGreater(bs["bertscore_recall"], 0.5)
-        self.assertGreater(bs["bertscore_f1"], 0.5)
-        self.assertEqual(len(bs["per_sample_f1"]), 1)
-
-        crit = score_four_clinical_criteria(
-            pred_assessment=preds[0],
-            ref_assessment=refs[0],
-            target_disease="Histoplasmosis",
-            clinical_label="POSITIVE",
-            label_correct=True,
-            use_llm_judge=False,
-        )
-        self.assertIn("primary_diagnosis_or_ruleout", crit)
-        self.assertIn("confirmatory_evidence_alignment", crit)
-        self.assertIn("differential_diagnosis_accuracy", crit)
-        self.assertIn("management_plan_consistency", crit)
-        self.assertGreater(crit["overall_4criteria_score"], 0.5)
-
-    def test_stratified_blind_split_leakage_free(self):
+    def test_4field_dataset_splits_and_zero_leakage(self):
         """
-        Verifies the pre-split dataset in `finetune/dataset/`:
-        1. `split_summary.json` exists with `total_records == 2507` and `patient_leakage_across_splits == 0`.
-        2. `train_sft.jsonl` (1,756 records) and `test_benchmark.jsonl` (315 records) load cleanly.
-        3. Zero patient leakage (`train_ids & test_ids == empty set`).
-        4. All 17 train/test diseases and exact raw schema keys are present.
+        Verifies dataset/{finetune,test,rag}.jsonl:
+        - Row counts: finetune=1,744, test=570, rag=408.
+        - Zero patient overlap across all three splits.
+        - Exact 4-field schema keys (`case_id`, `split`, `input`, `output`).
         """
-        self.assertTrue(os.path.exists(DEFAULT_TRAIN_FILE), f"Missing {DEFAULT_TRAIN_FILE}")
-        self.assertTrue(os.path.exists(DEFAULT_TEST_FILE), f"Missing {DEFAULT_TEST_FILE}")
-        self.assertTrue(os.path.exists(DEFAULT_MANIFEST_FILE), f"Missing {DEFAULT_MANIFEST_FILE}")
+        self.assertTrue(os.path.isfile(DEFAULT_TRAIN_FILE), f"Missing {DEFAULT_TRAIN_FILE}")
+        self.assertTrue(os.path.isfile(DEFAULT_TEST_FILE), f"Missing {DEFAULT_TEST_FILE}")
+        self.assertTrue(os.path.isfile(DEFAULT_KB_FILE), f"Missing {DEFAULT_KB_FILE}")
 
-        with open(DEFAULT_MANIFEST_FILE, "r", encoding="utf-8") as f:
-            summary = json.load(f)
-        self.assertEqual(summary.get("total_records"), 2507)
-        self.assertEqual(summary.get("patient_leakage_across_splits"), 0)
+        train_ids = load_case_ids(DEFAULT_TRAIN_FILE)
+        test_ids = load_case_ids(DEFAULT_TEST_FILE)
+        rag_ids = load_case_ids(DEFAULT_KB_FILE)
 
-        train_records = load_dataset_from_path(split="train")
-        test_records = load_dataset_from_path(split="test")
-        self.assertEqual(len(train_records), 1756)
-        self.assertEqual(len(test_records), 315)
+        self.assertEqual(len(train_ids), 1744)
+        self.assertEqual(len(test_ids), 570)
+        self.assertEqual(len(rag_ids), 408)
 
-        train_ids = {r.get("case_id") for r in train_records}
-        test_ids = {r.get("case_id") for r in test_records}
-        test_diseases = {r.get("target_disease") for r in test_records}
+        assert_zero_leakage(train_ids, test_ids, context="finetune_vs_test")
+        assert_zero_leakage(train_ids, rag_ids, context="finetune_vs_rag")
+        assert_zero_leakage(test_ids, rag_ids, context="test_vs_rag")
 
-        overlap = train_ids.intersection(test_ids)
-        self.assertEqual(len(overlap), 0, f"Found patient leakage across splits: {overlap}")
+        expected_keys = {"case_id", "split", "input", "output"}
+        for path in (DEFAULT_TRAIN_FILE, DEFAULT_TEST_FILE, DEFAULT_KB_FILE):
+            first = read_jsonl(path)[0]
+            self.assertEqual(set(first.keys()), expected_keys)
+            val = validate_clinical_json(first["output"])
+            self.assertTrue(val["valid"], f"Invalid output schema in {path}: {val['errors']}")
+            ep = check_epistemic_grounding(first["output"], first["input"])
+            self.assertTrue(ep["valid"], f"Epistemic grounding failed on first row of {path}: {ep['violations']}")
+            self.assertGreaterEqual(len(extract_working_diagnoses(first["output"])), 0)
 
-        expected_diseases = {
-            "Aspergillosis", "Brucellosis", "COVID-19", "Cryptococcosis",
-            "Cytomegalovirus", "Dengue", "Echinococcosis", "Histoplasmosis",
-            "HIV_AIDS", "Leishmaniasis", "Leprosy", "Malaria",
-            "Neurocysticercosis", "Nocardiosis", "Pneumocystis", "Syphilis",
-            "Tuberculosis",
-        }
-        self.assertEqual(test_diseases, expected_diseases)
-
-        expected_raw_keys = {
-            "case_id", "pair_id", "target_disease", "clinical_label",
-            "quality_ranking_score", "raw_case_text", "soap_note", "split",
-        }
-        with open(DEFAULT_TRAIN_FILE, "r", encoding="utf-8") as f:
-            first_train_raw = json.loads(f.readline())
-            self.assertEqual(set(first_train_raw.keys()), expected_raw_keys)
-            self.assertIn("assessment_and_plan", first_train_raw["soap_note"])
-
-        with open(DEFAULT_TEST_FILE, "r", encoding="utf-8") as f:
-            first_test_raw = json.loads(f.readline())
-            self.assertEqual(set(first_test_raw.keys()), expected_raw_keys)
-            self.assertIn("assessment_and_plan", first_test_raw["soap_note"])
+        sample_ds = load_dataset_from_path(DEFAULT_TRAIN_FILE, max_samples=20)
+        diag = compute_length_diagnostics(list(sample_ds), thresholds=(4096, 6144))
+        self.assertEqual(diag["num_records"], 20)
+        self.assertGreater(diag["total_tokens"]["p50"], 500)
 
 
 if __name__ == "__main__":

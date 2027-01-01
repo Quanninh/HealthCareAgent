@@ -68,10 +68,10 @@ nvidia-smi -L || true
 echo "========================"
 
 DEFAULT_ARGS=(
-    --train_path /home/koikk/Project/HealthCareAgent/dataset/train_sft.jsonl
-    --kb_path /home/koikk/Project/HealthCareAgent/dataset/rag_knowledge_base.jsonl
-    --test_path /home/koikk/Project/HealthCareAgent/dataset/test_benchmark.jsonl
-    --contexts_path /home/koikk/Project/HealthCareAgent/dataset/raft_dataset/train_sft_lightrag_contexts.jsonl
+    --train_path /home/koikk/Project/HealthCareAgent/dataset/finetune.jsonl
+    --kb_path /home/koikk/Project/HealthCareAgent/dataset/rag.jsonl
+    --test_path /home/koikk/Project/HealthCareAgent/dataset/test.jsonl
+    --contexts_path /home/koikk/Project/HealthCareAgent/dataset/raft_dataset/finetune_lightrag_contexts.jsonl
     --output_path /home/koikk/Project/HealthCareAgent/dataset/raft_dataset/train_raft.jsonl
     --stats_path /home/koikk/Project/HealthCareAgent/dataset/raft_dataset/raft_dataset_summary.json
     --collect_contexts
@@ -84,7 +84,6 @@ DEFAULT_ARGS=(
     --lightrag_max_relation_tokens 600
     --lightrag_max_total_tokens 1500
     --tokenizer_model meta-llama/Llama-3.1-8B-Instruct
-    --no_candidate_hint
     --seed 42
 )
 

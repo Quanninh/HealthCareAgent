@@ -3,10 +3,14 @@ import sys
 import argparse
 from typing import Optional
 
+from collections import Counter
+
 # Ensure repository root is on sys.path
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
-from core.modeling import build_4bit_bnb_config
+from core.diagnostics import compute_length_diagnostics
+from core.evaluation.json_validator import validate_clinical_json
+from core.modeling import build_4bit_bnb_config, configure_pad_token
 from finetune.dataset_loader import (
     load_dataset_from_path,
     load_hf_token,
@@ -66,7 +70,7 @@ def parse_arguments():
         "--dataset_path",
         type=str,
         default=DEFAULT_TRAIN_FILE if os.path.exists(DEFAULT_TRAIN_FILE) else DEFAULT_SOAP_DIR,
-        help="Path to clinical JSONL dataset or directory (defaults to dataset/train_sft.jsonl)",
+        help="Path to clinical JSONL dataset (defaults to dataset/finetune.jsonl)",
     )
     parser.add_argument(
         "--format_type",
@@ -76,27 +80,17 @@ def parse_arguments():
         help="Dataset format: chatml (conversational) or alpaca (instruction-input-output)",
     )
     parser.add_argument(
-        "--question_text",
-        type=str,
-        default=None,
-        help="Optional custom question text override (defaults to candidate verification or open diagnosis based on hint setting)",
-    )
-    parser.add_argument(
-        "--include_candidate_hint",
-        action="store_true",
-        help="Include Candidate Target Disease in user prompt (default: False)",
-    )
-    parser.add_argument(
-        "--no_candidate_hint",
-        action="store_true",
-        help="Omit Candidate Target Disease from user prompt (default behavior)",
-    )
-    parser.add_argument(
-        "--label_filter",
+        "--split_filter",
         type=str,
         default="all",
-        choices=["all", "POSITIVE", "NEGATIVE"],
-        help="Filter training records by clinical_label ('all', 'POSITIVE', or 'NEGATIVE') for ablation runs",
+        help="Optional split filter ('all', 'train_rag', 'multi_mismatch')",
+    )
+    parser.add_argument(
+        "--sufficiency_filter",
+        type=str,
+        default="all",
+        choices=["all", "sufficient", "insufficient_data"],
+        help="Optional data_sufficiency filter ('all', 'sufficient', 'insufficient_data')",
     )
     parser.add_argument(
         "--max_samples",
@@ -115,8 +109,8 @@ def parse_arguments():
     parser.add_argument(
         "--max_seq_length",
         type=int,
-        default=1536,
-        help="Maximum token sequence length (1536 covers 100%% of train_sft.jsonl notes + 3-part ground truth without truncation)",
+        default=4096,
+        help="Maximum token sequence length (4096 covers p99 of 4-field finetune.jsonl without RAG)",
     )
     parser.add_argument(
         "--batch_size",
@@ -202,13 +196,12 @@ def main():
 
     model_name = args.model_name_or_path
     dataset_path = args.dataset_path
-    include_candidate_hint = args.include_candidate_hint and not args.no_candidate_hint
 
     print("=" * 75)
-    print(" Clinical LLM Supervised Fine-Tuning (SFT) via QLoRA")
+    print(" Clinical LLM Supervised Fine-Tuning (SFT) via QLoRA (4-Field JSON)")
     print(f" Dataset Path:     {dataset_path}")
-    print(f" Label Filter:     {args.label_filter}")
-    print(f" Candidate Hint:   {include_candidate_hint}")
+    print(f" Split Filter:     {args.split_filter}")
+    print(f" Sufficiency Flt:  {args.sufficiency_filter}")
     print(f" Format Type:      {args.format_type}")
     print(f" Base Model:       {model_name}")
     print(f" Max Seq Length:   {args.max_seq_length}")
@@ -222,33 +215,52 @@ def main():
     raw_dataset = load_dataset_from_path(
         data_path=dataset_path,
         format_type=args.format_type,
-        question_text=args.question_text,
-        include_candidate_hint=include_candidate_hint,
-        label_filter=args.label_filter,
+        split_filter=args.split_filter,
+        sufficiency_filter=args.sufficiency_filter,
         max_samples=args.max_samples,
     )
 
     if len(raw_dataset) == 0:
-        print("[ERROR] Loaded 0 records. Check --dataset_path and --label_filter.")
+        print("[ERROR] Loaded 0 records. Check --dataset_path and filter flags.")
         sys.exit(1)
 
     # Dry-run validation check (can run even without GPU/torch dependencies)
     if args.dry_run:
-        pos_cnt = sum(1 for r in raw_dataset if r.get("dataset_label") == "POSITIVE")
-        neg_cnt = sum(1 for r in raw_dataset if r.get("dataset_label") == "NEGATIVE")
+        split_counts = Counter(r.get("split") or "unknown" for r in raw_dataset)
+        suff_counts = Counter(r.get("data_sufficiency") or "unknown" for r in raw_dataset)
+        unc_counts = Counter(r.get("uncertainty") or "unknown" for r in raw_dataset)
+        diag = compute_length_diagnostics(list(raw_dataset), thresholds=(args.max_seq_length, 6144))
+
         print("\n--- Dry Run Validation ---")
-        print(f"Successfully loaded {len(raw_dataset)} sample record(s) (POSITIVE={pos_cnt}, NEGATIVE={neg_cnt}).")
+        print(f"Successfully loaded {len(raw_dataset)} sample record(s).")
+        print(f"Splits:           {dict(split_counts)}")
+        print(f"Data Sufficiency: {dict(suff_counts)}")
+        print(f"Uncertainty:      {dict(unc_counts)}")
+        print(f"Approx Tokens:    total={diag['total_tokens']} | exceed={diag['exceed_thresholds']}")
+
         sample = raw_dataset[0]
-        print(f"Sample 1 Metadata: pair_id={sample['pair_id']} | label={sample['dataset_label']} | disease={sample['target_disease']}")
+        print(
+            f"Sample 1 Metadata: case_id={sample.get('case_id')} | split={sample.get('split')} "
+            f"| data_sufficiency={sample.get('data_sufficiency')} | working_diagnoses={sample.get('working_diagnoses')}"
+        )
         if args.format_type == "chatml":
-            print(f"\n[System Prompt]:\n{sample['messages'][0]['content']}")
-            print(f"\n[User Prompt (Concatenated Clinical Presentation + Question)]:\n{sample['messages'][1]['content']}")
-            print(f"\n[Target Output (3-Part Ground Truth)]:\n{sample['messages'][2]['content']}")
+            assistant_text = sample["messages"][2]["content"]
+            val = validate_clinical_json(assistant_text)
+            print(f"\n[System Prompt (truncated)]:\n{sample['messages'][0]['content'][:300]}...")
+            print(f"\n[User Prompt (truncated)]:\n{sample['messages'][1]['content'][:400]}...")
+            print(f"\n[Target Output JSON valid={val['valid']} (truncated)]:\n{assistant_text[:400]}...")
+            if not val["valid"]:
+                print(f"[ERROR] Sample 1 JSON validation failed: {val['errors']}")
+                sys.exit(1)
         else:
-            print(f"\n[Instruction]:\n{sample['instruction']}")
-            print(f"\n[Input]:\n{sample['input']}")
-            print(f"\n[Output (3-Part Ground Truth)]:\n{sample['output']}")
-        print("\n[SUCCESS] Dataset formatting and 3-part ground truth validated. Exiting dry run.")
+            val = validate_clinical_json(sample["output"])
+            print(f"\n[Instruction (truncated)]:\n{sample['instruction'][:300]}...")
+            print(f"\n[Input (truncated)]:\n{sample['input'][:400]}...")
+            print(f"\n[Output JSON valid={val['valid']} (truncated)]:\n{sample['output'][:400]}...")
+            if not val["valid"]:
+                print(f"[ERROR] Sample 1 JSON validation failed: {val['errors']}")
+                sys.exit(1)
+        print("\n[SUCCESS] 4-field dataset formatting and 5-section JSON ground truth validated. Exiting dry run.")
         return
 
     if not HF_PACKAGES_AVAILABLE:
@@ -260,9 +272,7 @@ def main():
     # 2. Setup Tokenizer & Tokenize Dataset
     print(f"\n[2/4] Initializing Tokenizer from {model_name}...")
     tokenizer = AutoTokenizer.from_pretrained(model_name)
-    if tokenizer.pad_token is None:
-        tokenizer.pad_token = tokenizer.eos_token
-    tokenizer.padding_side = "right"
+    configure_pad_token(tokenizer, padding_side="right")
 
     print("Formatting text sequences...")
     if args.format_type == "chatml":

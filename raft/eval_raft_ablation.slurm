@@ -66,7 +66,7 @@ fi
 
 ADAPTER_PATH="${ADAPTER_PATH:-/home/koikk/Project/HealthCareAgent/checkpoints/raft_adapter}"
 BASE_MODEL="${BASE_MODEL:-meta-llama/Llama-3.1-8B-Instruct}"
-TEST_DATASET="/home/koikk/Project/HealthCareAgent/dataset/test_benchmark.jsonl"
+TEST_DATASET="/home/koikk/Project/HealthCareAgent/dataset/test.jsonl"
 REAL_RAG_CACHE="/home/koikk/Project/HealthCareAgent/eval_results/lightrag_hybrid/retrieved_contexts.jsonl"
 DISTRACTOR_CACHE="/home/koikk/Project/HealthCareAgent/dataset/raft_dataset/test_distractor_only_contexts.jsonl"
 BERTSCORE_MODEL="microsoft/BiomedNLP-BiomedBERT-base-uncased-abstract-fulltext"
@@ -92,7 +92,7 @@ echo ">>> [1/3] Running RAFT + LightRAG..."
     --output_dir /home/koikk/Project/HealthCareAgent/eval_results/raft_lightrag \
     --report_dir /home/koikk/Project/HealthCareAgent/output/raft_lightrag \
     --bertscore_model "$BERTSCORE_MODEL" \
-    --max_new_tokens 512 \
+    --max_new_tokens 2048 \
     --temperature 0.0
 
 # Experiment 2: RAFT (No RAG)
@@ -106,7 +106,7 @@ echo ">>> [2/3] Running RAFT (No RAG)..."
     --output_dir /home/koikk/Project/HealthCareAgent/eval_results/raft_no_rag \
     --report_dir /home/koikk/Project/HealthCareAgent/output/raft_no_rag \
     --bertscore_model "$BERTSCORE_MODEL" \
-    --max_new_tokens 512 \
+    --max_new_tokens 2048 \
     --temperature 0.0
 
 # Experiment 3: RAFT + Distractor-Only (shuffled wrong-disease contexts)
@@ -130,7 +130,7 @@ fi
     --output_dir /home/koikk/Project/HealthCareAgent/eval_results/raft_distractor_only \
     --report_dir /home/koikk/Project/HealthCareAgent/output/raft_distractor_only \
     --bertscore_model "$BERTSCORE_MODEL" \
-    --max_new_tokens 512 \
+    --max_new_tokens 2048 \
     --temperature 0.0
 
 echo "=== All 3 Phase 4 RAFT Ablation evaluations completed at $(date) ==="

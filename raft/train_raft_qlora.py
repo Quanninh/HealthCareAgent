@@ -1,16 +1,15 @@
 """QLoRA RAFT (Retrieval-Augmented Fine-Tuning) trainer on `dataset/raft_dataset/train_raft.jsonl`.
 
-Follows `docs/raft_lightrag_guideline.md` Phase 3:
-- Trains directly from `meta-llama/Llama-3.1-8B-Instruct` (avoids double-training on train_sft.jsonl).
-- Uses completion-only loss masking (`DataCollatorForCompletionOnlyLM` / fallback collator).
-- Uses `max_seq_length=3072` (configurable to 4096) and logs token-length percentiles (p50/p95/p99/max)
-  plus assistant truncation checks before training starts.
-- Saves intermediate epoch checkpoints to `--output_dir` and the final adapter to `--final_adapter_dir`.
+Migrated to the 4-field clinical JSON schema:
+- Trains from base model with completion-only loss masking.
+- Uses `max_seq_length=4096` (configurable to 6144) and logs token-length percentiles
+  (via `core.diagnostics`) plus assistant truncation checks before training starts.
+- Validates `[PATIENT_RECORD]` / `[RETRIEVED_REFERENCE_CONTEXT]` prompt order and
+  5-section JSON schema validity in `--dry_run`.
 """
 
 import argparse
 import inspect
-import math
 import os
 import sys
 from collections import Counter
@@ -20,7 +19,9 @@ sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")
 
 from core.config import load_hf_token
 from core.dataset import load_dataset_from_path
-from core.modeling import build_4bit_bnb_config
+from core.diagnostics import compute_percentiles
+from core.evaluation.json_validator import validate_clinical_json
+from core.modeling import build_4bit_bnb_config, configure_pad_token
 
 try:
     import torch
@@ -47,58 +48,6 @@ DEFAULT_DATASET_PATH = "dataset/raft_dataset/train_raft.jsonl"
 DEFAULT_OUTPUT_DIR = "checkpoints/raft_qlora_runs"
 DEFAULT_FINAL_ADAPTER_DIR = "checkpoints/raft_adapter"
 DEFAULT_RESPONSE_TEMPLATE = "<|start_header_id|>assistant<|end_header_id|>\n\n"
-_PREFERRED_PAD_TOKENS = ("<|finetune_right_pad_id|>", "<|pad|>", "<pad>")
-
-
-def configure_pad_token(tokenizer: Any) -> str:
-    """
-    Configures a dedicated non-EOS pad token when available so completion-only
-    collators that mask `pad_token_id` do not accidentally mask `<|eot_id|>`.
-    """
-    if (
-        getattr(tokenizer, "pad_token", None) is not None
-        and getattr(tokenizer, "pad_token_id", None) != getattr(tokenizer, "eos_token_id", None)
-    ):
-        return str(tokenizer.pad_token)
-
-    vocab = tokenizer.get_vocab() if hasattr(tokenizer, "get_vocab") else {}
-    for candidate in _PREFERRED_PAD_TOKENS:
-        if candidate in vocab and vocab[candidate] != getattr(tokenizer, "eos_token_id", None):
-            tokenizer.pad_token = candidate
-            return candidate
-
-    tokenizer.pad_token = tokenizer.eos_token
-    if getattr(tokenizer, "pad_token_id", None) == getattr(tokenizer, "eos_token_id", None):
-        print(
-            "[WARNING] No dedicated non-EOS pad token found in tokenizer vocab; "
-            f"falling back to eos_token={tokenizer.eos_token!r} (id={tokenizer.eos_token_id}). "
-            "Verify your TRL collator does not mask EOS/EOT tokens in assistant completions."
-        )
-    return str(tokenizer.pad_token)
-
-
-def _percentiles(values: Sequence[float]) -> Dict[str, float]:
-    if not values:
-        return {"min": 0.0, "p50": 0.0, "p95": 0.0, "p99": 0.0, "max": 0.0, "mean": 0.0}
-    s = sorted(values)
-    n = len(s)
-
-    def _pct(p: float) -> float:
-        idx = (n - 1) * p
-        lo = int(math.floor(idx))
-        hi = int(math.ceil(idx))
-        if lo == hi:
-            return float(s[lo])
-        return float(s[lo] + (s[hi] - s[lo]) * (idx - lo))
-
-    return {
-        "min": round(float(s[0]), 1),
-        "p50": round(_pct(0.50), 1),
-        "p95": round(_pct(0.95), 1),
-        "p99": round(_pct(0.99), 1),
-        "max": round(float(s[-1]), 1),
-        "mean": round(float(sum(s)) / n, 1),
-    }
 
 
 def log_token_length_diagnostics(
@@ -128,8 +77,8 @@ def log_token_length_diagnostics(
                 truncated_assistant += 1
 
     stats = {
-        "total_tokens": _percentiles(total_lens),
-        "prompt_tokens": _percentiles(prompt_lens),
+        "total_tokens": compute_percentiles(total_lens),
+        "prompt_tokens": compute_percentiles(prompt_lens),
         "max_seq_length": max_seq_length,
         "num_exceeding_max_seq_length": truncated_total,
         "num_assistant_truncated": truncated_assistant,
@@ -139,24 +88,27 @@ def log_token_length_diagnostics(
     print(f"  Total tokens:  {stats['total_tokens']}")
     if prompt_lens:
         print(f"  Prompt tokens: {stats['prompt_tokens']}")
-    print(f"  max_seq_length={max_seq_length} | exceeding={truncated_total}/{len(formatted_texts)} | assistant_truncated={truncated_assistant}")
+    print(
+        f"  max_seq_length={max_seq_length} | exceeding={truncated_total}/{len(formatted_texts)} "
+        f"| assistant_truncated={truncated_assistant}"
+    )
     if truncated_assistant > 0:
         print(
             f"[WARNING] {truncated_assistant} example(s) exceed max_seq_length={max_seq_length} "
-            f"and will truncate the assistant response! Consider increasing --max_seq_length to 4096."
+            f"and will truncate the assistant JSON response! Consider increasing --max_seq_length to 6144."
         )
     return stats
 
 
 def parse_arguments(argv: Optional[Sequence[str]] = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
-        description="QLoRA RAFT Training on `dataset/raft_dataset/train_raft.jsonl`"
+        description="QLoRA RAFT Training on `dataset/raft_dataset/train_raft.jsonl` (4-field JSON)"
     )
     parser.add_argument("--model_name_or_path", type=str, default=DEFAULT_MODEL_NAME)
     parser.add_argument("--dataset_path", type=str, default=DEFAULT_DATASET_PATH)
     parser.add_argument("--output_dir", type=str, default=DEFAULT_OUTPUT_DIR, help="Directory for intermediate epoch checkpoints")
     parser.add_argument("--final_adapter_dir", type=str, default=DEFAULT_FINAL_ADAPTER_DIR, help="Directory to save the final LoRA adapter")
-    parser.add_argument("--max_seq_length", type=int, default=3072)
+    parser.add_argument("--max_seq_length", type=int, default=4096)
     parser.add_argument("--batch_size", type=int, default=2)
     parser.add_argument("--gradient_accumulation_steps", type=int, default=8)
     parser.add_argument("--learning_rate", type=float, default=1e-4)
@@ -181,51 +133,51 @@ def parse_arguments(argv: Optional[Sequence[str]] = None) -> argparse.Namespace:
 def _validate_dry_run(raw_dataset: Any, args: argparse.Namespace) -> None:
     bucket_counts = Counter(r.get("raft_bucket", "unknown") for r in raw_dataset)
     source_counts = Counter(r.get("raft_context_source", "unknown") for r in raw_dataset)
-    pos_cnt = sum(1 for r in raw_dataset if r.get("dataset_label") == "POSITIVE")
-    neg_cnt = sum(1 for r in raw_dataset if r.get("dataset_label") == "NEGATIVE")
+    split_counts = Counter(r.get("split", "unknown") for r in raw_dataset)
+    suff_counts = Counter(r.get("data_sufficiency", "unknown") for r in raw_dataset)
 
     char_lens: List[int] = []
     prompt_order_ok = 0
     context_rows = 0
-    format_ok = 0
+    json_ok = 0
 
     for r in raw_dataset:
+        cid = r.get("case_id") or r.get("pair_id")
         msgs = r.get("messages", [])
         if len(msgs) != 3:
-            raise AssertionError(f"Expected 3 ChatML messages for {r.get('pair_id')}, got {len(msgs)}")
+            raise AssertionError(f"Expected 3 ChatML messages for {cid}, got {len(msgs)}")
         user_txt = msgs[1]["content"]
         asst_txt = msgs[2]["content"]
         char_lens.append(sum(len(m["content"]) for m in msgs))
 
-        pres_idx = user_txt.find("Current Patient Clinical Presentation:")
-        ctx_idx = user_txt.find("Retrieved Reference Context (Other Historical Patients")
+        pres_idx = user_txt.find("[PATIENT_RECORD]")
+        ctx_idx = user_txt.find("[RETRIEVED_REFERENCE_CONTEXT]")
         if pres_idx == -1:
-            raise AssertionError(f"Missing 'Current Patient Clinical Presentation:' in {r.get('pair_id')}")
+            raise AssertionError(f"Missing '[PATIENT_RECORD]' in {cid}")
         if ctx_idx != -1:
             context_rows += 1
             if ctx_idx > pres_idx:
                 prompt_order_ok += 1
             else:
-                raise AssertionError(f"Context block appeared before presentation in {r.get('pair_id')}")
+                raise AssertionError(f"[RETRIEVED_REFERENCE_CONTEXT] appeared before [PATIENT_RECORD] in {cid}")
 
-        if (
-            "Clinical Label:" in asst_txt
-            and "Target Disease:" in asst_txt
-            and "Assessment & Confirmation:" in asst_txt
-        ):
-            format_ok += 1
+        val = validate_clinical_json(asst_txt)
+        if val["valid"]:
+            json_ok += 1
         else:
-            raise AssertionError(f"Assistant output missing 3-part format in {r.get('pair_id')}")
+            raise AssertionError(f"Assistant output failed 5-section JSON validation in {cid}: {val['errors'][:3]}")
 
     est_tokens = [c / 4.0 for c in char_lens]
-    print("\n--- Dry Run Validation (RAFT QLoRA) ---")
-    print(f"Loaded {len(raw_dataset)} record(s) (POSITIVE={pos_cnt}, NEGATIVE={neg_cnt}).")
-    print(f"3-part completion check: {format_ok}/{len(raw_dataset)} OK")
-    print(f"Prompt placement check (context after presentation): {prompt_order_ok}/{context_rows} context rows OK")
+    print("\n--- Dry Run Validation (RAFT QLoRA — 4-Field JSON) ---")
+    print(f"Loaded {len(raw_dataset)} record(s).")
+    print(f"Splits:           {dict(sorted(split_counts.items()))}")
+    print(f"Data Sufficiency: {dict(sorted(suff_counts.items()))}")
+    print(f"5-section JSON check: {json_ok}/{len(raw_dataset)} OK")
+    print(f"Prompt placement check (context after [PATIENT_RECORD]): {prompt_order_ok}/{context_rows} context rows OK")
     print(f"Buckets: {dict(sorted(bucket_counts.items()))}")
     print(f"Sources: {dict(sorted(source_counts.items()))}")
-    print(f"Char lengths: {_percentiles(char_lens)}")
-    print(f"Est. tokens (chars/4): {_percentiles(est_tokens)}")
+    print(f"Char lengths: {compute_percentiles(char_lens)}")
+    print(f"Est. tokens (chars/4): {compute_percentiles(est_tokens)}")
     print(f"Est. > max_seq_length ({args.max_seq_length}): {sum(1 for t in est_tokens if t > args.max_seq_length)}")
     print(f"Effective batch size: {args.batch_size * args.gradient_accumulation_steps}")
     print("\n[SUCCESS] RAFT dataset formatting and QLoRA configuration validated. Exiting dry run.")
@@ -236,7 +188,7 @@ def main() -> None:
     load_hf_token(login_hub=not args.dry_run)
 
     print("=" * 80)
-    print(" Clinical LLM RAFT Fine-Tuning (QLoRA)")
+    print(" Clinical LLM RAFT Fine-Tuning (QLoRA — 4-Field JSON)")
     print(f" Base Model:         {args.model_name_or_path}")
     print(f" Dataset Path:       {args.dataset_path}")
     print(f" Checkpoint Dir:     {args.output_dir}")
@@ -262,9 +214,8 @@ def main() -> None:
         sys.exit(1)
 
     bucket_counts = Counter(r.get("raft_bucket", "unknown") for r in raw_dataset)
-    pos_cnt = sum(1 for r in raw_dataset if r.get("dataset_label") == "POSITIVE")
-    neg_cnt = sum(1 for r in raw_dataset if r.get("dataset_label") == "NEGATIVE")
-    print(f"RAFT Records: {len(raw_dataset)} (POSITIVE={pos_cnt}, NEGATIVE={neg_cnt})")
+    split_counts = Counter(r.get("split", "unknown") for r in raw_dataset)
+    print(f"RAFT Records: {len(raw_dataset)} | Splits: {dict(sorted(split_counts.items()))}")
     print(f"Bucket distribution: {dict(sorted(bucket_counts.items()))}")
 
     if args.dry_run:
@@ -278,10 +229,9 @@ def main() -> None:
 
     print(f"\n[2/4] Initializing tokenizer from {args.model_name_or_path}...")
     tokenizer = AutoTokenizer.from_pretrained(args.model_name_or_path)
-    chosen_pad = configure_pad_token(tokenizer)
-    tokenizer.padding_side = "right"
+    configure_pad_token(tokenizer, padding_side="right")
     print(
-        f"  Tokenizer pad_token={chosen_pad!r} (id={tokenizer.pad_token_id}) | "
+        f"  Tokenizer pad_token={tokenizer.pad_token!r} (id={tokenizer.pad_token_id}) | "
         f"eos_token={tokenizer.eos_token!r} (id={tokenizer.eos_token_id})"
     )
 
@@ -302,7 +252,6 @@ def main() -> None:
         max_seq_length=args.max_seq_length,
     )
 
-    # Completion-only loss masking: ignore prompt & retrieved LightRAG context tokens
     collator = DataCollatorForCompletionOnlyLM(
         response_template=args.response_template,
         tokenizer=tokenizer,
@@ -359,7 +308,10 @@ def main() -> None:
     if "warmup_ratio" in train_args_sig:
         kwargs["warmup_ratio"] = args.warmup_ratio
     else:
-        kwargs["warmup_steps"] = max(1, int(args.warmup_ratio * len(raw_dataset) * args.epochs / (args.batch_size * args.gradient_accumulation_steps)))
+        kwargs["warmup_steps"] = max(
+            1,
+            int(args.warmup_ratio * len(raw_dataset) * args.epochs / (args.batch_size * args.gradient_accumulation_steps)),
+        )
 
     if "eval_strategy" in train_args_sig:
         kwargs["eval_strategy"] = "no"

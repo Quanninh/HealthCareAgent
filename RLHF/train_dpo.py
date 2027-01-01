@@ -1,27 +1,30 @@
+"""Post-RAFT / Post-SFT QLoRA DPO Trainer (Dual-Adapter Reference, 4-field JSON)."""
+
+import argparse
+import inspect
+import json
 import os
 import sys
-import json
-import shutil
-import inspect
-import argparse
-from pathlib import Path
-from typing import Dict, Any, Optional, List, Set
+from collections import Counter
+from typing import Any, Dict, List, Optional, Set
 
-# Ensure repository root is on sys.path
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
-from finetune.dataset_loader import (
-    DEFAULT_SYSTEM_PROMPT,
-    format_positive_diseases_prompt,
-    load_hf_token,
+from core.config import load_hf_token
+from core.dataset import read_jsonl
+from core.diagnostics import compute_length_diagnostics
+from core.modeling import (
+    build_4bit_bnb_config,
+    configure_pad_token,
+    flatten_saved_adapter_dir,
 )
+from core.prompts import build_clinical_messages, serialize_clinical_output
 
-# Hugging Face / PyTorch / TRL imports with friendly fallbacks for local CPU dry-runs & tests
 try:
     import torch
     from datasets import load_dataset
-    from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig
     from peft import PeftModel
+    from transformers import AutoModelForCausalLM, AutoTokenizer
     from trl import DPOConfig, DPOTrainer
     HF_DPO_AVAILABLE = True
     _IMPORT_ERROR_MSG = ""
@@ -31,15 +34,17 @@ except ImportError as e:
 
 
 def parse_args(argv=None):
-    parser = argparse.ArgumentParser(description="Post-SFT QLoRA DPO Training (Dual-Adapter Reference)")
+    parser = argparse.ArgumentParser(
+        description="Post-RAFT/SFT QLoRA DPO Training (Dual-Adapter Reference, 4-field JSON)"
+    )
     parser.add_argument("--base_model", default="meta-llama/Llama-3.1-8B-Instruct")
     parser.add_argument(
         "--sft_adapter_path",
-        default="checkpoints/final_adapter",
-        help="Path to trained SFT LoRA adapter (used for both trainable policy and frozen SFT reference)",
+        default="checkpoints/raft_adapter",
+        help="Path to trained RAFT or SFT LoRA adapter (used for trainable policy & frozen reference)",
     )
-    parser.add_argument("--train_file", default="dataset/train_dpo.jsonl")
-    parser.add_argument("--val_file", default="dataset/val_dpo.jsonl")
+    parser.add_argument("--train_file", default="dataset/dpo_dataset/train_dpo_onpolicy.jsonl")
+    parser.add_argument("--val_file", default="dataset/dpo_dataset/val_dpo_onpolicy.jsonl")
     parser.add_argument("--output_dir", default="outputs/dpo_qlora")
     parser.add_argument("--beta", type=float, default=0.2)
     parser.add_argument("--rpo_alpha", type=float, default=0.1, help="NLL anchor on chosen (0.0 to disable)")
@@ -48,81 +53,62 @@ def parse_args(argv=None):
     parser.add_argument("--max_steps", type=int, default=-1, help="Optional max optimizer steps (>0 overrides epochs)")
     parser.add_argument("--per_device_train_batch_size", type=int, default=2)
     parser.add_argument("--gradient_accumulation_steps", type=int, default=8)
-    parser.add_argument("--max_prompt_length", type=int, default=1536)
-    parser.add_argument("--max_length", type=int, default=2048)
+    parser.add_argument(
+        "--max_prompt_length",
+        type=int,
+        default=3584,
+        help="Max prompt tokens (3584 covers RAFT prompt + retrieved context; use 2560 for non-RAFT)",
+    )
+    parser.add_argument(
+        "--max_length",
+        type=int,
+        default=5632,
+        help="Max total tokens (5632 covers RAFT prompt + compact JSON completion; use 4608 for non-RAFT)",
+    )
     parser.add_argument("--logging_steps", type=int, default=10)
     parser.add_argument("--eval_steps", type=int, default=25)
     parser.add_argument("--save_steps", type=int, default=25)
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--report_to", type=str, default="none", help="Experiment tracking backend ('none' or 'wandb')")
-    parser.add_argument("--wandb_entity", type=str, default="HealthCareAgent", help="W&B entity/team name")
-    parser.add_argument("--wandb_project", type=str, default="health_care_agent", help="W&B project name")
-    parser.add_argument("--wandb_run_name", type=str, default=None, help="Optional W&B run name")
-    parser.add_argument("--wandb_tags", type=str, default=None, help="Optional comma-separated W&B tags")
-    parser.add_argument(
-        "--include_candidate_hint",
-        action="store_true",
-        help="Include Candidate Target Disease in dynamically formatted prompts (default: False to match SFT)",
-    )
-    parser.add_argument(
-        "--no_candidate_hint",
-        action="store_true",
-        help="Omit Candidate Target Disease in dynamically formatted prompts (default behavior)",
-    )
+    parser.add_argument("--wandb_entity", type=str, default="HealthCareAgent")
+    parser.add_argument("--wandb_project", type=str, default="health_care_agent")
+    parser.add_argument("--wandb_run_name", type=str, default=None)
+    parser.add_argument("--wandb_tags", type=str, default=None)
     parser.add_argument(
         "--dry_run",
         action="store_true",
-        help="Validate DPO dataset files, schema, adapter path, and patient leakage without loading the LLM",
+        help="Validate DPO dataset files, schema, adapter path, lengths, and leakage without loading the LLM",
     )
     return parser.parse_args(argv)
 
 
-def _read_jsonl_records(path: str) -> List[Dict[str, Any]]:
-    records: List[Dict[str, Any]] = []
-    with open(path, "r", encoding="utf-8") as f:
-        for line in f:
-            line = line.strip()
-            if line:
-                records.append(json.loads(line))
-    return records
-
-
-def format_dpo_example(
-    record: Dict[str, Any],
-    include_candidate_hint: bool = False,
-) -> Dict[str, Any]:
+def format_dpo_example(record: Dict[str, Any]) -> Dict[str, Any]:
     """
-    Converts a template-free DPO record (`input`, `chosen`, `rejected`) into
-    TRL DPOTrainer's conversational format (`prompt`, `chosen`, `rejected`)
-    using the exact SFT system prompt and `format_positive_diseases_prompt`.
-    If the record already has a conversational `prompt`, preserves it.
+    Converts a 4-field DPO record (`input`, `retrieved_context`, `chosen`, `rejected`)
+    into TRL DPOTrainer conversational format (`prompt`, `chosen`, `rejected`),
+    preserving `retrieved_context` so RAFT-DPO prompts match RAFT training (omitted in Bucket C).
     """
     if isinstance(record.get("prompt"), list) and record["prompt"]:
         prompt_msgs = record["prompt"]
     else:
         clinical_findings = str(record.get("input") or "").strip()
-        target_disease = record.get("target_disease")
-        user_prompt = format_positive_diseases_prompt(
+        retrieved_context = record.get("retrieved_context")
+        prompt_msgs = build_clinical_messages(
             clinical_findings=clinical_findings,
-            target_disease=target_disease,
-            include_candidate_hint=include_candidate_hint,
+            retrieved_context=retrieved_context if retrieved_context else None,
         )
-        prompt_msgs = [
-            {"role": "system", "content": DEFAULT_SYSTEM_PROMPT},
-            {"role": "user", "content": user_prompt},
-        ]
 
     chosen_val = record["chosen"]
     rejected_val = record["rejected"]
     chosen_msgs = (
         chosen_val
         if isinstance(chosen_val, list)
-        else [{"role": "assistant", "content": str(chosen_val).strip()}]
+        else [{"role": "assistant", "content": serialize_clinical_output(chosen_val)}]
     )
     rejected_msgs = (
         rejected_val
         if isinstance(rejected_val, list)
-        else [{"role": "assistant", "content": str(rejected_val).strip()}]
+        else [{"role": "assistant", "content": serialize_clinical_output(rejected_val)}]
     )
     return {
         "prompt": prompt_msgs,
@@ -142,12 +128,14 @@ def validate_dpo_inputs_dry_run(
     train_file: str,
     val_file: Optional[str],
     sft_adapter_path: str,
+    max_prompt_length: int = 3584,
+    max_length: int = 5632,
 ) -> Dict[str, Any]:
-    """Validates DPO JSONL files, required keys, class balance, and zero train/val patient leakage."""
+    """Validates DPO JSONL files, required keys, distributions, lengths, and zero train/val patient leakage."""
     if not os.path.exists(train_file):
         raise FileNotFoundError(f"Training DPO file not found: {train_file}")
 
-    train_records = _read_jsonl_records(train_file)
+    train_records = read_jsonl(train_file)
     if not train_records:
         raise ValueError(f"Training DPO file is empty: {train_file}")
 
@@ -156,7 +144,7 @@ def validate_dpo_inputs_dry_run(
 
     val_records: List[Dict[str, Any]] = []
     if val_file and os.path.exists(val_file):
-        val_records = _read_jsonl_records(val_file)
+        val_records = read_jsonl(val_file)
         for idx, rec in enumerate(val_records):
             _validate_record_keys(rec, "Val", idx)
 
@@ -170,37 +158,24 @@ def validate_dpo_inputs_dry_run(
         os.path.join(sft_adapter_path, "adapter_config.json")
     )
 
+    train_len_diag = compute_length_diagnostics(
+        train_records,
+        thresholds=(max_prompt_length, max_length),
+    )
+
     return {
         "train_count": len(train_records),
-        "train_positive": sum(1 for r in train_records if str(r.get("clinical_label", "")).upper() == "POSITIVE"),
-        "train_negative": sum(1 for r in train_records if str(r.get("clinical_label", "")).upper() == "NEGATIVE"),
+        "train_splits": dict(sorted(Counter(str(r.get("split") or "unknown") for r in train_records).items())),
+        "train_raft_buckets": dict(sorted(Counter(str(r.get("raft_bucket") or "unknown") for r in train_records).items())),
+        "train_error_modes": dict(sorted(Counter(str(r.get("error_mode") or "UNKNOWN") for r in train_records).items())),
         "val_count": len(val_records),
-        "val_positive": sum(1 for r in val_records if str(r.get("clinical_label", "")).upper() == "POSITIVE"),
-        "val_negative": sum(1 for r in val_records if str(r.get("clinical_label", "")).upper() == "NEGATIVE"),
+        "val_splits": dict(sorted(Counter(str(r.get("split") or "unknown") for r in val_records).items())),
+        "val_raft_buckets": dict(sorted(Counter(str(r.get("raft_bucket") or "unknown") for r in val_records).items())),
+        "val_error_modes": dict(sorted(Counter(str(r.get("error_mode") or "UNKNOWN") for r in val_records).items())),
         "train_val_case_id_overlap": len(overlap),
         "sft_adapter_ready": adapter_exists,
+        "length_diagnostics": train_len_diag,
     }
-
-
-def flatten_saved_adapter_dir(final_dir: str, adapter_name: str = "dpo") -> str:
-    """
-    When PEFT saves a non-'default' adapter via `save_pretrained(final_dir, selected_adapters=['dpo'])`,
-    it writes files into `final_dir/dpo/`. This promotes those files into `final_dir/` so downstream
-    tools (like `finetune/evaluate_model.py --adapter_path <final_dir>`) can load it directly.
-    """
-    final_path = Path(final_dir)
-    nested_dir = final_path / adapter_name
-    if nested_dir.is_dir() and (nested_dir / "adapter_config.json").is_file():
-        for item in nested_dir.iterdir():
-            dest = final_path / item.name
-            if dest.exists():
-                if dest.is_dir():
-                    shutil.rmtree(dest)
-                else:
-                    dest.unlink()
-            shutil.move(str(item), str(dest))
-        nested_dir.rmdir()
-    return str(final_path)
 
 
 def freeze_reference_adapter(model: Any, ref_adapter_name: str = "sft_ref") -> None:
@@ -213,7 +188,6 @@ def freeze_reference_adapter(model: Any, ref_adapter_name: str = "sft_ref") -> N
 def main(argv=None):
     args = parse_args(argv)
     load_hf_token(login_hub=not args.dry_run)
-    include_candidate_hint = args.include_candidate_hint and not args.no_candidate_hint
     tracking_info = (
         f"report_to={args.report_to} ({args.wandb_entity}/{args.wandb_project})"
         if args.report_to == "wandb"
@@ -221,13 +195,12 @@ def main(argv=None):
     )
 
     print("=" * 75)
-    print(" Post-SFT QLoRA DPO Training (Dual-Adapter Reference)")
+    print(" Post-RAFT/SFT QLoRA DPO Training (4-Field JSON)")
     print(f" Base Model:       {args.base_model}")
-    print(f" SFT Adapter:      {args.sft_adapter_path}")
+    print(f" Adapter Path:     {args.sft_adapter_path}")
     print(f" Train File:       {args.train_file}")
     print(f" Val File:         {args.val_file}")
     print(f" Output Directory: {args.output_dir}")
-    print(f" Candidate Hint:   {include_candidate_hint}")
     print(
         f" DPO Config:       beta={args.beta}, rpo_alpha={args.rpo_alpha}, "
         f"lr={args.learning_rate}, epochs={args.num_train_epochs}"
@@ -246,49 +219,39 @@ def main(argv=None):
             train_file=args.train_file,
             val_file=args.val_file,
             sft_adapter_path=args.sft_adapter_path,
+            max_prompt_length=args.max_prompt_length,
+            max_length=args.max_length,
         )
         print("\n--- Dry Run Validation ---")
         print(json.dumps(stats, indent=2))
         if not stats["sft_adapter_ready"]:
-            print(f"[WARNING] SFT adapter not found at '{args.sft_adapter_path}'. Pass --sft_adapter_path before training.")
+            print(f"[WARNING] Adapter not found at '{args.sft_adapter_path}'. Pass --sft_adapter_path before training.")
         print("[SUCCESS] DPO dataset schema and split integrity validated. Exiting dry run.")
         return
 
     if not HF_DPO_AVAILABLE:
         print(f"\n[ERROR] Required packages not found: {_IMPORT_ERROR_MSG}")
-        print("Please install required dependencies via:")
-        print("    pip install -r requirements.txt")
+        print("Please install required dependencies via: pip install -r requirements.txt")
         sys.exit(1)
 
     if not os.path.isdir(args.sft_adapter_path):
         raise FileNotFoundError(
-            f"SFT adapter directory not found at '{args.sft_adapter_path}'. "
-            "Pass --sft_adapter_path pointing to your trained SFT final_adapter."
+            f"Adapter directory not found at '{args.sft_adapter_path}'. "
+            "Pass --sft_adapter_path pointing to your trained RAFT/SFT adapter."
         )
     if not os.path.exists(args.train_file):
-        raise FileNotFoundError(
-            f"DPO train file not found at '{args.train_file}'. "
-            "Run RLHF/generate_dpo_rejected.py and RLHF/prepare_dpo_dataset.py first."
-        )
+        raise FileNotFoundError(f"DPO train file not found at '{args.train_file}'.")
 
     is_cuda = torch.cuda.is_available()
     use_bf16 = is_cuda and torch.cuda.is_bf16_supported()
     compute_dtype = torch.bfloat16 if use_bf16 else torch.float16
-
-    bnb_config = BitsAndBytesConfig(
-        load_in_4bit=True,
-        bnb_4bit_quant_type="nf4",
-        bnb_4bit_compute_dtype=compute_dtype,
-        bnb_4bit_use_double_quant=True,
-    )
+    bnb_config = build_4bit_bnb_config()
 
     print(f"\n[1/4] Loading tokenizer from {args.base_model}...")
     tokenizer = AutoTokenizer.from_pretrained(args.base_model)
-    if tokenizer.pad_token is None:
-        tokenizer.pad_token = tokenizer.eos_token
-    tokenizer.padding_side = "left"  # recommended for DPO batching
+    configure_pad_token(tokenizer, padding_side="left")
 
-    print(f"\n[2/4] Loading 4-bit base model and attaching dual SFT adapters (compute_dtype={compute_dtype})...")
+    print(f"\n[2/4] Loading 4-bit base model and attaching dual adapters (compute_dtype={compute_dtype})...")
     base_model = AutoModelForCausalLM.from_pretrained(
         args.base_model,
         quantization_config=bnb_config,
@@ -297,14 +260,12 @@ def main(argv=None):
     )
     base_model.config.use_cache = False
 
-    # Inspect TRL DPOConfig API before loading PEFT adapters so we handle both legacy and TRL >= 1.x cleanly
     dpo_config_sig = inspect.signature(DPOConfig.__init__).parameters
     use_explicit_ref_adapter = (
         "model_adapter_name" in dpo_config_sig and "ref_adapter_name" in dpo_config_sig
     )
 
     if use_explicit_ref_adapter:
-        # Legacy TRL (<1.0): trainable ("dpo") + frozen reference ("sft_ref") on 1 shared 4-bit base
         model = PeftModel.from_pretrained(
             base_model,
             args.sft_adapter_path,
@@ -320,28 +281,21 @@ def main(argv=None):
         model.set_adapter("dpo")
         active_adapter = "dpo"
     else:
-        # TRL >= 1.x (e.g., 1.19.0): load as "default"; DPOTrainer clones it into a frozen "ref" adapter
         model = PeftModel.from_pretrained(
             base_model,
             args.sft_adapter_path,
             is_trainable=True,
         )
         active_adapter = "default"
-        print("[INFO] TRL will automatically clone the 'default' SFT adapter into a frozen 'ref' reference adapter.")
+        print("[INFO] TRL will automatically clone the 'default' adapter into a frozen 'ref' reference adapter.")
 
     print("\n[3/4] Loading & formatting DPO preference datasets...")
     raw_train = load_dataset("json", data_files=args.train_file, split="train")
-    train_dataset = raw_train.map(
-        lambda rec: format_dpo_example(rec, include_candidate_hint=include_candidate_hint),
-        remove_columns=raw_train.column_names,
-    )
+    train_dataset = raw_train.map(format_dpo_example, remove_columns=raw_train.column_names)
     eval_dataset = None
     if args.val_file and os.path.exists(args.val_file):
         raw_eval = load_dataset("json", data_files=args.val_file, split="train")
-        eval_dataset = raw_eval.map(
-            lambda rec: format_dpo_example(rec, include_candidate_hint=include_candidate_hint),
-            remove_columns=raw_eval.column_names,
-        )
+        eval_dataset = raw_eval.map(format_dpo_example, remove_columns=raw_eval.column_names)
     print(
         f"Loaded train_dpo: {len(train_dataset)} pairs"
         + (f" | val_dpo: {len(eval_dataset)} pairs" if eval_dataset is not None else " | no val split")
@@ -372,7 +326,6 @@ def main(argv=None):
     if use_explicit_ref_adapter:
         dpo_kwargs["model_adapter_name"] = "dpo"
         dpo_kwargs["ref_adapter_name"] = "sft_ref"
-
     if "max_prompt_length" in dpo_config_sig:
         dpo_kwargs["max_prompt_length"] = args.max_prompt_length
 
@@ -383,10 +336,8 @@ def main(argv=None):
         elif "loss_weights" in dpo_config_sig:
             dpo_kwargs["loss_type"] = ["sigmoid", "sft"]
             dpo_kwargs["loss_weights"] = [1.0, args.rpo_alpha]
-            print(f"[INFO] Using TRL 1.x NLL-anchored DPO loss: loss_type=['sigmoid', 'sft'], loss_weights=[1.0, {args.rpo_alpha}].")
         else:
             dpo_kwargs["loss_type"] = "sigmoid"
-            print("[WARNING] Installed TRL version does not support `rpo_alpha` or `loss_weights`; proceeding with standard sigmoid DPO loss.")
     else:
         dpo_kwargs["loss_type"] = "sigmoid"
 
@@ -438,14 +389,14 @@ def main(argv=None):
     print("Trainable Parameters:")
     trainer.model.print_trainable_parameters()
 
-    print("\n>>> Commencing Post-SFT QLoRA DPO Training Loop...")
+    print("\n>>> Commencing Post-RAFT/SFT QLoRA DPO Training Loop...")
     trainer.train()
 
     final_dir = os.path.join(args.output_dir, "final_dpo_adapter")
     os.makedirs(final_dir, exist_ok=True)
     model.set_adapter(active_adapter)
     model.save_pretrained(final_dir, selected_adapters=[active_adapter])
-    flatten_saved_adapter_dir(final_dir, adapter_name=active_adapter)
+    flatten_saved_adapter_dir(final_dir, preferred_names=(active_adapter, "default", "dpo"))
     tokenizer.save_pretrained(final_dir)
     print(f"Saved DPO adapter to {final_dir}")
 

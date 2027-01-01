@@ -1,15 +1,13 @@
-"""Build the SFT-side RAFT training dataset from `train_sft.jsonl` and black-box LightRAG contexts.
+"""Build the SFT-side RAFT training dataset from `dataset/finetune.jsonl` and LightRAG contexts.
 
-Follows `docs/raft_lightrag_guideline.md` Phase 2 strictly:
-- Uses 100% of `dataset/train_sft.jsonl` (1,756 records, no held-out val split).
-- Never touches `dataset/test_benchmark.jsonl` except for zero-leakage assertions.
-- Extracts KB IDs via `case_id` or `document_id` and normalizes disease names via
-  `core.diseases.normalize_disease_name`.
-- Assigns stratified `(disease x clinical_label)` records into 60 / 25 / 15 RAFT buckets
-  using content-based hit/miss matching (`check_disease_match`) rather than `ir_metrics["recall@5"]`:
-    * Bucket A (60%): Hit / Oracle + Distractor (neutral LightRAG-native injection, random placement)
-    * Bucket B (25%): Distractor-Only (clean hard negatives with zero target-disease text leaks)
-    * Bucket C (15%): No-RAG (empty context)
+Migrated to the 4-field clinical JSON dataset (`medgemma2_26b_4fields`):
+- Uses 100% of `dataset/finetune.jsonl` (2,067 records: `train_rag` + `multi_mismatch`).
+- Never touches `dataset/test.jsonl` except for zero-leakage assertions.
+- Stratifies 60 / 25 / 15 RAFT buckets by `(split, data_sufficiency)`.
+- Uses open-world diagnosis matching (`core.evaluation.json_validator`) for hit/miss
+  detection, Bucket A KB oracle matching (graceful fallback when no KB match exists),
+  and Bucket B hard-negative distractor selection (prioritizing `less_likely` /
+  `must_not_miss` differentials while asserting zero overlap with `working_diagnoses`).
 """
 
 import argparse
@@ -19,10 +17,9 @@ import os
 import random
 import re
 import sys
-import tempfile
 from collections import Counter, defaultdict
 from datetime import datetime, timezone
-from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple
+from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
@@ -32,12 +29,24 @@ from core.config import (
     DEFAULT_TRAIN_FILE,
     load_hf_token,
 )
-from core.dataset import load_cases_from_source
-from core.diseases import DISEASE_ALIASES, check_disease_match, normalize_disease_name
+from core.dataset import (
+    assert_zero_leakage,
+    load_cases_from_source,
+    read_jsonl,
+    write_jsonl,
+)
+from core.diagnostics import compute_length_diagnostics as _shared_length_diagnostics
+from core.diagnostics import compute_percentiles
+from core.evaluation.json_validator import (
+    compute_diagnosis_overlap,
+    context_mentions_any_diagnosis,
+    extract_working_diagnoses,
+    normalize_diagnosis_text,
+)
 from core.modeling import build_4bit_bnb_config
-from core.prompts import DEFAULT_SYSTEM_PROMPT, format_positive_diseases_prompt
+from core.prompts import build_clinical_messages
 
-DEFAULT_CONTEXTS_PATH = "dataset/raft_dataset/train_sft_lightrag_contexts.jsonl"
+DEFAULT_CONTEXTS_PATH = "dataset/raft_dataset/finetune_lightrag_contexts.jsonl"
 DEFAULT_OUTPUT_PATH = "dataset/raft_dataset/train_raft.jsonl"
 DEFAULT_STATS_PATH = "dataset/raft_dataset/raft_dataset_summary.json"
 DEFAULT_LIGHTRAG_WORKING_DIR = "lightrag_rag_kb_wd"
@@ -47,162 +56,30 @@ BUCKET_A = "A_hit_oracle_distractor"
 BUCKET_B = "B_distractor_only"
 BUCKET_C = "C_no_rag"
 
-DEFAULT_CONFUSION_TOP_K = 5
-
 _LIGHTRAG_REL_BLOCK_RE = re.compile(
     r"(Knowledge Graph Data \(Relationship\):\s*```json\s*)(.*?)(\s*```)",
     re.DOTALL,
 )
 
 
-def _context_mentions_disease(ctx_str: str, norm_disease: str) -> bool:
-    """Returns True iff `ctx_str` mentions `norm_disease` (or one of its clinical aliases)."""
-    return bool(ctx_str and norm_disease and check_disease_match(ctx_str, norm_disease))
-
-
-def build_empirical_confusion_map(
-    train_cases: Sequence[Dict[str, Any]],
-    context_cache: Optional[Dict[str, Dict[str, Any]]] = None,
-    top_k: int = DEFAULT_CONFUSION_TOP_K,
-    use_retrieval_contexts: bool = True,
-    same_case_weight: float = 3.0,
-    neg_diff_weight: float = 2.0,
-    pos_diff_weight: float = 1.0,
-    reverse_diff_factor: float = 0.5,
-    rag_miss_weight: float = 3.0,
-    rag_hit_weight: float = 1.0,
-) -> Tuple[Dict[str, Dict[str, float]], Dict[str, Any]]:
-    """
-    Builds a leak-free weighted disease confusion map strictly from training data:
-      1. Same-patient (`case_id`) multi-disease co-evaluations in `train_cases` (symmetric).
-      2. Differential mentions in `assessment_and_confirmation` of `train_cases` (semi-symmetric).
-      3. Wrong-disease mentions in cached LightRAG training contexts (`context_cache`, directed),
-         guarded so only `pair_id`s belonging to `train_cases` are read.
-    """
-    canonical_diseases = sorted(DISEASE_ALIASES.keys())
-    scores: Dict[str, Counter] = defaultdict(Counter)
-
-    same_case_pair_events = 0
-    diff_mention_events = 0
-    rag_miss_events = 0
-    rag_hit_events = 0
-
-    # Signal 1: Same-patient (case_id) co-evaluations (symmetric)
-    by_case: Dict[str, set] = defaultdict(set)
-    for item in train_cases:
-        cid = _extract_case_id(item)
-        norm_d = normalize_disease_name(str(item.get("target_disease") or ""))
-        if cid and norm_d:
-            by_case[cid].add(norm_d)
-
-    for ds in by_case.values():
-        if len(ds) > 1:
-            ds_list = sorted(ds)
-            for i in range(len(ds_list)):
-                for j in range(i + 1, len(ds_list)):
-                    d1, d2 = ds_list[i], ds_list[j]
-                    scores[d1][d2] += same_case_weight
-                    scores[d2][d1] += same_case_weight
-                    same_case_pair_events += 1
-
-    # Signal 2: Differential mentions in assessment_and_confirmation (semi-symmetric)
-    for item in train_cases:
-        src = normalize_disease_name(str(item.get("target_disease") or ""))
-        if not src:
-            continue
-        lbl = str(item.get("clinical_label") or "").strip().upper()
-        ans = str(item.get("assessment_and_confirmation") or "")
-        if not ans:
-            continue
-        w = neg_diff_weight if lbl == "NEGATIVE" else pos_diff_weight
-        for tgt in canonical_diseases:
-            if tgt != src and check_disease_match(ans, tgt):
-                scores[src][tgt] += w
-                if reverse_diff_factor > 0:
-                    scores[tgt][src] += w * reverse_diff_factor
-                diff_mention_events += 1
-
-    # Signal 3: LightRAG retrieval co-occurrence / misses on training cases (directed)
-    if use_retrieval_contexts and context_cache:
-        train_pair_ids = {
-            str(it.get("pair_id") or "") for it in train_cases if str(it.get("pair_id") or "")
-        }
-        for pid, rec in context_cache.items():
-            if train_pair_ids and str(pid) not in train_pair_ids:
-                continue
-            ctx_str = str(rec.get("retrieved_context") or "").strip()
-            if not ctx_str:
-                continue
-            src = normalize_disease_name(str(rec.get("target_disease") or ""))
-            if not src:
-                continue
-            is_miss = not _context_mentions_disease(ctx_str, src)
-            w = rag_miss_weight if is_miss else rag_hit_weight
-            for tgt in canonical_diseases:
-                if tgt != src and check_disease_match(ctx_str, tgt):
-                    scores[src][tgt] += w
-                    if is_miss:
-                        rag_miss_events += 1
-                    else:
-                        rag_hit_events += 1
-
-    confusion_map: Dict[str, Dict[str, float]] = {}
-    for src in sorted(scores.keys()):
-        pruned = {
-            tgt: round(float(val), 2)
-            for tgt, val in scores[src].most_common(top_k)
-            if val > 0
-        }
-        if pruned:
-            confusion_map[src] = pruned
-
-    meta: Dict[str, Any] = {
-        "method": "empirical_train_only",
-        "top_k": top_k,
-        "used_retrieval_contexts": bool(use_retrieval_contexts and (rag_miss_events + rag_hit_events) > 0),
-        "covered_diseases": len(confusion_map),
-        "signals": {
-            "same_case_pair_events": same_case_pair_events,
-            "diff_mention_events": diff_mention_events,
-            "rag_miss_events": rag_miss_events,
-            "rag_hit_events": rag_hit_events,
-        },
-        "confusion_map": confusion_map,
-    }
-    return confusion_map, meta
-
-
-def _read_jsonl(path: str) -> List[Dict[str, Any]]:
-    records: List[Dict[str, Any]] = []
-    with open(path, "r", encoding="utf-8") as f:
-        for line in f:
-            line = line.strip()
-            if not line:
-                continue
-            records.append(json.loads(line))
-    return records
-
-
 def _extract_case_id(rec: Dict[str, Any]) -> str:
-    return str(rec.get("case_id") or rec.get("document_id") or "").strip()
+    return str(rec.get("case_id") or rec.get("document_id") or rec.get("pair_id") or "").strip()
 
 
 def load_context_cache(cache_path: Optional[str]) -> Dict[str, Dict[str, Any]]:
+    """Loads cached LightRAG retrieval records indexed by `case_id` (and `pair_id` alias)."""
     cached: Dict[str, Dict[str, Any]] = {}
     if not cache_path or not os.path.isfile(cache_path):
         return cached
-    with open(cache_path, "r", encoding="utf-8") as f:
-        for line in f:
-            line = line.strip()
-            if not line:
-                continue
-            try:
-                rec = json.loads(line)
-            except json.JSONDecodeError:
-                continue
-            pid = str(rec.get("pair_id") or "").strip()
-            if pid:
-                cached[pid] = rec
+    for rec in read_jsonl(cache_path):
+        if not isinstance(rec, dict):
+            continue
+        cid = _extract_case_id(rec)
+        if cid:
+            cached[cid] = rec
+        pid = str(rec.get("pair_id") or "").strip()
+        if pid and pid not in cached:
+            cached[pid] = rec
     return cached
 
 
@@ -216,57 +93,73 @@ def verify_zero_leakage(
     test_case_ids = {_extract_case_id(r) for r in test_records if _extract_case_id(r)}
     kb_case_ids = {_extract_case_id(r) for r in kb_records if _extract_case_id(r)}
 
-    train_test_overlap = sorted(train_case_ids & test_case_ids)
-    train_kb_overlap = sorted(train_case_ids & kb_case_ids)
-
-    if len(train_test_overlap) != 0:
-        raise AssertionError(
-            f"Leakage detected: {len(train_test_overlap)} overlapping case_id(s) "
-            f"between train and test (sample: {train_test_overlap[:5]})"
-        )
-    if len(train_kb_overlap) != 0:
-        raise AssertionError(
-            f"Leakage detected: {len(train_kb_overlap)} overlapping case_id/document_id(s) "
-            f"between train and KB (sample: {train_kb_overlap[:5]})"
-        )
+    assert_zero_leakage(train_case_ids, test_case_ids, context="raft_train_vs_test")
+    assert_zero_leakage(train_case_ids, kb_case_ids, context="raft_train_vs_kb")
 
     return {
         "train_unique_case_ids": len(train_case_ids),
         "test_unique_case_ids": len(test_case_ids),
         "kb_unique_case_ids": len(kb_case_ids),
-        "train_test_overlap": len(train_test_overlap),
-        "train_kb_overlap": len(train_kb_overlap),
+        "train_test_overlap": 0,
+        "train_kb_overlap": 0,
     }
 
 
+def _extract_differential_candidates(item: Dict[str, Any]) -> List[str]:
+    """Extracts `less_likely` and `must_not_miss` differential terms for hard-negative mining."""
+    out = item.get("output")
+    if not isinstance(out, dict):
+        return []
+    diff = out.get("differential")
+    if not isinstance(diff, dict):
+        return []
+    cands: List[str] = []
+    for key in ("less_likely", "must_not_miss"):
+        vals = diff.get(key)
+        if isinstance(vals, list):
+            for v in vals:
+                s = str(v or "").strip()
+                if s and s not in cands:
+                    cands.append(s)
+    return cands
+
+
 def _build_oracle_body(kb_rec: Dict[str, Any], max_chars: int = 1200) -> str:
+    """
+    Builds a concise clinical reference snippet from a 4-field KB record
+    (`input`, `output.problem_representation`, `output.decision.working_diagnoses`),
+    falling back to legacy `retrieval_context` / `gold_diagnosis` if present.
+    """
+    out = kb_rec.get("output")
+    if isinstance(out, dict):
+        prob_rep = str(out.get("problem_representation") or "").strip()
+        wds = extract_working_diagnoses(out)
+        diag_line = f"Working Diagnoses: {'; '.join(wds)}" if wds else ""
+        rec_input = str(kb_rec.get("input") or "").strip()
+        summary_parts = [p for p in (prob_rep, diag_line) if p]
+        summary = "\n".join(summary_parts).strip()
+
+        budget = max(120, max_chars)
+        if summary and rec_input:
+            if len(summary) <= budget - 200:
+                in_budget = max(60, budget - len(summary) - 6)
+                clipped_in = (
+                    rec_input[:in_budget].rstrip() + "..."
+                    if len(rec_input) > in_budget
+                    else rec_input
+                )
+                return f"{clipped_in}\n{summary}"
+            return summary[: budget - 3].rstrip() + "..." if len(summary) > budget else summary
+        body = summary or rec_input
+        return body[: budget - 3].rstrip() + "..." if len(body) > budget else body
+
+    # Legacy KB fallback
     retrieval_ctx = str(kb_rec.get("retrieval_context") or "").strip()
     gold_diag = str(kb_rec.get("gold_diagnosis") or "").strip()
-
-    body_parts: List[str] = []
-    if retrieval_ctx:
-        body_parts.append(retrieval_ctx)
-    if gold_diag:
-        body_parts.append(gold_diag)
-    body = "\n".join(body_parts).strip()
-
+    body = "\n".join(p for p in (retrieval_ctx, gold_diag) if p).strip()
     budget = max(120, max_chars)
     if len(body) > budget:
-        if gold_diag and retrieval_ctx:
-            # Preserve `gold_diagnosis` (definitive diagnosis & confirmatory evidence)
-            # within budget, reserving at least 200 chars for presentation when possible.
-            if len(gold_diag) <= budget - 200:
-                ctx_budget = max(60, budget - len(gold_diag) - 6)
-                clipped_ctx = retrieval_ctx[:ctx_budget].rstrip() + "..."
-                body = f"{clipped_ctx}\n{gold_diag}"
-            else:
-                ctx_budget = min(len(retrieval_ctx), max(60, budget // 3))
-                diag_budget = max(60, budget - ctx_budget - 6)
-                clipped_ctx = retrieval_ctx[:ctx_budget].rstrip() + "..."
-                clipped_diag = gold_diag[:diag_budget].rstrip() + "..."
-                body = f"{clipped_ctx}\n{clipped_diag}"
-        else:
-            body = body[: budget - 3].rstrip() + "..."
+        body = body[: budget - 3].rstrip() + "..."
     return body
 
 
@@ -278,14 +171,11 @@ def inject_oracle_into_context(
 ) -> str:
     """
     Injects a KB reference case neutrally without train-only `[Oracle ...]` tags
-    and at a randomized position.
-
-    - If `raw_ctx` contains a LightRAG `Knowledge Graph Data (Relationship):` JSON block,
-      inserts a LightRAG-native JSON line into that block at a random line index.
-    - Otherwise, formats a neutral `[Reference Case]` block and randomly places it
-      before or after `raw_ctx` (or returns it alone when `raw_ctx` is empty).
+    and at a randomized position. Uses primary diagnosis from `output.decision.working_diagnoses`
+    for the LightRAG relationship JSON `entity1` field.
     """
-    target_disease = str(kb_rec.get("target_disease") or "Infectious Disease").strip()
+    wds = extract_working_diagnoses(kb_rec.get("output"))
+    primary_diag = wds[0] if wds else str(kb_rec.get("target_disease") or "Clinical Diagnosis").strip()
     body = _build_oracle_body(kb_rec, max_chars=max_chars)
     cleaned_ctx = str(raw_ctx or "").strip()
 
@@ -294,7 +184,7 @@ def inject_oracle_into_context(
         if match:
             oracle_entry = json.dumps(
                 {
-                    "entity1": target_disease,
+                    "entity1": primary_diag,
                     "entity2": "Patient",
                     "description": body,
                 },
@@ -316,23 +206,35 @@ def inject_oracle_into_context(
 
 def build_kb_oracle_index(
     kb_records: Sequence[Dict[str, Any]],
-) -> Dict[str, List[Dict[str, Any]]]:
-    """Indexes KB rows by normalized disease, preferring POSITIVE records."""
-    pos_by_disease: Dict[str, List[Dict[str, Any]]] = defaultdict(list)
-    all_by_disease: Dict[str, List[Dict[str, Any]]] = defaultdict(list)
-
+) -> List[Tuple[List[str], Dict[str, Any]]]:
+    """
+    Builds an open-world KB oracle list of `(working_diagnoses, kb_rec)` pairs.
+    Never raises on missing closed-set disease labels; handles interim KBs gracefully.
+    """
+    indexed: List[Tuple[List[str], Dict[str, Any]]] = []
     for rec in kb_records:
-        norm_d = normalize_disease_name(str(rec.get("target_disease") or ""))
-        if not norm_d:
+        if not isinstance(rec, dict):
             continue
-        all_by_disease[norm_d].append(rec)
-        if str(rec.get("clinical_label") or "").strip().upper() == "POSITIVE":
-            pos_by_disease[norm_d].append(rec)
+        wds = extract_working_diagnoses(rec.get("output"))
+        if not wds and rec.get("target_disease"):
+            wds = [str(rec["target_disease"]).strip()]
+        if wds:
+            indexed.append((wds, rec))
+    return indexed
 
-    index: Dict[str, List[Dict[str, Any]]] = {}
-    for norm_d, recs in all_by_disease.items():
-        index[norm_d] = pos_by_disease[norm_d] if pos_by_disease[norm_d] else recs
-    return index
+
+def find_matching_kb_oracles(
+    working_diagnoses: Sequence[str],
+    kb_index: Sequence[Tuple[List[str], Dict[str, Any]]],
+) -> List[Dict[str, Any]]:
+    """Returns KB records whose `working_diagnoses` overlap with the case's `working_diagnoses`."""
+    if not working_diagnoses or not kb_index:
+        return []
+    matches: List[Dict[str, Any]] = []
+    for kb_wds, kb_rec in kb_index:
+        if compute_diagnosis_overlap(working_diagnoses, kb_wds)["has_overlap"]:
+            matches.append(kb_rec)
+    return matches
 
 
 def _allocate_bucket_counts(
@@ -358,10 +260,7 @@ def allocate_stratum_buckets(
     ratios: Tuple[float, float, float],
     rng: random.Random,
 ) -> Dict[Tuple[str, str], Tuple[int, int, int]]:
-    """
-    Allocates `(n_a, n_b, n_c)` per `(disease, label)` stratum so global totals
-    match `ratios` closely while preserving every record and small-class balance.
-    """
+    """Allocates `(n_a, n_b, n_c)` per stratum so global totals match `ratios` closely."""
     total = sum(stratum_sizes.values())
     if total == 0:
         return {}
@@ -379,8 +278,6 @@ def allocate_stratum_buckets(
         allocs[key] = base
         frac_info.append((key, [raw[i] - base[i] for i in range(3)]))
 
-    # First assign per-stratum remainders to match exact stratum sizes and global targets.
-    # Start from largest-remainder per stratum, then rebalance exact global counts if off by rounding.
     for key, fracs in frac_info:
         rem = stratum_sizes[key] - sum(allocs[key])
         if rem > 0:
@@ -388,7 +285,6 @@ def allocate_stratum_buckets(
             for i in order[:rem]:
                 allocs[key][i] += 1
 
-    # Rebalance across strata so global bucket totals match `target_global` exactly.
     current_global = [sum(allocs[k][i] for k in allocs) for i in range(3)]
     for over_idx in range(3):
         while current_global[over_idx] > target_global[over_idx]:
@@ -396,8 +292,6 @@ def allocate_stratum_buckets(
             if not under_candidates:
                 break
             under_idx = under_candidates[0]
-            # Move 1 slot from the stratum with the smallest fractional claim to `over_idx`
-            # and largest fractional claim to `under_idx`.
             frac_map = dict(frac_info)
             eligible = [k for k in allocs if allocs[k][over_idx] > 0]
             if not eligible:
@@ -415,127 +309,129 @@ def allocate_stratum_buckets(
 
 
 def pick_distractor_context(
-    target_norm_disease: str,
-    contexts_by_disease: Dict[str, List[Dict[str, Any]]],
+    working_diagnoses: Sequence[str],
+    context_pool: Sequence[Dict[str, Any]],
     rng: random.Random,
-    confusion_map: Optional[Mapping[str, Any]] = None,
-) -> Tuple[str, str]:
+    differential_candidates: Optional[Sequence[str]] = None,
+    exclude_case_id: Optional[str] = None,
+) -> Tuple[str, Optional[str]]:
     """
-    Selects a cached LightRAG context from a *different* disease whose text does NOT
-    mention `target_norm_disease` (or its aliases), prioritizing high-confusion pairs
-    (weighted sampling when a score mapping is provided).
-    Returns `(context_str, source_norm_disease)`.
+    Selects a cached context from `context_pool` that does NOT mention any diagnosis
+    in `working_diagnoses`. Prioritizes hard-negative contexts that mention a condition
+    in `differential_candidates` (`less_likely` / `must_not_miss`).
+    Returns `(context_str, source_case_id)`.
     """
-    clean_by_disease: Dict[str, List[Dict[str, Any]]] = {}
-    for d, recs in contexts_by_disease.items():
-        if d == target_norm_disease or not recs:
+    clean_pool: List[Tuple[str, str]] = []
+    preferred_pool: List[Tuple[str, str]] = []
+    diff_cands = [str(d).strip() for d in (differential_candidates or []) if str(d).strip()]
+
+    # Sample up to 250 random candidates if pool is very large to keep O(N) fast
+    pool_to_scan = list(context_pool)
+    if len(pool_to_scan) > 250:
+        pool_to_scan = rng.sample(pool_to_scan, 250)
+
+    for rec in pool_to_scan:
+        cid = _extract_case_id(rec)
+        if exclude_case_id and cid == exclude_case_id:
             continue
-        clean_recs = [
-            rec for rec in recs
-            if str(rec.get("retrieved_context") or "").strip()
-            and not _context_mentions_disease(
-                str(rec.get("retrieved_context") or ""), target_norm_disease
-            )
-        ]
-        if clean_recs:
-            clean_by_disease[d] = clean_recs
+        ctx_str = str(rec.get("retrieved_context") or "").strip()
+        if not ctx_str:
+            continue
+        if working_diagnoses and context_mentions_any_diagnosis(ctx_str, working_diagnoses):
+            continue
+        clean_pool.append((ctx_str, cid))
+        if diff_cands and context_mentions_any_diagnosis(ctx_str, diff_cands):
+            preferred_pool.append((ctx_str, cid))
 
-    entry = (confusion_map or {}).get(target_norm_disease)
-    src_disease: Optional[str] = None
+    if preferred_pool:
+        return rng.choice(preferred_pool)
+    if clean_pool:
+        return rng.choice(clean_pool)
 
-    if isinstance(entry, Mapping):
-        weighted = [
-            (d, float(w))
-            for d, w in entry.items()
-            if d != target_norm_disease and float(w) > 0 and clean_by_disease.get(d)
-        ]
-        if weighted:
-            candidates, weights = zip(*weighted)
-            src_disease = rng.choices(candidates, weights=weights, k=1)[0]
-    elif entry and not isinstance(entry, str):
-        preferred = [
-            d for d in entry
-            if d != target_norm_disease and clean_by_disease.get(d)
-        ]
-        if preferred:
-            src_disease = rng.choice(preferred)
+    # Full scan fallback if random sample missed clean entries
+    for rec in context_pool:
+        cid = _extract_case_id(rec)
+        if exclude_case_id and cid == exclude_case_id:
+            continue
+        ctx_str = str(rec.get("retrieved_context") or "").strip()
+        if not ctx_str:
+            continue
+        if working_diagnoses and context_mentions_any_diagnosis(ctx_str, working_diagnoses):
+            continue
+        return ctx_str, cid
 
-    if src_disease is None:
-        others = [d for d, recs in clean_by_disease.items() if recs]
-        if not others:
-            raise ValueError(
-                f"No clean wrong-disease LightRAG contexts available (without mentioning "
-                f"'{target_norm_disease}') to swap for '{target_norm_disease}'."
-            )
-        src_disease = rng.choice(others)
-
-    chosen = rng.choice(clean_by_disease[src_disease])
-    return str(chosen.get("retrieved_context") or "").strip(), src_disease
-
-
-def _percentiles(values: Sequence[float]) -> Dict[str, float]:
-    if not values:
-        return {"min": 0, "p50": 0, "p95": 0, "p99": 0, "max": 0, "mean": 0.0}
-    s = sorted(values)
-    n = len(s)
-
-    def _pct(p: float) -> float:
-        idx = (n - 1) * p
-        lo = int(math.floor(idx))
-        hi = int(math.ceil(idx))
-        if lo == hi:
-            return float(s[lo])
-        return float(s[lo] + (s[hi] - s[lo]) * (idx - lo))
-
-    return {
-        "min": round(float(s[0]), 1),
-        "p50": round(_pct(0.50), 1),
-        "p95": round(_pct(0.95), 1),
-        "p99": round(_pct(0.99), 1),
-        "max": round(float(s[-1]), 1),
-        "mean": round(float(sum(s)) / n, 1),
-    }
+    raise ValueError(
+        f"No clean disjoint distractor context available for working_diagnoses={list(working_diagnoses)!r}"
+    )
 
 
 def compute_length_diagnostics(
     rows: Sequence[Dict[str, Any]],
     tokenizer_model: Optional[str] = None,
 ) -> Dict[str, Any]:
-    char_lens: List[int] = []
-    est_tok_lens: List[float] = []
-    rendered_texts: List[str] = []
-
-    for r in rows:
-        msgs = r["messages"]
-        total_chars = sum(len(m["content"]) for m in msgs)
-        char_lens.append(total_chars)
-        est_tok_lens.append(total_chars / 4.0)
-        rendered_texts.append(msgs)
-
-    diag: Dict[str, Any] = {
-        "char_lengths": _percentiles(char_lens),
-        "estimated_token_lengths_chars_div_4": _percentiles(est_tok_lens),
-        "est_over_3072": sum(1 for t in est_tok_lens if t > 3072),
-        "est_over_4096": sum(1 for t in est_tok_lens if t > 4096),
-    }
-
+    """Computes token length percentiles and >4096 / >6144 overflow counts."""
+    tokenizer = None
+    tok_err = None
     if tokenizer_model:
         try:
             from transformers import AutoTokenizer
-
             tokenizer = AutoTokenizer.from_pretrained(tokenizer_model)
-            exact_lens: List[int] = []
-            for msgs in rendered_texts:
-                txt = tokenizer.apply_chat_template(msgs, tokenize=False)
-                exact_lens.append(len(tokenizer.encode(txt, add_special_tokens=False)))
-            diag["exact_token_lengths"] = _percentiles(exact_lens)
-            diag["exact_tokenizer_model"] = tokenizer_model
-            diag["exact_over_3072"] = sum(1 for t in exact_lens if t > 3072)
-            diag["exact_over_4096"] = sum(1 for t in exact_lens if t > 4096)
         except Exception as e:
-            diag["exact_token_lengths_error"] = str(e)
+            tok_err = str(e)
 
+    diag = _shared_length_diagnostics(rows, thresholds=(4096, 6144), tokenizer=tokenizer)
+    if tokenizer_model:
+        diag["tokenizer_model"] = tokenizer_model
+    if tok_err:
+        diag["tokenizer_error"] = tok_err
     return diag
+
+
+def _synthesize_dry_run_contexts(
+    train_cases: Sequence[Dict[str, Any]],
+    kb_records: Sequence[Dict[str, Any]],
+    seed: int = 42,
+) -> Dict[str, Dict[str, Any]]:
+    """
+    Synthesizes deterministic simulated LightRAG contexts in memory for `--dry_run`
+    without touching LightRAG internals. ~40% mention a case's working diagnosis (hit),
+    ~60% reference a different historical case (miss).
+    """
+    rng = random.Random(seed)
+    kb_bodies = [
+        (extract_working_diagnoses(r.get("output")), _build_oracle_body(r, max_chars=400))
+        for r in kb_records
+        if isinstance(r, dict)
+    ]
+    fallback_diags = [
+        c["working_diagnoses"][0]
+        for c in train_cases[:200]
+        if c.get("working_diagnoses")
+    ] or ["Infectious Disease"]
+
+    cache: Dict[str, Dict[str, Any]] = {}
+    for idx, item in enumerate(train_cases):
+        cid = item["case_id"]
+        wds = item.get("working_diagnoses") or []
+        is_hit = (idx % 5) in (0, 1) and bool(wds)
+        if is_hit:
+            ctx = f"[Simulated LightRAG Context #{idx}] Historical reference discussing {wds[0]}."
+        else:
+            other_diag = fallback_diags[(idx + 7) % len(fallback_diags)]
+            if wds and normalize_diagnosis_text(other_diag) == normalize_diagnosis_text(wds[0]):
+                other_diag = "Unrelated historical condition"
+            kb_snip = kb_bodies[idx % len(kb_bodies)][1] if kb_bodies else ""
+            if kb_snip and (not wds or not context_mentions_any_diagnosis(kb_snip, wds)):
+                ctx = f"[Simulated LightRAG Context #{idx}]\n{kb_snip}"
+            else:
+                ctx = f"[Simulated LightRAG Context #{idx}] Historical case discussing {other_diag}."
+        cache[cid] = {
+            "case_id": cid,
+            "pair_id": cid,
+            "retrieved_context": ctx,
+            "ir_metrics": {"recall@5": 1.0 if is_hit else 0.0},
+        }
+    return cache
 
 
 def collect_missing_lightrag_contexts(
@@ -554,9 +450,9 @@ def collect_missing_lightrag_contexts(
 ) -> Dict[str, Dict[str, Any]]:
     """Collects missing LightRAG train contexts using the read-only black-box retriever."""
     existing = load_context_cache(contexts_path)
-    missing = [c for c in train_cases if str(c.get("pair_id") or "") not in existing]
+    missing = [c for c in train_cases if _extract_case_id(c) not in existing]
     if not missing:
-        print(f"All {len(train_cases)} train pair_ids are already cached in '{contexts_path}'. Skipping LLM load.")
+        print(f"All {len(train_cases)} train case_ids are already cached in '{contexts_path}'. Skipping LLM load.")
         return existing
 
     import torch
@@ -599,6 +495,42 @@ def collect_missing_lightrag_contexts(
     return load_context_cache(contexts_path)
 
 
+def _build_output_row(
+    item: Dict[str, Any],
+    bucket: str,
+    source: str,
+    retrieved_context: str,
+    ir_metrics: Dict[str, Any],
+    distractor_source_case_id: Optional[str] = None,
+) -> Dict[str, Any]:
+    clinical_presentation = item["clinical_presentation"]
+    target_output = item["target_output"]
+
+    messages = build_clinical_messages(
+        clinical_findings=clinical_presentation,
+        retrieved_context=retrieved_context if retrieved_context else None,
+        target_output=target_output,
+    )
+
+    row: Dict[str, Any] = {
+        "case_id": item["case_id"],
+        "split": item.get("split") or "train_rag",
+        "data_sufficiency": item.get("data_sufficiency") or "",
+        "uncertainty": item.get("uncertainty") or "",
+        "working_diagnoses": item.get("working_diagnoses") or [],
+        "raft_bucket": bucket,
+        "raft_context_source": source,
+        "retrieved_context": retrieved_context,
+        "retrieved_context_chars": len(retrieved_context),
+        "ir_metrics": ir_metrics,
+        "input": clinical_presentation,
+        "messages": messages,
+    }
+    if distractor_source_case_id:
+        row["distractor_source_case_id"] = distractor_source_case_id
+    return row
+
+
 def build_raft_records(
     train_cases: Sequence[Dict[str, Any]],
     kb_records: Sequence[Dict[str, Any]],
@@ -606,45 +538,22 @@ def build_raft_records(
     bucket_ratios: Tuple[float, float, float] = (0.60, 0.25, 0.15),
     oracle_max_chars: int = 1200,
     seed: int = 42,
-    include_candidate_hint: bool = False,
-    confusion_map: Optional[Mapping[str, Any]] = None,
-    confusion_top_k: int = DEFAULT_CONFUSION_TOP_K,
-    use_retrieval_contexts_for_confusion: bool = True,
 ) -> Tuple[List[Dict[str, Any]], Dict[str, Any]]:
     """Assigns all training cases into stratified 60/25/15 RAFT buckets and builds ChatML rows."""
     rng = random.Random(seed)
     kb_index = build_kb_oracle_index(kb_records)
 
-    if confusion_map is None:
-        resolved_confusion_map, confusion_meta = build_empirical_confusion_map(
-            train_cases=train_cases,
-            context_cache=context_cache,
-            top_k=confusion_top_k,
-            use_retrieval_contexts=use_retrieval_contexts_for_confusion,
-        )
-    else:
-        resolved_confusion_map = confusion_map
-        confusion_meta = {
-            "method": "custom_override",
-            "covered_diseases": len(confusion_map),
-        }
+    non_empty_context_pool = [
+        rec for rec in context_cache.values()
+        if str(rec.get("retrieved_context") or "").strip()
+    ]
 
-    # Index non-empty cached LightRAG contexts by normalized disease for Bucket B swapping.
-    contexts_by_disease: Dict[str, List[Dict[str, Any]]] = defaultdict(list)
-    for rec in context_cache.values():
-        ctx_str = str(rec.get("retrieved_context") or "").strip()
-        if not ctx_str:
-            continue
-        norm_d = normalize_disease_name(str(rec.get("target_disease") or ""))
-        if norm_d:
-            contexts_by_disease[norm_d].append(rec)
-
-    # Group train cases by (normalized_disease, clinical_label).
+    # Stratify by (split, data_sufficiency)
     strata: Dict[Tuple[str, str], List[Dict[str, Any]]] = defaultdict(list)
     for item in train_cases:
-        norm_d = normalize_disease_name(str(item.get("target_disease") or ""))
-        label = str(item.get("clinical_label") or "POSITIVE").strip().upper()
-        strata[(norm_d, label)].append(item)
+        sp = str(item.get("split") or "train_rag").strip()
+        suff = str(item.get("data_sufficiency") or "sufficient").strip()
+        strata[(sp, suff)].append(item)
 
     stratum_sizes = {k: len(v) for k, v in strata.items()}
     stratum_allocs = allocate_stratum_buckets(stratum_sizes, bucket_ratios, rng)
@@ -652,48 +561,42 @@ def build_raft_records(
     output_rows: List[Dict[str, Any]] = []
     bucket_counts: Counter = Counter()
     source_counts: Counter = Counter()
-    per_disease_buckets: Dict[str, Counter] = defaultdict(Counter)
+    split_counts: Counter = Counter()
+    sufficiency_counts: Counter = Counter()
     missing_ctx_count = 0
     content_hit_count = 0
     content_miss_count = 0
-    ir_recall5_false_hits = 0
-    ir_recall5_false_misses = 0
-    bucket_b_target_disease_text_leaks = 0
+    bucket_b_leaks = 0
 
     for key in sorted(strata.keys()):
-        norm_d, label = key
         items = list(strata[key])
         n_a, n_b, n_c = stratum_allocs[key]
 
         hits: List[Dict[str, Any]] = []
         misses: List[Dict[str, Any]] = []
         for it in items:
-            pid = str(it.get("pair_id") or "")
-            ctx_rec = context_cache.get(pid)
+            cid = _extract_case_id(it)
+            ctx_rec = context_cache.get(cid)
             if ctx_rec is None:
                 missing_ctx_count += 1
                 content_miss_count += 1
                 misses.append(it)
                 continue
             raw_ctx = str(ctx_rec.get("retrieved_context") or "").strip()
-            r5 = float((ctx_rec.get("ir_metrics") or {}).get("recall@5", 0.0))
-            is_content_hit = bool(raw_ctx and _context_mentions_disease(raw_ctx, norm_d))
-            if is_content_hit:
+            wds = it.get("working_diagnoses") or []
+            is_hit = bool(raw_ctx and wds and context_mentions_any_diagnosis(raw_ctx, wds))
+            if is_hit:
                 content_hit_count += 1
-                if r5 < 1.0:
-                    ir_recall5_false_misses += 1
                 hits.append(it)
             else:
                 content_miss_count += 1
-                if r5 >= 1.0:
-                    ir_recall5_false_hits += 1
                 misses.append(it)
 
         rng.shuffle(hits)
         rng.shuffle(misses)
 
-        # Bucket A: prioritize real LightRAG hits; fill shortfall from misses + 1 KB oracle snippet.
-        a_items: List[Tuple[Dict[str, Any], bool]] = []  # (item, is_hit)
+        # Bucket A: prioritize real LightRAG hits; fill shortfall from misses (+ KB oracle when available)
+        a_items: List[Tuple[Dict[str, Any], bool]] = []
         take_hits = min(n_a, len(hits))
         a_items.extend((it, True) for it in hits[:take_hits])
         rem_hits = hits[take_hits:]
@@ -703,8 +606,8 @@ def build_raft_records(
         a_items.extend((it, False) for it in misses[:take_miss_for_a])
         rem_misses = misses[take_miss_for_a:]
 
-        # Bucket B: prioritize remaining real LightRAG misses; fill shortfall by wrong-disease swap.
-        b_items: List[Tuple[Dict[str, Any], bool]] = []  # (item, is_real_miss)
+        # Bucket B: prioritize remaining real misses; fill shortfall by disjoint distractor swap
+        b_items: List[Tuple[Dict[str, Any], bool]] = []
         take_miss_for_b = min(n_b, len(rem_misses))
         b_items.extend((it, True) for it in rem_misses[:take_miss_for_b])
         rem_misses = rem_misses[take_miss_for_b:]
@@ -714,110 +617,114 @@ def build_raft_records(
         b_items.extend((it, False) for it in rem_hits[:take_hits_for_b])
         rem_hits = rem_hits[take_hits_for_b:]
 
-        # Bucket C: whatever remains (exact count n_c).
+        # Bucket C: remaining items (no-RAG)
         c_items = rem_hits + rem_misses
         assert len(a_items) == n_a and len(b_items) == n_b and len(c_items) == n_c, (
             f"Bucket allocation mismatch for stratum {key}: "
             f"got ({len(a_items)}, {len(b_items)}, {len(c_items)}), expected ({n_a}, {n_b}, {n_c})"
         )
 
-        # Materialize Bucket A rows
+        # Materialize Bucket A
         for it, is_hit in a_items:
-            pid = str(it.get("pair_id") or "")
-            ctx_rec = context_cache.get(pid) or {}
+            cid = _extract_case_id(it)
+            ctx_rec = context_cache.get(cid) or {}
             raw_ctx = str(ctx_rec.get("retrieved_context") or "").strip()
             ir_metrics = ctx_rec.get("ir_metrics") or {}
+            wds = it.get("working_diagnoses") or []
+
             if is_hit:
                 final_ctx = raw_ctx
                 source = "real_lightrag_hit"
-                swap_src = None
             else:
-                oracle_pool = kb_index.get(norm_d, [])
-                if not oracle_pool:
-                    raise ValueError(f"No KB oracle records found for normalized disease '{norm_d}'.")
-                final_ctx = inject_oracle_into_context(
-                    raw_ctx=raw_ctx,
-                    kb_rec=rng.choice(oracle_pool),
-                    rng=rng,
-                    max_chars=oracle_max_chars,
-                )
-                source = "oracle_plus_lightrag_miss"
-                swap_src = None
+                matching_oracles = find_matching_kb_oracles(wds, kb_index)
+                if matching_oracles:
+                    final_ctx = inject_oracle_into_context(
+                        raw_ctx=raw_ctx,
+                        kb_rec=rng.choice(matching_oracles),
+                        rng=rng,
+                        max_chars=oracle_max_chars,
+                    )
+                    source = "oracle_plus_lightrag_miss"
+                elif raw_ctx:
+                    final_ctx = raw_ctx
+                    source = "lightrag_miss_no_kb_oracle"
+                else:
+                    final_ctx = ""
+                    source = "empty_no_kb_oracle"
 
-            output_rows.append(
-                _build_output_row(
-                    item=it,
-                    bucket=BUCKET_A,
-                    source=source,
-                    retrieved_context=final_ctx,
-                    ir_metrics=ir_metrics,
-                    swap_source_disease=swap_src,
-                    include_candidate_hint=include_candidate_hint,
-                )
+            row = _build_output_row(
+                item=it,
+                bucket=BUCKET_A,
+                source=source,
+                retrieved_context=final_ctx,
+                ir_metrics=ir_metrics,
             )
+            output_rows.append(row)
             bucket_counts[BUCKET_A] += 1
             source_counts[source] += 1
-            per_disease_buckets[norm_d][BUCKET_A] += 1
+            split_counts[row["split"]] += 1
+            sufficiency_counts[row["data_sufficiency"]] += 1
 
-        # Materialize Bucket B rows
+        # Materialize Bucket B
         for it, is_real_miss in b_items:
-            pid = str(it.get("pair_id") or "")
-            ctx_rec = context_cache.get(pid) or {}
+            cid = _extract_case_id(it)
+            ctx_rec = context_cache.get(cid) or {}
             raw_ctx = str(ctx_rec.get("retrieved_context") or "").strip()
             ir_metrics = ctx_rec.get("ir_metrics") or {}
-            if is_real_miss and raw_ctx and not _context_mentions_disease(raw_ctx, norm_d):
+            wds = it.get("working_diagnoses") or []
+            diff_cands = _extract_differential_candidates(it)
+
+            swap_src_cid: Optional[str] = None
+            if is_real_miss and raw_ctx and (not wds or not context_mentions_any_diagnosis(raw_ctx, wds)):
                 final_ctx = raw_ctx
                 source = "real_lightrag_miss"
-                swap_src = None
             else:
-                final_ctx, swap_src = pick_distractor_context(
-                    target_norm_disease=norm_d,
-                    contexts_by_disease=contexts_by_disease,
+                final_ctx, swap_src_cid = pick_distractor_context(
+                    working_diagnoses=wds,
+                    context_pool=non_empty_context_pool,
                     rng=rng,
-                    confusion_map=resolved_confusion_map,
+                    differential_candidates=diff_cands,
+                    exclude_case_id=cid,
                 )
-                source = "swapped_confusion_distractor"
+                source = "swapped_disjoint_distractor"
 
-            if _context_mentions_disease(final_ctx, norm_d):
-                bucket_b_target_disease_text_leaks += 1
+            if wds and context_mentions_any_diagnosis(final_ctx, wds):
+                bucket_b_leaks += 1
                 raise AssertionError(
-                    f"Bucket B distractor leaked target disease '{norm_d}' for pair_id={pid}"
+                    f"Bucket B distractor leaked working_diagnoses={wds!r} for case_id={cid}"
                 )
 
-            output_rows.append(
-                _build_output_row(
-                    item=it,
-                    bucket=BUCKET_B,
-                    source=source,
-                    retrieved_context=final_ctx,
-                    ir_metrics=ir_metrics,
-                    swap_source_disease=swap_src,
-                    include_candidate_hint=include_candidate_hint,
-                )
+            row = _build_output_row(
+                item=it,
+                bucket=BUCKET_B,
+                source=source,
+                retrieved_context=final_ctx,
+                ir_metrics=ir_metrics,
+                distractor_source_case_id=swap_src_cid,
             )
+            output_rows.append(row)
             bucket_counts[BUCKET_B] += 1
             source_counts[source] += 1
-            per_disease_buckets[norm_d][BUCKET_B] += 1
+            split_counts[row["split"]] += 1
+            sufficiency_counts[row["data_sufficiency"]] += 1
 
-        # Materialize Bucket C rows
+        # Materialize Bucket C
         for it in c_items:
-            pid = str(it.get("pair_id") or "")
-            ctx_rec = context_cache.get(pid) or {}
+            cid = _extract_case_id(it)
+            ctx_rec = context_cache.get(cid) or {}
             ir_metrics = ctx_rec.get("ir_metrics") or {}
-            output_rows.append(
-                _build_output_row(
-                    item=it,
-                    bucket=BUCKET_C,
-                    source="empty_no_rag",
-                    retrieved_context="",
-                    ir_metrics=ir_metrics,
-                    swap_source_disease=None,
-                    include_candidate_hint=include_candidate_hint,
-                )
+            row = _build_output_row(
+                item=it,
+                bucket=BUCKET_C,
+                source="empty_no_rag",
+                retrieved_context="",
+                ir_metrics=ir_metrics,
             )
+            output_rows.append(row)
             bucket_counts[BUCKET_C] += 1
             source_counts["empty_no_rag"] += 1
-            per_disease_buckets[norm_d][BUCKET_C] += 1
+            split_counts[row["split"]] += 1
+            sufficiency_counts[row["data_sufficiency"]] += 1
 
     rng.shuffle(output_rows)
 
@@ -827,9 +734,7 @@ def build_raft_records(
         "missing_from_context_cache": missing_ctx_count,
         "content_hit_count": content_hit_count,
         "content_miss_count": content_miss_count,
-        "ir_recall5_false_hits": ir_recall5_false_hits,
-        "ir_recall5_false_misses": ir_recall5_false_misses,
-        "bucket_b_target_disease_text_leaks": bucket_b_target_disease_text_leaks,
+        "bucket_b_working_diagnosis_leaks": bucket_b_leaks,
         "bucket_ratios_requested": {
             BUCKET_A: bucket_ratios[0],
             BUCKET_B: bucket_ratios[1],
@@ -841,64 +746,16 @@ def build_raft_records(
             for k in (BUCKET_A, BUCKET_B, BUCKET_C)
         },
         "context_source_counts": dict(source_counts),
-        "label_counts": dict(Counter(r["clinical_label"] for r in output_rows)),
-        "per_disease_buckets": {
-            d: dict(per_disease_buckets[d]) for d in sorted(per_disease_buckets.keys())
-        },
-        "confusion_map_diagnostics": confusion_meta,
+        "split_counts": dict(split_counts),
+        "data_sufficiency_counts": dict(sufficiency_counts),
+        "kb_oracle_pool_size": len(kb_index),
     }
     return output_rows, stats
 
 
-def _build_output_row(
-    item: Dict[str, Any],
-    bucket: str,
-    source: str,
-    retrieved_context: str,
-    ir_metrics: Dict[str, Any],
-    swap_source_disease: Optional[str],
-    include_candidate_hint: bool,
-) -> Dict[str, Any]:
-    target_disease = item["target_disease"]
-    clinical_label = item["clinical_label"]
-    clinical_presentation = item["clinical_presentation"]
-    target_output = item["target_output"]
-
-    user_prompt = format_positive_diseases_prompt(
-        clinical_findings=clinical_presentation,
-        target_disease=target_disease,
-        include_candidate_hint=include_candidate_hint,
-        retrieved_context=retrieved_context if retrieved_context else None,
-    )
-
-    return {
-        "pair_id": item["pair_id"],
-        "case_id": item["case_id"],
-        "target_disease": target_disease,
-        "clinical_label": clinical_label,
-        "dataset_label": clinical_label,
-        "quality_ranking_score": item.get("quality_ranking_score"),
-        "split": item.get("split") or "train",
-        "raft_bucket": bucket,
-        "raft_context_source": source,
-        "distractor_source_disease": swap_source_disease,
-        "retrieved_context": retrieved_context,
-        "retrieved_context_chars": len(retrieved_context),
-        "ir_metrics": ir_metrics,
-        "clinical_presentation": clinical_presentation,
-        "assessment_and_confirmation": item["assessment_and_confirmation"],
-        "target_output": target_output,
-        "messages": [
-            {"role": "system", "content": DEFAULT_SYSTEM_PROMPT},
-            {"role": "user", "content": user_prompt},
-            {"role": "assistant", "content": target_output},
-        ],
-    }
-
-
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
-        description="Build SFT-side RAFT training dataset (60/25/15) from train_sft.jsonl and LightRAG contexts."
+        description="Build SFT-side RAFT training dataset (60/25/15) from dataset/finetune.jsonl and LightRAG contexts."
     )
     parser.add_argument("--train_path", type=str, default=DEFAULT_TRAIN_FILE)
     parser.add_argument("--kb_path", type=str, default=DEFAULT_KB_FILE)
@@ -910,13 +767,10 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--bucket_b_ratio", type=float, default=0.25)
     parser.add_argument("--bucket_c_ratio", type=float, default=0.15)
     parser.add_argument("--oracle_max_chars", type=int, default=1200)
-    parser.add_argument("--confusion_top_k", type=int, default=DEFAULT_CONFUSION_TOP_K, help="Max empirical confusable diseases retained per target disease")
     parser.add_argument("--seed", type=int, default=42)
-    parser.add_argument("--include_candidate_hint", action="store_true", help="Include Candidate Target Disease hint (default: False)")
-    parser.add_argument("--no_candidate_hint", action="store_true", help="Omit Candidate Target Disease hint (default behavior)")
 
-    # Black-box LightRAG collection flags (optional; skipped when all pair_ids are cached)
-    parser.add_argument("--collect_contexts", action="store_true", help="Run read-only LightRAG retriever for uncached train pair_ids")
+    # Black-box LightRAG collection flags (optional; skipped when all case_ids are cached)
+    parser.add_argument("--collect_contexts", action="store_true", help="Run read-only LightRAG retriever for uncached train case_ids")
     parser.add_argument("--base_model", type=str, default="meta-llama/Llama-3.1-8B-Instruct")
     parser.add_argument("--lightrag_working_dir", type=str, default=DEFAULT_LIGHTRAG_WORKING_DIR)
     parser.add_argument("--lightrag_mode", type=str, default="mix", choices=["mix", "hybrid", "local", "global", "naive"])
@@ -934,10 +788,9 @@ def parse_args() -> argparse.Namespace:
 def main() -> None:
     args = parse_args()
     load_hf_token(login_hub=bool(args.collect_contexts and not args.dry_run))
-    include_candidate_hint = bool(args.include_candidate_hint and not args.no_candidate_hint)
 
     print("=" * 80)
-    print(" RAFT Dataset Builder (SFT Scope — Zero-Leakage 60 / 25 / 15)")
+    print(" RAFT Dataset Builder (4-Field JSON — Zero-Leakage 60 / 25 / 15)")
     print(f" Train Path:      {args.train_path}")
     print(f" KB Path:         {args.kb_path}")
     print(f" Test Path:       {args.test_path} (leakage assertion only)")
@@ -945,13 +798,12 @@ def main() -> None:
     print(f" Output Path:     {args.output_path}")
     print(f" Stats Path:      {args.stats_path}")
     print(f" Ratios (A/B/C):  {args.bucket_a_ratio:.2f} / {args.bucket_b_ratio:.2f} / {args.bucket_c_ratio:.2f}")
-    print(f" Candidate Hint:  {include_candidate_hint}")
     print(f" Dry Run:         {args.dry_run}")
     print("=" * 80)
 
-    train_raw = _read_jsonl(args.train_path)
-    test_raw = _read_jsonl(args.test_path)
-    kb_raw = _read_jsonl(args.kb_path)
+    train_raw = read_jsonl(args.train_path)
+    test_raw = read_jsonl(args.test_path)
+    kb_raw = read_jsonl(args.kb_path)
 
     leakage_report = verify_zero_leakage(train_raw, test_raw, kb_raw)
     print(
@@ -959,35 +811,18 @@ def main() -> None:
         f"train={leakage_report['train_unique_case_ids']}, "
         f"test={leakage_report['test_unique_case_ids']}, "
         f"kb={leakage_report['kb_unique_case_ids']}, "
-        f"train&test={leakage_report['train_test_overlap']}, "
-        f"train&kb={leakage_report['train_kb_overlap']}"
+        f"train&test=0, train&kb=0"
     )
 
     train_cases = load_cases_from_source(args.train_path)
-    print(f"Loaded {len(train_cases)} valid training cases from '{args.train_path}'.")
+    print(f"Loaded {len(train_cases)} valid 4-field training cases from '{args.train_path}'.")
 
     context_cache = load_context_cache(args.contexts_path)
     used_simulated = False
 
     if len(context_cache) == 0 and args.dry_run:
-        from hybrid_eval.lightrag_retriever import build_simulated_rag_contexts
-
         print("[DRY RUN] No cached train contexts found; generating deterministic simulated contexts in memory...")
-        with tempfile.TemporaryDirectory() as tmpdir:
-            tmp_cache = os.path.join(tmpdir, "sim_train_contexts.jsonl")
-            build_simulated_rag_contexts(
-                test_cases=train_cases,
-                working_dir=args.lightrag_working_dir,
-                mode=args.lightrag_mode,
-                top_k=args.lightrag_top_k,
-                chunk_top_k=args.lightrag_chunk_top_k,
-                max_entity_tokens=args.lightrag_max_entity_tokens,
-                max_relation_tokens=args.lightrag_max_relation_tokens,
-                max_total_tokens=args.lightrag_max_total_tokens,
-                embedding_model=args.lightrag_embedding_model,
-                cache_path=tmp_cache,
-            )
-            context_cache = load_context_cache(tmp_cache)
+        context_cache = _synthesize_dry_run_contexts(train_cases, kb_raw, seed=args.seed)
         used_simulated = True
     elif args.collect_contexts:
         context_cache = collect_missing_lightrag_contexts(
@@ -1018,9 +853,6 @@ def main() -> None:
         bucket_ratios=(args.bucket_a_ratio, args.bucket_b_ratio, args.bucket_c_ratio),
         oracle_max_chars=args.oracle_max_chars,
         seed=args.seed,
-        include_candidate_hint=include_candidate_hint,
-        confusion_top_k=args.confusion_top_k,
-        use_retrieval_contexts_for_confusion=not used_simulated,
     )
 
     length_diag = compute_length_diagnostics(raft_rows, tokenizer_model=args.tokenizer_model)
@@ -1028,10 +860,7 @@ def main() -> None:
     # Re-verify zero leakage on final output rows before writing
     verify_zero_leakage(raft_rows, test_raw, kb_raw)
 
-    os.makedirs(os.path.dirname(os.path.abspath(args.output_path)), exist_ok=True)
-    with open(args.output_path, "w", encoding="utf-8") as f:
-        for row in raft_rows:
-            f.write(json.dumps(row, ensure_ascii=False) + "\n")
+    write_jsonl(args.output_path, raft_rows)
 
     summary = {
         "timestamp_utc": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC"),
@@ -1041,7 +870,6 @@ def main() -> None:
         "contexts_path": args.contexts_path,
         "output_path": args.output_path,
         "used_simulated_contexts": used_simulated,
-        "include_candidate_hint": include_candidate_hint,
         "seed": args.seed,
         "oracle_max_chars": args.oracle_max_chars,
         "leakage_checks": leakage_report,
@@ -1061,15 +889,10 @@ def main() -> None:
     print("Context sources:")
     for src, cnt in sorted(summary["context_source_counts"].items()):
         print(f"  {src:30s}: {cnt:4d}")
-    print(
-        f"Content hit/miss: hits={summary['content_hit_count']}, misses={summary['content_miss_count']} | "
-        f"recall@5 discrepancies: false_hits={summary['ir_recall5_false_hits']}, "
-        f"false_misses={summary['ir_recall5_false_misses']}"
-    )
-    print(f"Bucket B target-disease text leaks: {summary['bucket_b_target_disease_text_leaks']}")
-    print(f"Est. tokens (chars/4): {length_diag['estimated_token_lengths_chars_div_4']}")
-    if "exact_token_lengths" in length_diag:
-        print(f"Exact tokens ({args.tokenizer_model}): {length_diag['exact_token_lengths']}")
+    print(f"Splits:           {summary['split_counts']}")
+    print(f"Data Sufficiency: {summary['data_sufficiency_counts']}")
+    print(f"Bucket B leaks:   {summary['bucket_b_working_diagnosis_leaks']}")
+    print(f"Token lengths ({length_diag['mode']}): total={length_diag['total_tokens']} | exceed={length_diag['exceed_thresholds']}")
     print(f"\n[SUCCESS] Saved RAFT dataset to: {args.output_path}")
     print(f"[SUCCESS] Saved summary stats to: {args.stats_path}")
 

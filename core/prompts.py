@@ -1,22 +1,153 @@
-"""Clinical prompt builders, SOAP presentation formatters, and 3-part target formatters."""
+"""Clinical prompt builders, ChatML message helpers, and 5-section JSON output serializers."""
 
+import json
+import os
 import re
 from typing import Any, Dict, List, Optional, Union
 
+from core.config import DEFAULT_PROMPT_SCHEMA_FILE
+
 DEFAULT_QUESTION_OPEN = "Which diseases is the patient positive?"
 
-DEFAULT_SYSTEM_PROMPT = (
-    "You are an expert infectious disease clinician and diagnostic adjudicator. "
-    "Evaluate the patient's clinical presentation (history, physical examination, "
-    "and diagnostic workup) to determine whether the target disease is confirmed "
-    "(POSITIVE) or ruled out (NEGATIVE), establish the definitive diagnosis, cite "
-    "confirmatory microbiological or clinical evidence, explain differential diagnoses "
-    "ruled out, and summarize the management plan and clinical outcome.\n"
-    "Respond strictly using this 3-part format:\n"
-    "Clinical Label: <POSITIVE or NEGATIVE>\n"
-    "Target Disease: <Confirmed or ruled-out disease>\n"
-    "Assessment & Confirmation: <Definitive diagnosis, confirmatory evidence, differentials ruled out, and management/outcome>"
+_FALLBACK_SYSTEM_PROMPT = (
+    "You are an expert clinical diagnostic reasoning agent.\n"
+    "Given a pre-confirmatory patient presentation, produce a structured clinical assessment using ONLY facts explicitly stated in the patient record.\n\n"
+    "Follow this exact 4-step clinical framework inside a single JSON object:\n"
+    "1. [cpa_slr & problem_representation]:\n"
+    "   - Extract `timeline`, `symptoms_and_signs`, `location_and_travel`, `risk_factors_and_chronic_history`, and explicit `unknown_items`.\n"
+    "   - Write a 1-sentence `problem_representation` using clinical semantic qualifiers (age/host, onset/tempo, syndrome, key exposures).\n"
+    "2. [differential]:\n"
+    "   - Maintain competing hypotheses across `likely`, `less_likely`, and `must_not_miss` (life-threatening conditions or dangerous mimics).\n"
+    "   - Build `evidence_matrix` using polarity:\n"
+    "     * `+`: Supports diagnosis (MUST include verbatim `quote` copied from the patient record).\n"
+    "     * `-`: Argues against diagnosis (MUST include verbatim `quote` copied from the patient record).\n"
+    "     * `=`: Equivocal / non-discriminating across candidates.\n"
+    "     * `?`: Missing / not yet assessed (`quote` must be `\"\"`). NEVER treat `?` as `-`.\n"
+    "   - Check relevant clinical axes: enabling conditions/exposures, clinical temporality, typical/distinguishing syndrome, pre-confirmatory labs/imaging, false-positive traps, and red flags.\n"
+    "3. [unexplained_check]:\n"
+    "   - Compare `abnormal_findings` in the record against `accounted_findings` explained by your leading hypothesis, and list remaining `unexplained_findings`.\n"
+    "   - If major abnormal findings remain unexplained, consider co-infection or an alternative diagnosis before finalizing.\n"
+    "4. [decision]:\n"
+    "   - Output ranked free-text `working_diagnoses` (open-world; include co-infections or concurrent etiologies when needed to explain all findings, consistent with `differential.likely` / `differential.must_not_miss`).\n"
+    "   - Set `data_sufficiency`: `\"sufficient\"` if enough clues exist to propose working diagnoses, else `\"insufficient_data\"` (with `working_diagnoses = []`).\n"
+    "   - Set `uncertainty` (`\"low\" | \"moderate\" | \"high\"`): pre-confirmatory records without definitive testing should generally be `\"moderate\"` or `\"high\"` unless pathognomonic evidence is already present.\n\n"
+    "Strict Epistemic Rules:\n"
+    "- Absence of a test or finding in the record is NOT a negative result: NEVER write \"no X test\" or \"X negative\" unless explicitly stated.\n"
+    "- NEVER fabricate confirmatory test results, microbial species, biopsy findings, probabilities, or treatment outcomes absent from the patient record.\n"
+    "- Output strictly valid JSON matching the required schema (no extra text)."
 )
+
+_FALLBACK_JSON_SCHEMA: Dict[str, Any] = {
+    "additionalProperties": False,
+    "properties": {
+        "cpa_slr": {
+            "additionalProperties": False,
+            "properties": {
+                "timeline": {"type": "string"},
+                "symptoms_and_signs": {"items": {"type": "string"}, "type": "array"},
+                "location_and_travel": {"items": {"type": "string"}, "type": "array"},
+                "risk_factors_and_chronic_history": {"items": {"type": "string"}, "type": "array"},
+                "unknown_items": {"items": {"type": "string"}, "type": "array"},
+            },
+            "required": [
+                "timeline",
+                "symptoms_and_signs",
+                "location_and_travel",
+                "risk_factors_and_chronic_history",
+                "unknown_items",
+            ],
+            "type": "object",
+        },
+        "problem_representation": {"type": "string"},
+        "differential": {
+            "additionalProperties": False,
+            "properties": {
+                "likely": {"items": {"type": "string"}, "type": "array"},
+                "less_likely": {"items": {"type": "string"}, "type": "array"},
+                "must_not_miss": {"items": {"type": "string"}, "type": "array"},
+                "evidence_matrix": {
+                    "items": {
+                        "additionalProperties": False,
+                        "properties": {
+                            "disease_name": {"type": "string"},
+                            "findings": {
+                                "items": {
+                                    "additionalProperties": False,
+                                    "properties": {
+                                        "polarity": {"enum": ["+", "-", "=", "?"], "type": "string"},
+                                        "claim": {"type": "string"},
+                                        "quote": {"type": "string"},
+                                    },
+                                    "required": ["polarity", "claim", "quote"],
+                                    "type": "object",
+                                },
+                                "type": "array",
+                            },
+                        },
+                        "required": ["disease_name", "findings"],
+                        "type": "object",
+                    },
+                    "type": "array",
+                },
+            },
+            "type": "object",
+            "required": ["likely", "less_likely", "must_not_miss", "evidence_matrix"],
+        },
+        "unexplained_check": {
+            "additionalProperties": False,
+            "properties": {
+                "abnormal_findings": {"items": {"type": "string"}, "type": "array"},
+                "accounted_findings": {"items": {"type": "string"}, "type": "array"},
+                "unexplained_findings": {"items": {"type": "string"}, "type": "array"},
+            },
+            "type": "object",
+            "required": ["abnormal_findings", "accounted_findings", "unexplained_findings"],
+        },
+        "decision": {
+            "additionalProperties": False,
+            "properties": {
+                "working_diagnoses": {"items": {"type": "string"}, "type": "array"},
+                "data_sufficiency": {"enum": ["sufficient", "insufficient_data"], "type": "string"},
+                "uncertainty": {"enum": ["low", "moderate", "high"], "type": "string"},
+                "rationale": {"type": "string"},
+            },
+            "required": ["working_diagnoses", "data_sufficiency", "uncertainty", "rationale"],
+            "type": "object",
+        },
+    },
+    "required": [
+        "cpa_slr",
+        "problem_representation",
+        "differential",
+        "unexplained_check",
+        "decision",
+    ],
+    "type": "object",
+}
+
+
+def load_student_prompt_spec(schema_path: str = DEFAULT_PROMPT_SCHEMA_FILE) -> Dict[str, Any]:
+    """Loads `student_prompt` specification from `student_prompt_and_schema.json` with fallback."""
+    if schema_path and os.path.isfile(schema_path):
+        try:
+            with open(schema_path, "r", encoding="utf-8") as f:
+                data = json.load(f)
+            spec = data.get("student_prompt")
+            if isinstance(spec, dict) and spec.get("system_prompt") and spec.get("json_schema_openai"):
+                return spec
+        except Exception:
+            pass
+    return {
+        "system_prompt": _FALLBACK_SYSTEM_PROMPT,
+        "user_prompt_template": "[PATIENT_RECORD]\n{input}\n\nRespond strictly with one JSON object matching the required schema.",
+        "target_serialization": "json.dumps(row['output'], ensure_ascii=False)",
+        "json_schema_openai": _FALLBACK_JSON_SCHEMA,
+    }
+
+
+_STUDENT_SPEC = load_student_prompt_spec()
+DEFAULT_SYSTEM_PROMPT: str = _STUDENT_SPEC["system_prompt"]
+DEFAULT_JSON_SCHEMA: Dict[str, Any] = _STUDENT_SPEC["json_schema_openai"]
 
 SUBJECTIVE_KEYS = (
     "chief_complaint",
@@ -34,9 +165,8 @@ OBJECTIVE_KEYS = (
 
 def format_soap_presentation(soap_note: Dict[str, Any]) -> str:
     """
-    Concatenates Subjective and Objective clinical fields in clinical order
-    into clean prose WITHOUT section headers ([SUBJECTIVE], [OBJECTIVE]) or
-    field prefixes (- Chief Complaint:, - Physical Examination:, etc.).
+    Legacy helper: concatenates Subjective and Objective clinical fields in clinical order
+    into clean prose without section headers or field prefixes.
     """
     if not isinstance(soap_note, dict):
         return ""
@@ -61,6 +191,66 @@ def format_soap_presentation(soap_note: Dict[str, Any]) -> str:
     return "\n\n".join(parts)
 
 
+def format_clinical_prompt(
+    clinical_findings: str,
+    retrieved_context: Optional[str] = None,
+) -> str:
+    """
+    Builds the 4-field user prompt wrapping the raw pre-confirmatory patient record
+    and optional retrieved reference context (omitted when empty/None).
+    """
+    patient_text = str(clinical_findings or "").strip()
+    ctx_text = str(retrieved_context or "").strip()
+
+    if ctx_text:
+        return (
+            f"[PATIENT_RECORD]\n"
+            f"{patient_text}\n\n"
+            f"[RETRIEVED_REFERENCE_CONTEXT]\n"
+            f"The excerpts below come from different historical cases and may contain unrelated diseases or distractors.\n"
+            f"Base your diagnosis and all verbatim `quote` fields strictly on [PATIENT_RECORD] above.\n"
+            f"{ctx_text}\n\n"
+            f"Respond strictly with one JSON object matching the required schema."
+        )
+
+    return (
+        f"[PATIENT_RECORD]\n"
+        f"{patient_text}\n\n"
+        f"Respond strictly with one JSON object matching the required schema."
+    )
+
+
+def serialize_clinical_output(output_obj: Union[Dict[str, Any], str]) -> str:
+    """Serializes the 5-section clinical assessment dict as compact UTF-8 JSON."""
+    if isinstance(output_obj, dict):
+        return json.dumps(output_obj, ensure_ascii=False)
+    return str(output_obj or "").strip()
+
+
+def build_clinical_messages(
+    clinical_findings: str,
+    retrieved_context: Optional[str] = None,
+    system_prompt: Optional[str] = None,
+    target_output: Optional[Union[Dict[str, Any], str]] = None,
+) -> List[Dict[str, str]]:
+    """Constructs ChatML messages for SFT, RAFT, DPO, and inference (static; no live RAG)."""
+    sys_prompt = system_prompt if system_prompt is not None else DEFAULT_SYSTEM_PROMPT
+    user_prompt = format_clinical_prompt(
+        clinical_findings=clinical_findings,
+        retrieved_context=retrieved_context,
+    )
+    messages: List[Dict[str, str]] = [
+        {"role": "system", "content": sys_prompt},
+        {"role": "user", "content": user_prompt},
+    ]
+    if target_output is not None:
+        messages.append({
+            "role": "assistant",
+            "content": serialize_clinical_output(target_output),
+        })
+    return messages
+
+
 def format_positive_diseases_prompt(
     clinical_findings: str,
     question_text: Optional[str] = None,
@@ -69,36 +259,13 @@ def format_positive_diseases_prompt(
     retrieved_context: Optional[str] = None,
 ) -> str:
     """
-    Constructs the clinical evaluation user prompt for the concatenated presentation
-    and instructs the model to produce the 3-part output format.
+    Backwards-compatible alias for `format_clinical_prompt()`.
+    Ignores legacy closed-set `question_text` / `target_disease` hints in 4-field mode.
     """
-    use_hint = bool(include_candidate_hint and target_disease)
-    if question_text is None:
-        if use_hint:
-            question_text = f"Is the patient POSITIVE or NEGATIVE for {target_disease}?"
-        else:
-            question_text = DEFAULT_QUESTION_OPEN
-
-    hint_line = f"Candidate Target Disease: {target_disease}\n\n" if use_hint else ""
-    context_block = ""
-    if retrieved_context and str(retrieved_context).strip():
-        context_block = (
-            "Retrieved Reference Context (Other Historical Patients — Supporting Background Only):\n"
-            "The excerpts below come from different historical cases and may contain unrelated diseases or distractors. "
-            "Base your diagnosis strictly on the Current Patient Clinical Presentation above.\n"
-            f"{str(retrieved_context).strip()}\n\n"
-        )
-
-    return (
-        f"Instruction: Evaluate the clinical presentation below and answer the question: {question_text}\n"
-        f"Provide your response in the exact 3-part format:\n"
-        f"Clinical Label: POSITIVE or NEGATIVE\n"
-        f"Target Disease: <Confirmed or Evaluated Disease>\n"
-        f"Assessment & Confirmation: Definitive diagnosis, confirmatory evidence, differential diagnoses ruled out, and management/outcome.\n\n"
-        f"{hint_line}"
-        f"Current Patient Clinical Presentation:\n{clinical_findings}\n\n"
-        f"{context_block}"
-        f"Question: {question_text}"
+    _ = (question_text, target_disease, include_candidate_hint)
+    return format_clinical_prompt(
+        clinical_findings=clinical_findings,
+        retrieved_context=retrieved_context,
     )
 
 
@@ -111,6 +278,7 @@ def format_prompt(
     retrieved_context: Optional[str] = None,
 ) -> str:
     """High-level prompt builder accepting either `clinical_presentation` or legacy `claims`."""
+    _ = (candidate_disease, question_text, include_candidate_hint)
     if clinical_presentation:
         findings_text = clinical_presentation
     elif isinstance(claims, str):
@@ -120,19 +288,27 @@ def format_prompt(
     else:
         findings_text = ""
 
-    return format_positive_diseases_prompt(
+    return format_clinical_prompt(
         clinical_findings=findings_text,
-        question_text=question_text,
-        target_disease=candidate_disease,
-        include_candidate_hint=include_candidate_hint,
         retrieved_context=retrieved_context,
     )
 
 
-def format_target_output(clinical_label: str, target_disease: str, assessment: str) -> str:
-    """Formats the standardized 3-part ground truth target completion."""
+def format_target_output(
+    output_or_label: Union[Dict[str, Any], str],
+    target_disease: Optional[str] = None,
+    assessment: Optional[str] = None,
+) -> str:
+    """
+    Formats the ground-truth completion:
+    - If passed a 5-section dict (or single string), serializes as compact JSON.
+    - If passed legacy 3-part arguments `(clinical_label, target_disease, assessment)`,
+      formats the legacy 3-part string for backwards compatibility.
+    """
+    if isinstance(output_or_label, dict) or (target_disease is None and assessment is None):
+        return serialize_clinical_output(output_or_label)
     return (
-        f"Clinical Label: {clinical_label}\n"
+        f"Clinical Label: {output_or_label}\n"
         f"Target Disease: {target_disease}\n"
         f"Assessment & Confirmation: {assessment}"
     )
@@ -140,8 +316,7 @@ def format_target_output(clinical_label: str, target_disease: str, assessment: s
 
 def extract_claims_from_presentation(clinical_presentation: str) -> List[Dict[str, str]]:
     """
-    Extracts atomic clinical sentences/statements from the concatenated clinical
-    presentation prose (splitting by newlines and sentence boundaries).
+    Extracts atomic clinical sentences/statements from the clinical presentation prose.
     """
     claims: List[Dict[str, str]] = []
     if not clinical_presentation or not str(clinical_presentation).strip():
@@ -159,5 +334,5 @@ def extract_claims_from_presentation(clinical_presentation: str) -> List[Dict[st
         for sent in sentences:
             cleaned = sent.strip()
             if len(cleaned) > 3:
-                claims.append({"text": cleaned, "source": "soap"})
+                claims.append({"text": cleaned, "source": "record"})
     return claims
