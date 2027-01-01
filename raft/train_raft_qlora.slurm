@@ -12,11 +12,11 @@
 
 set -euo pipefail
 
-cd /home/koikk/Project/HealthCareAgent
-mkdir -p logs /home/koikk/Project/HealthCareAgent/checkpoints/raft_qlora_runs /home/koikk/Project/HealthCareAgent/checkpoints/raft_adapter
+cd /home/koikk/HealthCareAgent
+mkdir -p logs /home/koikk/HealthCareAgent/checkpoints/raft_qlora_runs /home/koikk/HealthCareAgent/checkpoints/raft_adapter
 
 PYTHON="/home/koikk/.venv/bin/python"
-export PYTHONPATH="/home/koikk/Project/HealthCareAgent:${PYTHONPATH:-}"
+export PYTHONPATH="/home/koikk/HealthCareAgent:${PYTHONPATH:-}"
 export CPATH="/home/koikk/.local/share/uv/python/cpython-3.12.13-linux-x86_64-gnu/include/python3.12:${CPATH:-}"
 
 export HF_HOME="/data/koikk/huggingface"
@@ -69,9 +69,9 @@ echo "========================"
 
 DEFAULT_ARGS=(
     --model_name_or_path meta-llama/Llama-3.1-8B-Instruct
-    --dataset_path /home/koikk/Project/HealthCareAgent/dataset/raft_dataset/train_raft.jsonl
-    --output_dir /home/koikk/Project/HealthCareAgent/checkpoints/raft_qlora_runs
-    --final_adapter_dir /home/koikk/Project/HealthCareAgent/checkpoints/raft_adapter
+    --dataset_path /home/koikk/HealthCareAgent/dataset/raft_dataset/train_raft.jsonl
+    --output_dir /home/koikk/HealthCareAgent/checkpoints/raft_qlora_runs
+    --final_adapter_dir /home/koikk/HealthCareAgent/checkpoints/raft_adapter
     --max_seq_length 4096
     --batch_size 2
     --gradient_accumulation_steps 8
@@ -83,6 +83,11 @@ DEFAULT_ARGS=(
     --lora_alpha 32
     --lora_dropout 0.05
     --seed 42
+    --report_to wandb
+    --wandb_entity HealthCareAgent
+    --wandb_project health_care_agent
+    --wandb_run_name raft_qlora_8b_sft_4096
+    --wandb_tags raft,qlora,8b,lightrag
 )
 
 CMD_ARGS=("${DEFAULT_ARGS[@]}")

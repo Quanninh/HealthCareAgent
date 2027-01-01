@@ -22,6 +22,10 @@ from core.evaluation.lexical import (
     compute_rouge_scores,
     compute_token_f1,
 )
+from core.evaluation.reasoning_recall import (
+    ReasoningRecallScorer,
+    summarize_reasoning_recall,
+)
 from core.evaluation.semantic import compute_bert_score_detailed, compute_presentation_grounding
 
 # ================= 8. Metrics Aggregation =================
@@ -36,6 +40,8 @@ def aggregate_clinical_evaluation_metrics(
     judge_cache_path: Optional[str] = None,
     judge_max_usd: Optional[float] = DEFAULT_JUDGE_MAX_USD,
     judge_base_url: str = OPENROUTER_BASE_URL,
+    reasoning_recall_scorer: Optional[ReasoningRecallScorer] = None,
+    compute_reasoning_recall: bool = True,
 ) -> Dict[str, Any]:
     """
     Aggregates label-aware (`POSITIVE` & `NEGATIVE`), semantic (BERTScore + Presentation Grounding
@@ -133,6 +139,28 @@ def aggregate_clinical_evaluation_metrics(
     )
     llm_judge_stats = active_judge_manager.summary() if (use_llm_judge and active_judge_manager is not None) else None
 
+    # 3b. Hybrid MedCaseReasoning-style Reasoning Recall (deterministic local default or Qwen judge)
+    rr_summary: Optional[Dict[str, Any]] = None
+    if compute_reasoning_recall:
+        if all(isinstance(r.get("reasoning_recall"), dict) for r in records):
+            rr_items = [r["reasoning_recall"] for r in records]
+            rr_summary = summarize_reasoning_recall(rr_items)
+        else:
+            active_rr_scorer = reasoning_recall_scorer
+            if active_rr_scorer is None:
+                active_rr_scorer = ReasoningRecallScorer(
+                    mode="local",
+                    allow_embeddings=allow_bertscore_download,
+                )
+            rr_items, rr_summary = active_rr_scorer.score_batch(
+                pred_assessments=pred_assessments,
+                ref_assessments=ref_assessments,
+                target_diseases=[r.get("target_disease", "") for r in records],
+                clinical_labels=[r.get("clinical_label", "POSITIVE") for r in records],
+            )
+            for idx, r in enumerate(records):
+                r["reasoning_recall"] = rr_items[idx]
+
     # 4. Differential & Grounding Aggregates
     disease_correct_cnt = sum(1 for r in records if r["parsed"]["disease_name_correct"])
     mean_prec = sum(r["parsed"]["disease_precision"] for r in records) / total
@@ -175,6 +203,8 @@ def aggregate_clinical_evaluation_metrics(
         d_rL_rec = sum(it["rouge"].get("rougeL_recall", it["rouge"]["rougeL"]) for it in items) / n
         d_rL = sum(it["rouge"]["rougeL"] for it in items) / n
         d_fair = sum(1 for it in items if it["parsed"]["fair_clinical_success"]) / n
+        d_rr_vals = [it["reasoning_recall"]["reasoning_recall"] for it in items if isinstance(it.get("reasoning_recall"), dict)]
+        d_rr_strict_vals = [it["reasoning_recall"]["strict_reasoning_recall"] for it in items if isinstance(it.get("reasoning_recall"), dict)]
 
         per_disease[dis] = {
             "total_samples": n,
@@ -185,6 +215,8 @@ def aggregate_clinical_evaluation_metrics(
             "negative_specificity": round(d_spec, 4) if d_spec is not None else None,
             "bertscore_recall": round(d_bs_rec, 4),
             "bertscore_f1": round(d_bs_f1, 4),
+            "reasoning_recall": round(sum(d_rr_vals) / len(d_rr_vals), 4) if d_rr_vals else None,
+            "strict_reasoning_recall": round(sum(d_rr_strict_vals) / len(d_rr_strict_vals), 4) if d_rr_strict_vals else None,
             "mean_rougeL_recall": round(d_rL_rec, 4),
             "mean_rougeL": round(d_rL, 4),
             "fair_clinical_success_rate": round(d_fair, 4),
@@ -232,6 +264,10 @@ def aggregate_clinical_evaluation_metrics(
             "bertscore_f1": bs_detailed["bertscore_f1"],
             "presentation_grounding_score": round(avg_pres_grounding, 4),
             "evidence_grounded_reasoning_rate": round(grounded_cnt / total, 4),
+            "reasoning_recall": rr_summary["mean_reasoning_recall"] if rr_summary is not None else None,
+            "strict_reasoning_recall": rr_summary["mean_strict_reasoning_recall"] if rr_summary is not None else None,
+            "reasoning_recall_backend": rr_summary["backend"] if rr_summary is not None else None,
+            "reasoning_recall_details": rr_summary,
             "four_criteria_scores": semantic_4criteria_summary,
             "llm_judge_stats": llm_judge_stats,
         },
@@ -355,6 +391,16 @@ def compute_model_comparison(
             f_sem["presentation_grounding_score"],
         ),
     }
+    if b_sem.get("reasoning_recall") is not None and f_sem.get("reasoning_recall") is not None:
+        semantic_metrics["Reasoning Recall (Clinical Steps)"] = get_delta_entry(
+            b_sem["reasoning_recall"],
+            f_sem["reasoning_recall"],
+        )
+    if b_sem.get("strict_reasoning_recall") is not None and f_sem.get("strict_reasoning_recall") is not None:
+        semantic_metrics["Strict Reasoning Recall"] = get_delta_entry(
+            b_sem["strict_reasoning_recall"],
+            f_sem["strict_reasoning_recall"],
+        )
     if b_sem.get("four_criteria_scores") and f_sem.get("four_criteria_scores"):
         for ck in FOUR_CRITERIA_KEYS:
             label_title = f"4-Criteria: {ck.replace('_', ' ').title()}"
@@ -452,6 +498,8 @@ def compute_model_comparison(
             "ft_label_correct": ft_rec["parsed"]["label_correct"],
             "base_bertscore": b_rec.get("bertscore", {}),
             "ft_bertscore": ft_rec.get("bertscore", {}),
+            "base_reasoning_recall": b_rec.get("reasoning_recall", {}),
+            "ft_reasoning_recall": ft_rec.get("reasoning_recall", {}),
             "base_presentation_grounding": b_rec["parsed"]["presentation_grounding_score"],
             "ft_presentation_grounding": ft_rec["parsed"]["presentation_grounding_score"],
             "base_rouge": b_rec["rouge"],
@@ -483,6 +531,8 @@ def compute_model_comparison(
             "ft_bertscore_recall": ft_d.get("bertscore_recall", 0.0),
             "base_bertscore_f1": b_d.get("bertscore_f1", 0.0),
             "ft_bertscore_f1": ft_d.get("bertscore_f1", 0.0),
+            "base_reasoning_recall": b_d.get("reasoning_recall"),
+            "ft_reasoning_recall": ft_d.get("reasoning_recall"),
             "ft_rougeL_recall": ft_d.get("mean_rougeL_recall", 0.0),
             "ft_rougeL": ft_d.get("mean_rougeL", 0.0),
         }

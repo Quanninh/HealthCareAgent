@@ -118,11 +118,51 @@ def _render_metadata_section(
             f"| **LightRAG Mode & Budget** | `mode={mode_val}`, `top_k={top_k}`, `chunk_top_k={chunk_k}`, `max_total_tokens={max_tok}` |",
             f"| **LightRAG Working Dir** | `{kb_dir}` |",
         ])
+    if metadata.get("reasoning_recall_backend"):
+        rows.append(f"| **Reasoning Recall Backend** | `{metadata['reasoning_recall_backend']}` |")
     rows.extend([
         f"| **Generated At** | {timestamp} |",
         "",
     ])
     return rows
+
+
+def _render_reasoning_recall_facets_section(
+    ft_rr_details: Optional[Dict[str, Any]],
+    base_rr_details: Optional[Dict[str, Any]] = None,
+    base_label: str = "Base",
+    ft_label: str = "Fine-Tuned",
+) -> List[str]:
+    ft_facets = (ft_rr_details or {}).get("facet_recall") or {}
+    base_facets = (base_rr_details or {}).get("facet_recall") or {}
+    all_facets = [f for f in ("diagnosis", "evidence", "differential", "management", "general") if f in ft_facets or f in base_facets]
+    if not all_facets:
+        return []
+    if base_rr_details is not None and base_facets:
+        lines = [
+            "### Reasoning Recall by Clinical Facet",
+            "",
+            f"| Facet | {base_label} | {ft_label} | Delta |",
+            "| :--- | ---: | ---: | ---: |",
+        ]
+        for facet in all_facets:
+            b_v = base_facets.get(facet)
+            f_v = ft_facets.get(facet)
+            delta = (f_v - b_v) if (b_v is not None and f_v is not None) else None
+            lines.append(
+                f"| {facet.title()} | {_fmt_float(b_v)} | {_fmt_float(f_v)} | {_fmt_signed_float(delta)} |"
+            )
+    else:
+        lines = [
+            "### Reasoning Recall by Clinical Facet",
+            "",
+            "| Facet | Recall |",
+            "| :--- | ---: |",
+        ]
+        for facet in all_facets:
+            lines.append(f"| {facet.title()} | {_fmt_float(ft_facets.get(facet))} |")
+    lines.append("")
+    return lines
 
 
 def _render_retrieval_section(retrieval: Optional[Dict[str, Any]]) -> List[str]:
@@ -207,7 +247,10 @@ def render_comparison_markdown(
         f"- **NEGATIVE Specificity (Rule-Out Accuracy):** {_fmt_pct(b_lad.get('negative_metrics', {}).get('specificity_rule_out_accuracy'))} → **{_fmt_pct(f_lad.get('negative_metrics', {}).get('specificity_rule_out_accuracy'))}**",
         f"- **Clinical Adjudication Success Rate:** {_fmt_pct(b_clin.get('fair_clinical_success_rate'))} → **{_fmt_pct(f_clin.get('fair_clinical_success_rate'))}** ({f_clin.get('fair_clinical_success_count', 0)}/{total})",
         f"- **Net Clinical Gain:** **{net_gain:+d} cases** ({net_gain_pct:+.2f}%) — {wins_cnt} wins vs. {reg_cnt} regressions",
-        f"- **Semantic & Lexical Quality:** BERTScore F1 {_fmt_float(b_sem.get('bertscore_f1'))} → **{_fmt_float(f_sem.get('bertscore_f1'))}**; ROUGE-L Recall {_fmt_float(b_lex.get('mean_rougeL_recall'))} → **{_fmt_float(f_lex.get('mean_rougeL_recall'))}**; ROUGE-L F1 {_fmt_float(b_lex.get('mean_rougeL'))} → **{_fmt_float(f_lex.get('mean_rougeL'))}**",
+        f"- **Semantic & Lexical Quality:** BERTScore F1 {_fmt_float(b_sem.get('bertscore_f1'))} → **{_fmt_float(f_sem.get('bertscore_f1'))}**; "
+        f"Reasoning Recall {_fmt_float(b_sem.get('reasoning_recall'))} → **{_fmt_float(f_sem.get('reasoning_recall'))}**; "
+        f"ROUGE-L Recall {_fmt_float(b_lex.get('mean_rougeL_recall'))} → **{_fmt_float(f_lex.get('mean_rougeL_recall'))}**; "
+        f"ROUGE-L F1 {_fmt_float(b_lex.get('mean_rougeL'))} → **{_fmt_float(f_lex.get('mean_rougeL'))}**",
         f"- **Avg Hallucinations / Case:** {_fmt_float(b_clin.get('avg_hallucinations_per_case'), 2)} → **{_fmt_float(f_clin.get('avg_hallucinations_per_case'), 2)}**",
         f"- **100.0% {ft_label} Accuracy Diseases ({len(perfect_diseases)}):** {perfect_str}",
         "",
@@ -276,6 +319,14 @@ def render_comparison_markdown(
                 f"| {_fmt_signed_float(delta, digits)} |"
             )
     lines.append("")
+    lines.extend(
+        _render_reasoning_recall_facets_section(
+            f_sem.get("reasoning_recall_details"),
+            b_sem.get("reasoning_recall_details"),
+            base_label=base_label,
+            ft_label=ft_label,
+        )
+    )
 
     # Track 3
     lines.extend([
@@ -389,6 +440,8 @@ def render_single_model_markdown(
     prot = metrics.get("protocol_adherence", {})
     lex = metrics.get("lexical_overlap", {})
     bert_backend = sem.get("bertscore_backend") or "unknown"
+    if sem.get("reasoning_recall_backend") and "reasoning_recall_backend" not in meta:
+        meta["reasoning_recall_backend"] = sem.get("reasoning_recall_backend")
 
     lines: List[str] = [
         f"# Clinical LLM Evaluation Report ({model_label})",
@@ -424,10 +477,15 @@ def render_single_model_markdown(
         f"| BERTScore F1 | {_fmt_float(sem.get('bertscore_f1'))} |",
         f"| BERTScore Precision | {_fmt_float(sem.get('bertscore_precision'))} |",
         f"| Semantic Presentation Grounding | {_fmt_float(sem.get('presentation_grounding_score'))} |",
+        f"| Reasoning Recall (Clinical Steps) | {_fmt_float(sem.get('reasoning_recall'))} |",
+        f"| Strict Reasoning Recall | {_fmt_float(sem.get('strict_reasoning_recall'))} |",
         f"| Open Diagnosis F1 | {_fmt_pct(clin.get('open_diagnosis_f1'))} |",
         f"| Open Diagnosis Exact Match Rate | {_fmt_pct(clin.get('open_diagnosis_exact_match_rate'))} |",
         f"| Avg Hallucinations per Case | {_fmt_float(clin.get('avg_hallucinations_per_case'), 2)} |",
         "",
+    ])
+    lines.extend(_render_reasoning_recall_facets_section(sem.get("reasoning_recall_details")))
+    lines.extend([
         "## Track 3: Protocol Adherence & Lexical Overlap",
         "",
         "| Metric | Score |",

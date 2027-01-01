@@ -12,11 +12,11 @@
 
 set -euo pipefail
 
-cd /home/koikk/Project/HealthCareAgent
-mkdir -p logs /home/koikk/Project/HealthCareAgent/dataset/raft_dataset
+cd /home/koikk/HealthCareAgent
+mkdir -p logs /home/koikk/HealthCareAgent/dataset/raft_dataset
 
 PYTHON="/home/koikk/.venv/bin/python"
-export PYTHONPATH="/home/koikk/Project/HealthCareAgent:${PYTHONPATH:-}"
+export PYTHONPATH="/home/koikk/HealthCareAgent:${PYTHONPATH:-}"
 export CPATH="/home/koikk/.local/share/uv/python/cpython-3.12.13-linux-x86_64-gnu/include/python3.12:${CPATH:-}"
 
 export HF_HOME="/data/koikk/huggingface"
@@ -68,15 +68,15 @@ nvidia-smi -L || true
 echo "========================"
 
 DEFAULT_ARGS=(
-    --train_path /home/koikk/Project/HealthCareAgent/dataset/finetune.jsonl
-    --kb_path /home/koikk/Project/HealthCareAgent/dataset/rag.jsonl
-    --test_path /home/koikk/Project/HealthCareAgent/dataset/test.jsonl
-    --contexts_path /home/koikk/Project/HealthCareAgent/dataset/raft_dataset/finetune_lightrag_contexts.jsonl
-    --output_path /home/koikk/Project/HealthCareAgent/dataset/raft_dataset/train_raft.jsonl
-    --stats_path /home/koikk/Project/HealthCareAgent/dataset/raft_dataset/raft_dataset_summary.json
+    --train_path /home/koikk/HealthCareAgent/dataset/finetune.jsonl
+    --kb_path /home/koikk/HealthCareAgent/dataset/rag.jsonl
+    --test_path /home/koikk/HealthCareAgent/dataset/test.jsonl
+    --contexts_path /home/koikk/HealthCareAgent/dataset/raft_dataset/finetune_lightrag_contexts.jsonl
+    --output_path /home/koikk/HealthCareAgent/dataset/raft_dataset/train_raft.jsonl
+    --stats_path /home/koikk/HealthCareAgent/dataset/raft_dataset/raft_dataset_summary.json
     --collect_contexts
     --base_model meta-llama/Llama-3.1-8B-Instruct
-    --lightrag_working_dir /home/koikk/Project/HealthCareAgent/lightrag_rag_kb_wd
+    --lightrag_working_dir /home/koikk/HealthCareAgent/lightrag_rag_kb_wd
     --lightrag_mode mix
     --lightrag_top_k 10
     --lightrag_chunk_top_k 5

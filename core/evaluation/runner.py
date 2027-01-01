@@ -1,6 +1,7 @@
 """Unified evaluation engine for Base, SFT, RAFT, DPO, and LightRAG hybrid runs."""
 
 import argparse
+import gc
 import json
 import os
 import random
@@ -30,6 +31,11 @@ from core.evaluation.clinical_parser import (
     parse_structured_3part_output,
 )
 from core.evaluation.lexical import compute_rouge_scores
+from core.evaluation.reasoning_recall import (
+    DEFAULT_REASONING_RECALL_JUDGE_MODEL,
+    ReasoningRecallScorer,
+    summarize_reasoning_recall,
+)
 from core.evaluation.reporter import generate_eval_report
 from core.modeling import build_4bit_bnb_config
 from core.prompts import DEFAULT_SYSTEM_PROMPT, format_prompt
@@ -176,51 +182,57 @@ def _log_eval_to_wandb(
 
         def _extract_model_scalars(prefix: str, m: Dict[str, Any]) -> Dict[str, float]:
             out: Dict[str, float] = {}
-            lad = m.get("label_aware_diagnostics", {})
-            sem = m.get("semantic_metrics", {})
-            lex = m.get("reasoning_text_metrics", {})
-            proto = m.get("protocol_metrics", {})
-            clin = m.get("clinical_metrics", {})
-            for k in (
-                "sensitivity_recall",
-                "specificity_rule_out",
-                "balanced_accuracy",
-                "binary_macro_f1",
-                "positive_f1",
-                "negative_f1",
-                "clinical_adjudication_success_rate",
-                "ppv_precision",
-                "npv",
-            ):
-                if k in lad:
-                    out[f"{prefix}/{k}"] = float(lad[k])
-            for k in (
-                "bertscore_recall",
-                "bertscore_f1",
-                "bertscore_precision",
-                "semantic_presentation_grounding",
-            ):
-                if k in sem:
-                    out[f"{prefix}/{k}"] = float(sem[k])
+
+            def _put(key: str, val: Any) -> None:
+                if val is not None:
+                    try:
+                        out[f"{prefix}/{key}"] = float(val)
+                    except (TypeError, ValueError):
+                        pass
+
+            lad = m.get("label_aware_diagnostics", {}) or {}
+            pos_m = lad.get("positive_metrics", {}) or {}
+            neg_m = lad.get("negative_metrics", {}) or {}
+            _put("balanced_accuracy", lad.get("balanced_accuracy"))
+            _put("macro_f1", lad.get("macro_f1", lad.get("binary_macro_f1")))
+            _put("overall_label_accuracy", lad.get("overall_label_accuracy"))
+            _put("sensitivity_recall", pos_m.get("sensitivity_recall", lad.get("sensitivity_recall")))
+            _put("specificity_rule_out", neg_m.get("specificity_rule_out_accuracy", lad.get("specificity_rule_out")))
+            _put("positive_f1", pos_m.get("f1", lad.get("positive_f1")))
+            _put("negative_f1", neg_m.get("f1", lad.get("negative_f1")))
+            _put("ppv_precision", pos_m.get("precision_ppv", lad.get("ppv_precision")))
+            _put("npv", neg_m.get("precision_npv", lad.get("npv")))
+
+            sem = m.get("semantic_evaluation") or m.get("semantic_metrics") or {}
+            _put("bertscore_recall", sem.get("bertscore_recall"))
+            _put("bertscore_f1", sem.get("bertscore_f1"))
+            _put("bertscore_precision", sem.get("bertscore_precision"))
+            _put(
+                "presentation_grounding_score",
+                sem.get("presentation_grounding_score", sem.get("semantic_presentation_grounding")),
+            )
+            _put("reasoning_recall", sem.get("reasoning_recall"))
+            _put("strict_reasoning_recall", sem.get("strict_reasoning_recall"))
+
+            lex = m.get("lexical_overlap") or m.get("reasoning_text_metrics") or {}
             for k in ("mean_rougeL_recall", "mean_rougeL", "mean_rouge1", "mean_rouge2", "mean_bleu"):
-                if k in lex:
-                    out[f"{prefix}/{k}"] = float(lex[k])
+                _put(k, lex.get(k))
+
+            proto = m.get("protocol_adherence") or m.get("protocol_metrics") or {}
+            _put("three_part_format_rate", proto.get("three_part_format_rate", proto.get("structured_3part_compliance_rate")))
+            _put("disease_in_header_rate", proto.get("disease_in_header_rate", proto.get("target_disease_header_match_rate")))
+            _put("subtype_identification_rate", proto.get("subtype_identification_rate", proto.get("etiologic_subtype_mention_rate")))
+            _put("format_and_label_success_rate", proto.get("format_and_label_success_rate", proto.get("joint_3part_and_label_success_rate")))
+
+            clin = m.get("clinical_semantic_evaluation") or m.get("clinical_metrics") or {}
             for k in (
-                "structured_3part_compliance_rate",
-                "target_disease_header_match_rate",
-                "etiologic_subtype_mention_rate",
-                "joint_3part_and_label_success_rate",
-            ):
-                if k in proto:
-                    out[f"{prefix}/{k}"] = float(proto[k])
-            for k in (
+                "fair_clinical_success_rate",
                 "open_diagnosis_f1",
                 "open_diagnosis_precision",
                 "open_diagnosis_recall",
                 "avg_hallucinations_per_case",
             ):
-                if k in clin:
-                    out[f"{prefix}/{k}"] = float(clin[k])
+                _put(k, clin.get(k))
             return out
 
         scalars: Dict[str, Any] = {}
@@ -369,6 +381,28 @@ def build_eval_arg_parser(
         help=f"OpenRouter/OpenAI-compatible base URL for LLM judge (default: {OPENROUTER_BASE_URL})",
     )
     parser.add_argument("--embedding_model", type=str, default=None, help="Optional SentenceTransformer checkpoint for 4-criteria semantic similarity")
+    parser.add_argument(
+        "--reasoning_recall_judge",
+        action="store_true",
+        help="Use local RAGAS judge LLM (Qwen/Qwen2.5-14B-Instruct) for MedCaseReasoning-style Reasoning Recall instead of deterministic local matcher",
+    )
+    parser.add_argument(
+        "--reasoning_recall_judge_model",
+        type=str,
+        default=DEFAULT_REASONING_RECALL_JUDGE_MODEL,
+        help=f"Local judge model for Reasoning Recall (default: {DEFAULT_REASONING_RECALL_JUDGE_MODEL})",
+    )
+    parser.add_argument(
+        "--reasoning_recall_cache_path",
+        type=str,
+        default=None,
+        help="Shared JSONL cache for gold reasoning steps and judge verdicts (default: eval_results/reasoning_recall_cache.jsonl)",
+    )
+    parser.add_argument(
+        "--no_reasoning_recall_4bit",
+        action="store_true",
+        help="Load Reasoning Recall judge model in bf16 instead of 4-bit NF4",
+    )
     parser.add_argument("--test_ratio", type=float, default=0.15, help="Fraction reserved if evaluating a raw directory")
     parser.add_argument("--split_seed", type=int, default=42, help="Random seed for directory splitting")
     parser.add_argument("--max_samples", type=int, default=None, help="Limit number of test samples evaluated")
@@ -421,6 +455,67 @@ def _print_llm_judge_summary(judge_manager: Optional[LLMJudgeManager]) -> None:
         f"budget_skipped={s['budget_skipped']} errors={s['error_calls']} "
         f"spent=${s['spent_usd']:.4f}/{max_str}"
     )
+
+
+def _apply_judge_reasoning_recall_after_unload(
+    named_evals: List[Tuple[str, List[Dict[str, Any]], Dict[str, Any]]],
+    args: argparse.Namespace,
+    run_metadata: Dict[str, Any],
+) -> None:
+    """Runs Qwen RAGAS-judge Reasoning Recall after generator VRAM has been freed."""
+    if not getattr(args, "reasoning_recall_judge", False):
+        return
+    cache_path = args.reasoning_recall_cache_path or os.path.join("eval_results", "reasoning_recall_cache.jsonl")
+    print(
+        f"\n>>> Scoring Reasoning Recall with Judge ({args.reasoning_recall_judge_model}) | "
+        f"cache={cache_path}..."
+    )
+    scorer = ReasoningRecallScorer(
+        mode="judge",
+        judge_model=args.reasoning_recall_judge_model,
+        cache_path=cache_path,
+        use_4bit=not args.no_reasoning_recall_4bit,
+    )
+    try:
+        for tag, records, metrics in named_evals:
+            pred_assessments = [r["parsed"]["assessment_text"] for r in records]
+            ref_assessments = [
+                r.get("assessment_and_confirmation")
+                or parse_structured_3part_output(r.get("target_output", ""))["assessment_text"]
+                for r in records
+            ]
+            rr_items, rr_summary = scorer.score_batch(
+                pred_assessments=pred_assessments,
+                ref_assessments=ref_assessments,
+                target_diseases=[r.get("target_disease", "") for r in records],
+                clinical_labels=[r.get("clinical_label", "POSITIVE") for r in records],
+                progress_tag=tag,
+            )
+            for idx, r in enumerate(records):
+                r["reasoning_recall"] = rr_items[idx]
+
+            sem = metrics.setdefault("semantic_evaluation", {})
+            sem["reasoning_recall"] = rr_summary["mean_reasoning_recall"]
+            sem["strict_reasoning_recall"] = rr_summary["mean_strict_reasoning_recall"]
+            sem["reasoning_recall_backend"] = rr_summary["backend"]
+            sem["reasoning_recall_details"] = rr_summary
+
+            # Refresh per-disease reasoning recall means
+            by_dis: Dict[str, List[Dict[str, Any]]] = {}
+            for r in records:
+                by_dis.setdefault(r["target_disease"], []).append(r["reasoning_recall"])
+            for dis, d_entry in metrics.get("per_disease_breakdown", {}).items():
+                vals = by_dis.get(dis, [])
+                if vals:
+                    d_entry["reasoning_recall"] = round(
+                        sum(v["reasoning_recall"] for v in vals) / len(vals), 4
+                    )
+                    d_entry["strict_reasoning_recall"] = round(
+                        sum(v["strict_reasoning_recall"] for v in vals) / len(vals), 4
+                    )
+            run_metadata["reasoning_recall_backend"] = rr_summary["backend"]
+    finally:
+        scorer.unload()
 
 
 def _run_dry_run(
@@ -811,6 +906,8 @@ def run_evaluation_cli(
         "judge_model": args.judge_model if args.use_llm_judge else None,
         "judge_max_usd": args.judge_max_usd if args.use_llm_judge else None,
         "judge_cache_path": judge_cache_path if args.use_llm_judge else None,
+        "reasoning_recall_judge": args.reasoning_recall_judge,
+        "reasoning_recall_judge_model": args.reasoning_recall_judge_model if args.reasoning_recall_judge else None,
         "timestamp_utc": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC"),
     }
 
@@ -823,6 +920,18 @@ def run_evaluation_cli(
         ft_model = PeftModel.from_pretrained(base_model, args.adapter_path)
         ft_model.eval()
         ft_records, ft_metrics = evaluate_model_on_cases(model=ft_model, model_tag=ft_tag, **common_eval_kwargs)
+
+        if args.reasoning_recall_judge:
+            del ft_model
+            del base_model
+            gc.collect()
+            if torch.cuda.is_available():
+                torch.cuda.empty_cache()
+            _apply_judge_reasoning_recall_after_unload(
+                [(base_tag, base_records, base_metrics), (ft_tag, ft_records, ft_metrics)],
+                args,
+                run_metadata,
+            )
 
         comparison = compute_model_comparison(base_metrics, ft_metrics, base_records, ft_records)
         print_comparison_report(comparison)
@@ -883,6 +992,13 @@ def run_evaluation_cli(
         ft_model = PeftModel.from_pretrained(base_model, args.adapter_path)
         ft_model.eval()
         ft_records, ft_metrics = evaluate_model_on_cases(model=ft_model, model_tag=ft_tag, **common_eval_kwargs)
+        if args.reasoning_recall_judge:
+            del ft_model
+            del base_model
+            gc.collect()
+            if torch.cuda.is_available():
+                torch.cuda.empty_cache()
+            _apply_judge_reasoning_recall_after_unload([(ft_tag, ft_records, ft_metrics)], args, run_metadata)
         if retrieval_summary is not None:
             ft_metrics["retrieval_metrics"] = retrieval_summary
         if judge_manager is not None:
@@ -905,6 +1021,12 @@ def run_evaluation_cli(
 
     elif args.eval_mode == "base":
         base_records, base_metrics = evaluate_model_on_cases(model=base_model, model_tag=base_tag, **common_eval_kwargs)
+        if args.reasoning_recall_judge:
+            del base_model
+            gc.collect()
+            if torch.cuda.is_available():
+                torch.cuda.empty_cache()
+            _apply_judge_reasoning_recall_after_unload([(base_tag, base_records, base_metrics)], args, run_metadata)
         if retrieval_summary is not None:
             base_metrics["retrieval_metrics"] = retrieval_summary
         if judge_manager is not None:

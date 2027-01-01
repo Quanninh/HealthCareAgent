@@ -1,0 +1,29 @@
+{
+  "label": "dpo_onpolicy_8b_sft/eval_records_finetuned",
+  "num_cases": 315,
+  "summary": {
+    "mean_reasoning_recall": 0.7293,
+    "mean_strict_reasoning_recall": 0.6322,
+    "avg_gold_steps": 6.63,
+    "total_gold_steps": 2090,
+    "total_covered": 1334,
+    "total_partial": 401,
+    "total_missed": 355,
+    "facet_recall": {
+      "diagnosis": 0.7645,
+      "evidence": 0.7057,
+      "differential": 0.781,
+      "management": 0.698
+    },
+    "backend": "judge:Qwen/Qwen2.5-14B-Instruct",
+    "judge_stats": {
+      "mode": "judge",
+      "judge_model": "Qwen/Qwen2.5-14B-Instruct",
+      "gold_cache_hits": 947,
+      "gold_judge_calls": 313,
+      "verdict_cache_hits": 0,
+      "verdict_judge_calls": 1260,
+      "fallback_count": 0
+    }
+  }
+}
