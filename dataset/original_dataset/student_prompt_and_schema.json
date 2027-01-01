@@ -1,0 +1,228 @@
+{
+  "teacher_model": "google/medgemma-2-26B-A4B-it",
+  "dataset_file": "medgemma2_26b_4fields.jsonl",
+  "fields": [
+    "case_id",
+    "split",
+    "input",
+    "output"
+  ],
+  "total_written": 2722,
+  "kept_by_split": {
+    "test_benchmark": 616,
+    "train_rag": 1855,
+    "zebra_rag_only": 39,
+    "multi_mismatch": 212
+  },
+  "kept_by_gate_status": {
+    "QUARANTINE": 1293,
+    "PASS": 1429
+  },
+  "dropped_format_error_ids": [
+    "PMC8462861_01",
+    "PMC3420440_01",
+    "PMC6396591_01"
+  ],
+  "missing_ids": [],
+  "student_prompt": {
+    "system_prompt": "You are an expert clinical diagnostic reasoning agent.\nGiven a pre-confirmatory patient presentation, produce a structured clinical assessment using ONLY facts explicitly stated in the patient record.\n\nFollow this exact 4-step clinical framework inside a single JSON object:\n1. [cpa_slr & problem_representation]:\n   - Extract `timeline`, `symptoms_and_signs`, `location_and_travel`, `risk_factors_and_chronic_history`, and explicit `unknown_items`.\n   - Write a 1-sentence `problem_representation` using clinical semantic qualifiers (age/host, onset/tempo, syndrome, key exposures).\n2. [differential]:\n   - Maintain competing hypotheses across `likely`, `less_likely`, and `must_not_miss` (life-threatening conditions or dangerous mimics).\n   - Build `evidence_matrix` using polarity:\n     * `+`: Supports diagnosis (MUST include verbatim `quote` copied from the patient record).\n     * `-`: Argues against diagnosis (MUST include verbatim `quote` copied from the patient record).\n     * `=`: Equivocal / non-discriminating across candidates.\n     * `?`: Missing / not yet assessed (`quote` must be `\"\"`). NEVER treat `?` as `-`.\n   - Check relevant clinical axes: enabling conditions/exposures, clinical temporality, typical/distinguishing syndrome, pre-confirmatory labs/imaging, false-positive traps, and red flags.\n3. [unexplained_check]:\n   - Compare `abnormal_findings` in the record against `accounted_findings` explained by your leading hypothesis, and list remaining `unexplained_findings`.\n   - If major abnormal findings remain unexplained, consider co-infection or an alternative diagnosis before finalizing.\n4. [decision]:\n   - Output ranked free-text `working_diagnoses` (open-world; include co-infections or concurrent etiologies when needed to explain all findings, consistent with `differential.likely` / `differential.must_not_miss`).\n   - Set `data_sufficiency`: `\"sufficient\"` if enough clues exist to propose working diagnoses, else `\"insufficient_data\"` (with `working_diagnoses = []`).\n   - Set `uncertainty` (`\"low\" | \"moderate\" | \"high\"`): pre-confirmatory records without definitive testing should generally be `\"moderate\"` or `\"high\"` unless pathognomonic evidence is already present.\n\nStrict Epistemic Rules:\n- Absence of a test or finding in the record is NOT a negative result: NEVER write \"no X test\" or \"X negative\" unless explicitly stated.\n- NEVER fabricate confirmatory test results, microbial species, biopsy findings, probabilities, or treatment outcomes absent from the patient record.\n- Output strictly valid JSON matching the required schema (no extra text).",
+    "user_prompt_template": "[PATIENT_RECORD]\n{input}\n\nRespond strictly with one JSON object matching the required schema.",
+    "target_serialization": "json.dumps(row['output'], ensure_ascii=False)",
+    "json_schema_openai": {
+      "additionalProperties": false,
+      "properties": {
+        "cpa_slr": {
+          "additionalProperties": false,
+          "properties": {
+            "timeline": {
+              "type": "string"
+            },
+            "symptoms_and_signs": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "location_and_travel": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "risk_factors_and_chronic_history": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "unknown_items": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            }
+          },
+          "required": [
+            "timeline",
+            "symptoms_and_signs",
+            "location_and_travel",
+            "risk_factors_and_chronic_history",
+            "unknown_items"
+          ],
+          "type": "object"
+        },
+        "problem_representation": {
+          "type": "string"
+        },
+        "differential": {
+          "additionalProperties": false,
+          "properties": {
+            "likely": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "less_likely": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "must_not_miss": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "evidence_matrix": {
+              "items": {
+                "additionalProperties": false,
+                "properties": {
+                  "disease_name": {
+                    "type": "string"
+                  },
+                  "findings": {
+                    "items": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "polarity": {
+                          "enum": [
+                            "+",
+                            "-",
+                            "=",
+                            "?"
+                          ],
+                          "type": "string"
+                        },
+                        "claim": {
+                          "type": "string"
+                        },
+                        "quote": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "polarity",
+                        "claim",
+                        "quote"
+                      ],
+                      "type": "object"
+                    },
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "disease_name",
+                  "findings"
+                ],
+                "type": "object"
+              },
+              "type": "array"
+            }
+          },
+          "type": "object",
+          "required": [
+            "likely",
+            "less_likely",
+            "must_not_miss",
+            "evidence_matrix"
+          ]
+        },
+        "unexplained_check": {
+          "additionalProperties": false,
+          "properties": {
+            "abnormal_findings": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "accounted_findings": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "unexplained_findings": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            }
+          },
+          "type": "object",
+          "required": [
+            "abnormal_findings",
+            "accounted_findings",
+            "unexplained_findings"
+          ]
+        },
+        "decision": {
+          "additionalProperties": false,
+          "properties": {
+            "working_diagnoses": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "data_sufficiency": {
+              "enum": [
+                "sufficient",
+                "insufficient_data"
+              ],
+              "type": "string"
+            },
+            "uncertainty": {
+              "enum": [
+                "low",
+                "moderate",
+                "high"
+              ],
+              "type": "string"
+            },
+            "rationale": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "working_diagnoses",
+            "data_sufficiency",
+            "uncertainty",
+            "rationale"
+          ],
+          "type": "object"
+        }
+      },
+      "required": [
+        "cpa_slr",
+        "problem_representation",
+        "differential",
+        "unexplained_check",
+        "decision"
+      ],
+      "type": "object"
+    }
+  }
+}
