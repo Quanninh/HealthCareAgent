@@ -6,9 +6,12 @@ from typing import Optional
 REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 DEFAULT_SOAP_DIR = "sandbox_soap/workspace/core_positive_1500"
 DEFAULT_DATA_DIR = os.path.join(REPO_ROOT, "dataset")
-DEFAULT_TRAIN_FILE = os.path.join(DEFAULT_DATA_DIR, "train_sft.jsonl")
-DEFAULT_TEST_FILE = os.path.join(DEFAULT_DATA_DIR, "test_benchmark.jsonl")
-DEFAULT_KB_FILE = os.path.join(DEFAULT_DATA_DIR, "rag_knowledge_base.jsonl")
+DEFAULT_TRAIN_FILE = os.path.join(DEFAULT_DATA_DIR, "finetune.jsonl")
+DEFAULT_TEST_FILE = os.path.join(DEFAULT_DATA_DIR, "test.jsonl")
+DEFAULT_KB_FILE = os.path.join(DEFAULT_DATA_DIR, "rag.jsonl")
+DEFAULT_PROMPT_SCHEMA_FILE = os.path.join(
+    DEFAULT_DATA_DIR, "original_dataset", "student_prompt_and_schema.json"
+)
 DEFAULT_MANIFEST_FILE = os.path.join(DEFAULT_DATA_DIR, "split_summary.json")
 
 DEFAULT_BERTSCORE_MODEL = "microsoft/BiomedNLP-BiomedBERT-base-uncased-abstract-fulltext"

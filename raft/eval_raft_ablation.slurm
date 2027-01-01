@@ -12,18 +12,18 @@
 
 set -euo pipefail
 
-cd /home/koikk/Project/HealthCareAgent
+cd /home/koikk/HealthCareAgent
 mkdir -p logs \
-    /home/koikk/Project/HealthCareAgent/dataset/raft_dataset \
-    /home/koikk/Project/HealthCareAgent/eval_results/raft_lightrag \
-    /home/koikk/Project/HealthCareAgent/output/raft_lightrag \
-    /home/koikk/Project/HealthCareAgent/eval_results/raft_no_rag \
-    /home/koikk/Project/HealthCareAgent/output/raft_no_rag \
-    /home/koikk/Project/HealthCareAgent/eval_results/raft_distractor_only \
-    /home/koikk/Project/HealthCareAgent/output/raft_distractor_only
+    /home/koikk/HealthCareAgent/dataset/raft_dataset \
+    /home/koikk/HealthCareAgent/eval_results/raft_lightrag \
+    /home/koikk/HealthCareAgent/output/raft_lightrag \
+    /home/koikk/HealthCareAgent/eval_results/raft_no_rag \
+    /home/koikk/HealthCareAgent/output/raft_no_rag \
+    /home/koikk/HealthCareAgent/eval_results/raft_distractor_only \
+    /home/koikk/HealthCareAgent/output/raft_distractor_only
 
 PYTHON="/home/koikk/.venv/bin/python"
-export PYTHONPATH="/home/koikk/Project/HealthCareAgent:${PYTHONPATH:-}"
+export PYTHONPATH="/home/koikk/HealthCareAgent:${PYTHONPATH:-}"
 export CPATH="/home/koikk/.local/share/uv/python/cpython-3.12.13-linux-x86_64-gnu/include/python3.12:${CPATH:-}"
 
 export HF_HOME="/data/koikk/huggingface"
@@ -64,11 +64,11 @@ for p in (
     fi
 fi
 
-ADAPTER_PATH="${ADAPTER_PATH:-/home/koikk/Project/HealthCareAgent/checkpoints/raft_adapter}"
+ADAPTER_PATH="${ADAPTER_PATH:-/home/koikk/HealthCareAgent/checkpoints/raft_adapter}"
 BASE_MODEL="${BASE_MODEL:-meta-llama/Llama-3.1-8B-Instruct}"
-TEST_DATASET="/home/koikk/Project/HealthCareAgent/dataset/test_benchmark.jsonl"
-REAL_RAG_CACHE="/home/koikk/Project/HealthCareAgent/eval_results/lightrag_hybrid/retrieved_contexts.jsonl"
-DISTRACTOR_CACHE="/home/koikk/Project/HealthCareAgent/dataset/raft_dataset/test_distractor_only_contexts.jsonl"
+TEST_DATASET="/home/koikk/HealthCareAgent/dataset/test.jsonl"
+REAL_RAG_CACHE="/home/koikk/HealthCareAgent/eval_results/lightrag_hybrid/retrieved_contexts.jsonl"
+DISTRACTOR_CACHE="/home/koikk/HealthCareAgent/dataset/raft_dataset/test_distractor_only_contexts.jsonl"
 BERTSCORE_MODEL="microsoft/BiomedNLP-BiomedBERT-base-uncased-abstract-fulltext"
 
 echo "=== Phase 4 RAFT Ablation Evaluation ==="
@@ -84,16 +84,21 @@ echo ">>> [1/3] Running RAFT + LightRAG..."
     --eval_mode finetuned \
     --use_lightrag \
     --rag_cache_path "$REAL_RAG_CACHE" \
-    --lightrag_working_dir /home/koikk/Project/HealthCareAgent/lightrag_rag_kb_wd \
+    --lightrag_working_dir /home/koikk/HealthCareAgent/lightrag_rag_kb_wd \
     --base_model "$BASE_MODEL" \
     --adapter_path "$ADAPTER_PATH" \
     --dataset_path "$TEST_DATASET" \
     --no_candidate_hint \
-    --output_dir /home/koikk/Project/HealthCareAgent/eval_results/raft_lightrag \
-    --report_dir /home/koikk/Project/HealthCareAgent/output/raft_lightrag \
+    --output_dir /home/koikk/HealthCareAgent/eval_results/raft_lightrag \
+    --report_dir /home/koikk/HealthCareAgent/output/raft_lightrag \
     --bertscore_model "$BERTSCORE_MODEL" \
-    --max_new_tokens 512 \
-    --temperature 0.0
+    --max_new_tokens 2048 \
+    --temperature 0.0 \
+    --wandb_log \
+    --wandb_entity HealthCareAgent \
+    --wandb_project health_care_agent \
+    --wandb_run_name eval_raft_lightrag \
+    --wandb_tags raft,eval,lightrag
 
 # Experiment 2: RAFT (No RAG)
 echo ">>> [2/3] Running RAFT (No RAG)..."
@@ -103,11 +108,16 @@ echo ">>> [2/3] Running RAFT (No RAG)..."
     --adapter_path "$ADAPTER_PATH" \
     --dataset_path "$TEST_DATASET" \
     --no_candidate_hint \
-    --output_dir /home/koikk/Project/HealthCareAgent/eval_results/raft_no_rag \
-    --report_dir /home/koikk/Project/HealthCareAgent/output/raft_no_rag \
+    --output_dir /home/koikk/HealthCareAgent/eval_results/raft_no_rag \
+    --report_dir /home/koikk/HealthCareAgent/output/raft_no_rag \
     --bertscore_model "$BERTSCORE_MODEL" \
-    --max_new_tokens 512 \
-    --temperature 0.0
+    --max_new_tokens 2048 \
+    --temperature 0.0 \
+    --wandb_log \
+    --wandb_entity HealthCareAgent \
+    --wandb_project health_care_agent \
+    --wandb_run_name eval_raft_no_rag \
+    --wandb_tags raft,eval,no_rag
 
 # Experiment 3: RAFT + Distractor-Only (shuffled wrong-disease contexts)
 echo ">>> [3/3] Ensuring distractor-only cache exists and running RAFT + Distractor-Only..."
@@ -122,15 +132,20 @@ fi
     --eval_mode finetuned \
     --use_lightrag \
     --rag_cache_path "$DISTRACTOR_CACHE" \
-    --lightrag_working_dir /home/koikk/Project/HealthCareAgent/lightrag_rag_kb_wd \
+    --lightrag_working_dir /home/koikk/HealthCareAgent/lightrag_rag_kb_wd \
     --base_model "$BASE_MODEL" \
     --adapter_path "$ADAPTER_PATH" \
     --dataset_path "$TEST_DATASET" \
     --no_candidate_hint \
-    --output_dir /home/koikk/Project/HealthCareAgent/eval_results/raft_distractor_only \
-    --report_dir /home/koikk/Project/HealthCareAgent/output/raft_distractor_only \
+    --output_dir /home/koikk/HealthCareAgent/eval_results/raft_distractor_only \
+    --report_dir /home/koikk/HealthCareAgent/output/raft_distractor_only \
     --bertscore_model "$BERTSCORE_MODEL" \
-    --max_new_tokens 512 \
-    --temperature 0.0
+    --max_new_tokens 2048 \
+    --temperature 0.0 \
+    --wandb_log \
+    --wandb_entity HealthCareAgent \
+    --wandb_project health_care_agent \
+    --wandb_run_name eval_raft_distractor_only \
+    --wandb_tags raft,eval,distractor_only
 
 echo "=== All 3 Phase 4 RAFT Ablation evaluations completed at $(date) ==="
