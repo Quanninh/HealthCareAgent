@@ -175,6 +175,11 @@ def parse_arguments(argv: Optional[Sequence[str]] = None) -> argparse.Namespace:
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--max_samples", type=int, default=None)
     parser.add_argument("--dry_run", action="store_true", help="Validate RAFT dataset formatting and lengths without GPU")
+    parser.add_argument("--report_to", type=str, default="none", help="Experiment tracking backend ('none' or 'wandb')")
+    parser.add_argument("--wandb_entity", type=str, default="HealthCareAgent", help="W&B entity/team name")
+    parser.add_argument("--wandb_project", type=str, default="health_care_agent", help="W&B project name")
+    parser.add_argument("--wandb_run_name", type=str, default=None, help="Optional W&B run name")
+    parser.add_argument("--wandb_tags", type=str, default=None, help="Optional comma-separated W&B tags")
     return parser.parse_args(argv)
 
 
@@ -234,6 +239,11 @@ def _validate_dry_run(raw_dataset: Any, args: argparse.Namespace) -> None:
 def main() -> None:
     args = parse_arguments()
     load_hf_token(login_hub=not args.dry_run)
+    tracking_info = (
+        f"report_to={args.report_to} ({args.wandb_entity}/{args.wandb_project})"
+        if args.report_to == "wandb"
+        else f"report_to={args.report_to}"
+    )
 
     print("=" * 80)
     print(" Clinical LLM RAFT Fine-Tuning (QLoRA)")
@@ -248,6 +258,7 @@ def main() -> None:
         f"warmup={args.warmup_ratio}, scheduler={args.lr_scheduler_type}, "
         f"batch={args.batch_size}, grad_accum={args.gradient_accumulation_steps}"
     )
+    print(f" Tracking:           {tracking_info}")
     print(f" Seed:               {args.seed}")
     print("=" * 80)
 
@@ -353,8 +364,18 @@ def main() -> None:
         "save_strategy": "epoch",
         "save_total_limit": 2,
         "seed": args.seed,
-        "report_to": "none",
     }
+
+    if args.report_to == "wandb":
+        os.environ["WANDB_ENTITY"] = args.wandb_entity
+        os.environ["WANDB_PROJECT"] = args.wandb_project
+        if args.wandb_tags:
+            os.environ["WANDB_TAGS"] = args.wandb_tags
+        kwargs["report_to"] = "wandb"
+        if args.wandb_run_name and "run_name" in train_args_sig:
+            kwargs["run_name"] = args.wandb_run_name
+    else:
+        kwargs["report_to"] = args.report_to
 
     if "warmup_ratio" in train_args_sig:
         kwargs["warmup_ratio"] = args.warmup_ratio

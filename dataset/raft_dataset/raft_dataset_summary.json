@@ -1,0 +1,303 @@
+{
+  "timestamp_utc": "2026-12-30 21:34:14 UTC",
+  "train_path": "/home/koikk/HealthCareAgent/dataset/train_sft.jsonl",
+  "kb_path": "/home/koikk/HealthCareAgent/dataset/rag_knowledge_base.jsonl",
+  "test_path": "/home/koikk/HealthCareAgent/dataset/test_benchmark.jsonl",
+  "contexts_path": "/home/koikk/HealthCareAgent/dataset/raft_dataset/train_sft_lightrag_contexts.jsonl",
+  "output_path": "/home/koikk/HealthCareAgent/dataset/raft_dataset/train_raft.jsonl",
+  "used_simulated_contexts": false,
+  "include_candidate_hint": false,
+  "seed": 42,
+  "oracle_max_chars": 1200,
+  "leakage_checks": {
+    "train_unique_case_ids": 1606,
+    "test_unique_case_ids": 283,
+    "kb_unique_case_ids": 394,
+    "train_test_overlap": 0,
+    "train_kb_overlap": 0
+  },
+  "length_diagnostics": {
+    "char_lengths": {
+      "min": 2126.0,
+      "p50": 8435.0,
+      "p95": 10428.8,
+      "p99": 11157.9,
+      "max": 12644.0,
+      "mean": 7899.5
+    },
+    "estimated_token_lengths_chars_div_4": {
+      "min": 531.5,
+      "p50": 2108.8,
+      "p95": 2607.2,
+      "p99": 2789.5,
+      "max": 3161.0,
+      "mean": 1974.9
+    },
+    "est_over_3072": 1,
+    "est_over_4096": 0,
+    "exact_token_lengths": {
+      "min": 450.0,
+      "p50": 2056.0,
+      "p95": 2568.0,
+      "p99": 2795.9,
+      "max": 3114.0,
+      "mean": 1928.8
+    },
+    "exact_tokenizer_model": "meta-llama/Llama-3.1-8B-Instruct",
+    "exact_over_3072": 1,
+    "exact_over_4096": 0
+  },
+  "total_records": 1756,
+  "missing_from_context_cache": 0,
+  "content_hit_count": 1066,
+  "content_miss_count": 690,
+  "ir_recall5_false_hits": 414,
+  "ir_recall5_false_misses": 227,
+  "bucket_b_target_disease_text_leaks": 0,
+  "bucket_ratios_requested": {
+    "A_hit_oracle_distractor": 0.6,
+    "B_distractor_only": 0.25,
+    "C_no_rag": 0.15
+  },
+  "bucket_counts": {
+    "A_hit_oracle_distractor": 1054,
+    "B_distractor_only": 439,
+    "C_no_rag": 263
+  },
+  "bucket_shares": {
+    "A_hit_oracle_distractor": 0.6002,
+    "B_distractor_only": 0.25,
+    "C_no_rag": 0.1498
+  },
+  "context_source_counts": {
+    "real_lightrag_hit": 892,
+    "real_lightrag_miss": 388,
+    "empty_no_rag": 263,
+    "swapped_confusion_distractor": 51,
+    "oracle_plus_lightrag_miss": 162
+  },
+  "label_counts": {
+    "POSITIVE": 1135,
+    "NEGATIVE": 621
+  },
+  "per_disease_buckets": {
+    "aspergillosis": {
+      "A_hit_oracle_distractor": 77,
+      "B_distractor_only": 31,
+      "C_no_rag": 19
+    },
+    "brucellosis": {
+      "A_hit_oracle_distractor": 73,
+      "B_distractor_only": 31,
+      "C_no_rag": 18
+    },
+    "covid-19": {
+      "A_hit_oracle_distractor": 72,
+      "B_distractor_only": 30,
+      "C_no_rag": 17
+    },
+    "cryptococcosis": {
+      "A_hit_oracle_distractor": 75,
+      "B_distractor_only": 31,
+      "C_no_rag": 19
+    },
+    "cytomegalovirus": {
+      "A_hit_oracle_distractor": 62,
+      "B_distractor_only": 25,
+      "C_no_rag": 16
+    },
+    "dengue": {
+      "A_hit_oracle_distractor": 72,
+      "B_distractor_only": 30,
+      "C_no_rag": 18
+    },
+    "echinococcosis": {
+      "A_hit_oracle_distractor": 70,
+      "B_distractor_only": 29,
+      "C_no_rag": 17
+    },
+    "histoplasmosis": {
+      "A_hit_oracle_distractor": 49,
+      "B_distractor_only": 24,
+      "C_no_rag": 13
+    },
+    "hiv_aids": {
+      "A_hit_oracle_distractor": 46,
+      "B_distractor_only": 19,
+      "C_no_rag": 12
+    },
+    "leishmaniasis": {
+      "A_hit_oracle_distractor": 71,
+      "B_distractor_only": 29,
+      "C_no_rag": 17
+    },
+    "leprosy": {
+      "A_hit_oracle_distractor": 28,
+      "B_distractor_only": 11,
+      "C_no_rag": 7
+    },
+    "malaria": {
+      "A_hit_oracle_distractor": 68,
+      "B_distractor_only": 28,
+      "C_no_rag": 17
+    },
+    "neurocysticercosis": {
+      "A_hit_oracle_distractor": 32,
+      "B_distractor_only": 13,
+      "C_no_rag": 7
+    },
+    "nocardiosis": {
+      "A_hit_oracle_distractor": 34,
+      "B_distractor_only": 13,
+      "C_no_rag": 9
+    },
+    "pneumocystis": {
+      "A_hit_oracle_distractor": 60,
+      "B_distractor_only": 25,
+      "C_no_rag": 15
+    },
+    "syphilis": {
+      "A_hit_oracle_distractor": 78,
+      "B_distractor_only": 33,
+      "C_no_rag": 20
+    },
+    "tuberculosis": {
+      "A_hit_oracle_distractor": 87,
+      "B_distractor_only": 37,
+      "C_no_rag": 22
+    }
+  },
+  "confusion_map_diagnostics": {
+    "method": "empirical_train_only",
+    "top_k": 5,
+    "used_retrieval_contexts": true,
+    "covered_diseases": 17,
+    "signals": {
+      "same_case_pair_events": 172,
+      "diff_mention_events": 632,
+      "rag_miss_events": 1991,
+      "rag_hit_events": 2551
+    },
+    "confusion_map": {
+      "aspergillosis": {
+        "tuberculosis": 91.5,
+        "histoplasmosis": 84.0,
+        "cryptococcosis": 82.5,
+        "covid-19": 69.0,
+        "cytomegalovirus": 68.0
+      },
+      "brucellosis": {
+        "aspergillosis": 101.0,
+        "dengue": 89.0,
+        "tuberculosis": 82.0,
+        "covid-19": 81.0,
+        "leishmaniasis": 72.5
+      },
+      "covid-19": {
+        "aspergillosis": 66.0,
+        "hiv_aids": 54.0,
+        "dengue": 54.0,
+        "cytomegalovirus": 49.0,
+        "tuberculosis": 46.5
+      },
+      "cryptococcosis": {
+        "hiv_aids": 169.5,
+        "aspergillosis": 103.0,
+        "tuberculosis": 86.5,
+        "covid-19": 79.5,
+        "cytomegalovirus": 78.5
+      },
+      "cytomegalovirus": {
+        "hiv_aids": 92.0,
+        "aspergillosis": 76.5,
+        "tuberculosis": 63.5,
+        "cryptococcosis": 60.5,
+        "pneumocystis": 58.5
+      },
+      "dengue": {
+        "malaria": 119.5,
+        "covid-19": 80.0,
+        "aspergillosis": 72.0,
+        "brucellosis": 40.5,
+        "hiv_aids": 40.0
+      },
+      "echinococcosis": {
+        "leishmaniasis": 58.0,
+        "aspergillosis": 50.5,
+        "tuberculosis": 50.5,
+        "brucellosis": 42.0,
+        "histoplasmosis": 35.0
+      },
+      "histoplasmosis": {
+        "aspergillosis": 107.0,
+        "hiv_aids": 101.5,
+        "cryptococcosis": 75.0,
+        "tuberculosis": 62.5,
+        "covid-19": 62.0
+      },
+      "hiv_aids": {
+        "tuberculosis": 75.0,
+        "cryptococcosis": 74.0,
+        "syphilis": 61.0,
+        "cytomegalovirus": 56.0,
+        "histoplasmosis": 52.5
+      },
+      "leishmaniasis": {
+        "hiv_aids": 88.5,
+        "brucellosis": 57.0,
+        "tuberculosis": 47.0,
+        "histoplasmosis": 44.0,
+        "aspergillosis": 41.0
+      },
+      "leprosy": {
+        "tuberculosis": 42.0,
+        "syphilis": 32.0,
+        "hiv_aids": 30.0,
+        "aspergillosis": 28.0,
+        "leishmaniasis": 26.5
+      },
+      "malaria": {
+        "dengue": 179.5,
+        "covid-19": 72.0,
+        "tuberculosis": 61.5,
+        "aspergillosis": 59.0,
+        "leishmaniasis": 46.0
+      },
+      "neurocysticercosis": {
+        "covid-19": 51.0,
+        "echinococcosis": 46.0,
+        "dengue": 41.0,
+        "aspergillosis": 39.0,
+        "tuberculosis": 35.0
+      },
+      "nocardiosis": {
+        "aspergillosis": 92.5,
+        "tuberculosis": 61.5,
+        "pneumocystis": 57.0,
+        "covid-19": 57.0,
+        "cryptococcosis": 49.0
+      },
+      "pneumocystis": {
+        "hiv_aids": 124.0,
+        "cytomegalovirus": 107.0,
+        "aspergillosis": 92.5,
+        "covid-19": 81.0,
+        "tuberculosis": 81.0
+      },
+      "syphilis": {
+        "hiv_aids": 183.5,
+        "aspergillosis": 117.0,
+        "cytomegalovirus": 85.0,
+        "tuberculosis": 71.5,
+        "leishmaniasis": 66.0
+      },
+      "tuberculosis": {
+        "aspergillosis": 115.5,
+        "hiv_aids": 112.0,
+        "covid-19": 88.0,
+        "leishmaniasis": 71.0,
+        "histoplasmosis": 70.5
+      }
+    }
+  }
+}
