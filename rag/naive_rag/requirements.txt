@@ -1,9 +1,9 @@
+torch
+transformers
+accelerate
+bitsandbytes>=0.46.1
+peft
+huggingface_hub
 sentence-transformers
 chromadb
-ragas
-langchain-core
-langchain-community
-langchain-ollama
 langchain-text-splitters
-pandas
-torch
