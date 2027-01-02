@@ -1,53 +1,53 @@
-# NaiveRAG v3 — Clinical Decision Support Evaluation
+# NaiveRAG v3 — Modular Clinical Diagnosis Baseline
 
-Pipeline đánh giá 2 chặng (**Retrieval** + **Generation**) cho bài toán chẩn đoán 21 bệnh truyền nhiễm + `OUT_OF_SCOPE` trên bộ dữ liệu SOAP `data/v3` (0% patient leakage).
+Standalone, SOLID implementation of **Naive RAG** aligned 100% with the team's shared `core/evaluation` pipeline (`test_benchmark.jsonl`, clean S+O prose, 3-part clinical format, and configurable Hugging Face base model).
 
-## Cấu trúc thư mục
+## Architecture (SOLID)
 
-- `NaiveRAG_v3.ipynb`: Notebook hoàn chỉnh để chạy trên Google Colab (GPU A100/T4/L4) hoặc Jupyter local.
-- `naive_rag_v3.py`: Script Python tương đương để chạy trực tiếp qua CLI.
-- `requirements.txt`: Danh sách thư viện Python cần thiết.
+| File | Responsibility |
+|---|---|
+| `config.py` | `NaiveRAGConfig` dataclass, 21-disease pool, canonical disease normalization |
+| `interfaces.py` | `TestCase`, `RetrievedChunk`, and ABCs (`Preprocessor`, `Retriever`, `Generator`) |
+| `preprocessor.py` | `SoapPreprocessor` (clean S+O prose without headers, matches `core/dataset.py`) |
+| `retriever.py` | `ChromaNaiveRetriever` (persistent ChromaDB `BAAI/bge-m3`, reuses pre-built `chroma_db/` without re-embedding, IR Recall@k / MRR@k) |
+| `generator.py` | `HuggingFaceGenerator` (any HF CausalLM, default `meta-llama/Llama-3.1-8B-Instruct`, optional 4-bit NF4 & optional LoRA adapter, 3-part clinical prompt) |
+| `naive_rag_v3.py` | Thin CLI entrypoint & `NaiveRAGPipeline` orchestrator |
 
-## Kiến trúc & Cấu hình
-
-- **Knowledge Base**: `rag_knowledge_base.jsonl` (436 bản ghi SOAP gồm `POSITIVE` & `NEGATIVE`).
-- **Unseen Test Set**: `test_benchmark.jsonl` (315 bản ghi gồm `POSITIVE` & `NEGATIVE` -> `OUT_OF_SCOPE`, 0% trùng `case_id` với KB).
-- **Chunking & Vector DB**: `RecursiveCharacterTextSplitter(chunk_size=1200, chunk_overlap=200)` + ChromaDB (`cosine`) với `BAAI/bge-m3`.
-- **Generator**: `llama3.2:3b` (Ollama, `temperature=0`).
-- **Ragas Judge**: `qwen2.5:14b` (Ollama, `temperature=0`, `num_ctx=8192`) + `sentence-transformers/all-MiniLM-L6-v2`.
-
-## Hướng dẫn chạy
-
-### 1. Cài đặt môi trường & Ollama
+## Setup
 
 ```bash
 pip install -r requirements.txt
-ollama pull llama3.2:3b
-ollama pull qwen2.5:14b
+huggingface-cli login   # account with access to meta-llama/Llama-3.1-8B-Instruct
 ```
 
-Khởi động Ollama server (khuyến nghị bật song song cho GPU 40GB):
+## Quickstart
 
+### 1. Fast CPU Smoke Test (No GPU)
 ```bash
-OLLAMA_HOST=127.0.0.1:11434 OLLAMA_NUM_PARALLEL=4 OLLAMA_FLASH_ATTENTION=1 OLLAMA_KV_CACHE_TYPE=q8_0 ollama serve
+python naive_rag_v3.py --mock --test-file test_benchmark.jsonl --max-cases 5
 ```
 
-### 2. Chạy bằng Script Python
-
+### 2. Full 315-Case Run (Reusing Pre-Computed `chroma_db/`)
 ```bash
 python naive_rag_v3.py \
-  --kb-file path/to/rag_knowledge_base.jsonl \
-  --test-file path/to/test_benchmark.jsonl \
-  --output-dir ./results \
-  --max-workers 4
+  --model meta-llama/Llama-3.1-8B-Instruct \
+  --test-file test_benchmark.jsonl \
+  --persist-dir chroma_db \
+  --embed-device cpu \
+  --4bit \
+  --output-dir results_naiverag_8b
 ```
 
-Tùy chọn hữu ích:
-- `--max-cases 50`: chạy thử nhanh trên 50 ca.
-- `--skip-ragas`: chỉ chạy IR Retrieval (`Recall@5`, `Top-1`, `MRR@5`) và `Diagnostic Accuracy`, bỏ qua bước chấm Ragas.
+### Useful Flags
+- `--model <hf_model_id>`: swap any Hugging Face CausalLM (no hardcoded model).
+- `--adapter <path>`: optionally attach a LoRA adapter (default `None` for pure base baseline).
+- `--no-4bit`: load in `bfloat16` (for A100 40GB+). Default `--4bit` (~5.5 GB VRAM) fits T4/L4/RTX GPUs.
+- `--kb-file <path>`: only needed if `chroma_db/` does not exist yet (or with `--force-rebuild-kb`).
+- `--start-case N --end-case M`: run a 1-indexed slice of `test_benchmark.jsonl`.
+- `--only-positive`: filter `POSITIVE` cases only.
 
-## Output
+## Outputs
 
-- `ragas_retrieval_metrics_v3_llama32_3b.csv`: Điểm `context_precision`, `context_recall`.
-- `saved_rag_results_v3_llama32_3b.json`: Dự đoán chi tiết từng ca kèm `is_correct`.
-- `ragas_generation_metrics_v3_llama32_3b.csv`: Điểm `faithfulness`, `answer_relevancy`, `answer_correctness`.
+Saved in `--output-dir`:
+- `naive_rag_results.jsonl` — per-case 3-part predictions (`pair_id`, `case_id`, `target_disease`, `clinical_label`, `generated_text`, `retrieved_contexts`, `target_output`), directly scorable by `core/evaluation`.
+- `run_metadata.json` — model config and IR retrieval metrics (`Recall@5`, `Top-1`, `MRR@5`).
