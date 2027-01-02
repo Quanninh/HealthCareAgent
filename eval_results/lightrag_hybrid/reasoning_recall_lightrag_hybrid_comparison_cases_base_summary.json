@@ -1,0 +1,29 @@
+{
+  "label": "lightrag_hybrid/comparison_cases (base)",
+  "num_cases": 315,
+  "summary": {
+    "mean_reasoning_recall": 0.5449,
+    "mean_strict_reasoning_recall": 0.4537,
+    "avg_gold_steps": 6.63,
+    "total_gold_steps": 2090,
+    "total_covered": 953,
+    "total_partial": 373,
+    "total_missed": 764,
+    "facet_recall": {
+      "diagnosis": 0.5883,
+      "evidence": 0.5285,
+      "differential": 0.6664,
+      "management": 0.4891
+    },
+    "backend": "judge:Qwen/Qwen2.5-14B-Instruct",
+    "judge_stats": {
+      "mode": "judge",
+      "judge_model": "Qwen/Qwen2.5-14B-Instruct",
+      "gold_cache_hits": 2205,
+      "gold_judge_calls": 0,
+      "verdict_cache_hits": 1562,
+      "verdict_judge_calls": 643,
+      "fallback_count": 0
+    }
+  }
+}

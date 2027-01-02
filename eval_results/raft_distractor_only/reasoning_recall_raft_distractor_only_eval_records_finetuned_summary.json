@@ -1,0 +1,29 @@
+{
+  "label": "raft_distractor_only/eval_records_finetuned",
+  "num_cases": 315,
+  "summary": {
+    "mean_reasoning_recall": 0.6353,
+    "mean_strict_reasoning_recall": 0.5329,
+    "avg_gold_steps": 6.63,
+    "total_gold_steps": 2090,
+    "total_covered": 1119,
+    "total_partial": 420,
+    "total_missed": 551,
+    "facet_recall": {
+      "diagnosis": 0.7013,
+      "evidence": 0.6365,
+      "differential": 0.6488,
+      "management": 0.6163
+    },
+    "backend": "judge:Qwen/Qwen2.5-14B-Instruct",
+    "judge_stats": {
+      "mode": "judge",
+      "judge_model": "Qwen/Qwen2.5-14B-Instruct",
+      "gold_cache_hits": 2835,
+      "gold_judge_calls": 0,
+      "verdict_cache_hits": 1562,
+      "verdict_judge_calls": 1273,
+      "fallback_count": 0
+    }
+  }
+}

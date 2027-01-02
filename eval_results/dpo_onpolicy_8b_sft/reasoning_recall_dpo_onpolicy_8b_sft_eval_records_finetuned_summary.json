@@ -19,10 +19,10 @@
     "judge_stats": {
       "mode": "judge",
       "judge_model": "Qwen/Qwen2.5-14B-Instruct",
-      "gold_cache_hits": 947,
-      "gold_judge_calls": 313,
-      "verdict_cache_hits": 0,
-      "verdict_judge_calls": 1260,
+      "gold_cache_hits": 1260,
+      "gold_judge_calls": 0,
+      "verdict_cache_hits": 1260,
+      "verdict_judge_calls": 0,
       "fallback_count": 0
     }
   }
